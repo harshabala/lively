@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lively prototype</title>
+<style>
+:root {
+  --bg: #e9e9ec; --bar: #ffffff; --ink: #1c1c1f; --muted: #6b6b73; --line: #d9d9de;
+  --btn: #f3f3f5; --btn-hover: #e7e7eb; --accent: #2f6bff; --hot: rgba(47,107,255,.85); --hot-fill: rgba(47,107,255,.12);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #18181b; --bar: #232327; --ink: #ececef; --muted: #9a9aa3; --line: #34343a;
+          --btn: #2e2e33; --btn-hover: #3a3a40; --accent: #6b93ff; --hot: rgba(107,147,255,.9); --hot-fill: rgba(107,147,255,.16); }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+       display: flex; flex-direction: column; overflow: hidden; }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--bar); border-bottom: 1px solid var(--line);
+         flex-wrap: wrap; min-height: 48px; }
+header h1 { font-size: 14px; font-weight: 600; margin: 0 6px 0 0; white-space: nowrap; }
+select, button.ctl { font: inherit; color: var(--ink); background: var(--btn); border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+button.ctl:hover, select:hover { background: var(--btn-hover); }
+button.ctl:disabled { opacity: .45; cursor: default; }
+select:focus-visible, button.ctl:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#step { color: var(--muted); min-width: 92px; font-variant-numeric: tabular-nums; }
+#screenName { color: var(--muted); margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32ch; }
+.spacer { flex: 1; }
+.keys { color: var(--muted); font-size: 11px; }
+@media (max-width: 720px) { .keys { display: none; } }
+kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+main { flex: 1; min-height: 0; display: grid; place-items: center; padding: 16px; }
+#stage { position: relative; box-shadow: 0 6px 30px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.06); background: #fff; }
+#stage img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.hs { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; border-radius: 3px;
+      outline: 2px solid transparent; outline-offset: 0; transition: outline-color .12s, background-color .12s; }
+.hs:hover, .hs:focus-visible, body.show-hs .hs, body.flash .hs { outline-color: var(--hot); background: var(--hot-fill); }
+body.flash .hs { transition: none; }
+.hs.next { animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(47,107,255,0); } 50% { box-shadow: 0 0 0 6px rgba(47,107,255,.35); outline-color: var(--hot); } }
+@media (prefers-reduced-motion: reduce) {
+  .hs { transition: none; }
+  .hs.next { animation: none; outline-color: var(--hot); outline-style: dashed; }
+}
+footer { padding: 4px 14px 8px; color: var(--muted); font-size: 11px; text-align: center; }
+#offpath { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="product"></h1>
+  <label><span class="sr" hidden>Journey</span><select id="journey" aria-label="Journey"></select></label>
+  <span id="step" aria-live="polite"></span>
+  <button class="ctl" id="back" title="Back (←)">Back</button>
+  <button class="ctl" id="restart" title="Restart (R)">Restart</button>
+  <span class="keys"><kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> restart · <kbd>H</kbd> hotspots</span>
+  <span id="screenName"></span>
+</header>
+<main id="main"><div id="stage"><img id="shot" alt=""></div></main>
+<footer>Built from lively.fig on 2026-12-01 09:47</footer>
+<script id="data" type="application/json">{"product": "Lively", "slug": "lively", "fig": "lively.fig", "page": "Screens", "start": "Screen / Menu bar / Status item", "generated": "2026-12-01T09:47:22+05:30", "scale": 2, "screens": [{"name": "Screen / Menu bar / Status item", "id": "871018742:7811", "file": "screens/screen-menu-bar-status-item.png", "width": 620, "height": 64}, {"name": "Screen / Popover / Welcome", "id": "871018742:7985", "file": "screens/screen-popover-welcome.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Choose a video", "id": "871018742:8557", "file": "screens/screen-displays-choose-a-video.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Validating", "id": "871018742:8910", "file": "screens/screen-displays-validating.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Playing", "id": "871018742:9297", "file": "screens/screen-displays-playing.png", "width": 620, "height": 580}, {"name": "Screen / Desktop / Wallpaper playing", "id": "871018742:18914", "file": "screens/screen-desktop-wallpaper-playing.png", "width": 756, "height": 491}, {"name": "Screen / Displays / First run tip", "id": "871018742:8197", "file": "screens/screen-displays-first-run-tip.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Empty", "id": "871018742:8365", "file": "screens/screen-displays-empty.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Drop target", "id": "871018742:8747", "file": "screens/screen-displays-drop-target.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Assigned", "id": "871018742:9553", "file": "screens/screen-displays-assigned.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Another Space", "id": "871018742:10004", "file": "screens/screen-displays-another-space.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Multiple displays", "id": "871018742:10241", "file": "screens/screen-displays-multiple-displays.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Playing on 2 displays", "id": "871018742:10563", "file": "screens/screen-displays-playing-on-2-displays.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Apply to all", "id": "871018742:10919", "file": "screens/screen-displays-apply-to-all.png", "width": 620, "height": 580}, {"name": "Screen / Displays / All displays assigned", "id": "871018742:11280", "file": "screens/screen-displays-all-displays-assigned.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Light & Dark · One video", "id": "871018742:11583", "file": "screens/screen-displays-light-dark-one-video.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Light & Dark", "id": "871018742:11845", "file": "screens/screen-displays-light-dark.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Remove wallpaper", "id": "871018742:12349", "file": "screens/screen-displays-remove-wallpaper.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Paused", "id": "871018742:12599", "file": "screens/screen-displays-paused.png", "width": 620, "height": 580}, {"name": "Screen / Library / Empty", "id": "871018742:17474", "file": "screens/screen-library-empty.png", "width": 800, "height": 628}, {"name": "Screen / Library / Add panel", "id": "871018742:17568", "file": "screens/screen-library-add-panel.png", "width": 800, "height": 628}, {"name": "Screen / Library / Grid · One display", "id": "871018742:18125", "file": "screens/screen-library-grid-one-display.png", "width": 800, "height": 628}, {"name": "Screen / Library / Grid", "id": "871018742:17869", "file": "screens/screen-library-grid.png", "width": 800, "height": 628}, {"name": "Screen / Library / Apply to all", "id": "871018742:18732", "file": "screens/screen-library-apply-to-all.png", "width": 800, "height": 628}, {"name": "Screen / Library / Remove from library", "id": "871018742:18392", "file": "screens/screen-library-remove-from-library.png", "width": 800, "height": 628}, {"name": "Screen / Library / Add error", "id": "871018742:17670", "file": "screens/screen-library-add-error.png", "width": 800, "height": 628}, {"name": "Screen / Settings / General", "id": "871018742:14078", "file": "screens/screen-settings-general.png", "width": 620, "height": 580}, {"name": "Screen / Settings / General · Pause on Battery", "id": "871018742:14369", "file": "screens/screen-settings-general-pause-on-battery.png", "width": 620, "height": 580}, {"name": "Screen / Settings / Playback", "id": "871018742:15777", "file": "screens/screen-settings-playback.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Battery pause", "id": "871018742:13341", "file": "screens/screen-displays-battery-pause.png", "width": 620, "height": 580}, {"name": "Screen / Settings / General · Updates on", "id": "871018742:14660", "file": "screens/screen-settings-general-updates-on.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Update available", "id": "871018742:12849", "file": "screens/screen-displays-update-available.png", "width": 620, "height": 580}, {"name": "Screen / Settings / Logs", "id": "871018742:16375", "file": "screens/screen-settings-logs.png", "width": 620, "height": 580}, {"name": "Screen / Settings / Logs · Copied", "id": "871018742:16622", "file": "screens/screen-settings-logs-copied.png", "width": 620, "height": 580}, {"name": "Screen / Settings / Logs · Save panel", "id": "871018742:16881", "file": "screens/screen-settings-logs-save-panel.png", "width": 620, "height": 580}, {"name": "Screen / Settings / Reset Data", "id": "871018742:15509", "file": "screens/screen-settings-reset-data.png", "width": 620, "height": 580}, {"name": "Screen / Settings / Screen Setup", "id": "871018742:15994", "file": "screens/screen-settings-screen-setup.png", "width": 620, "height": 580}, {"name": "Screen / Displays / No displays", "id": "871018742:13889", "file": "screens/screen-displays-no-displays.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Detecting", "id": "871018742:13782", "file": "screens/screen-displays-detecting.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Invalid video", "id": "871018742:9076", "file": "screens/screen-displays-invalid-video.png", "width": 620, "height": 580}, {"name": "Screen / Displays / File missing", "id": "871018742:12100", "file": "screens/screen-displays-file-missing.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Mac running hot", "id": "871018742:13097", "file": "screens/screen-displays-mac-running-hot.png", "width": 620, "height": 580}, {"name": "Screen / Displays / Battery forced pause", "id": "871018742:13595", "file": "screens/screen-displays-battery-forced-pause.png", "width": 620, "height": 580}, {"name": "Screen / Settings / About", "id": "871018742:17327", "file": "screens/screen-settings-about.png", "width": 620, "height": 580}, {"name": "Screen / Settings / Logs · Empty", "id": "871018742:17113", "file": "screens/screen-settings-logs-empty.png", "width": 620, "height": 580}, {"name": "Screen / Menu bar / Popover open", "id": "871018742:7845", "file": "screens/screen-menu-bar-popover-open.png", "width": 620, "height": 200}], "links": [{"from": "Screen / Menu bar / Status item", "hotspot": "Status Item / Lively", "to": "Screen / Popover / Welcome", "label": "Click Lively in the menu bar", "back": false, "bounds": {"x": 485, "y": 1, "w": 28, "h": 22}}, {"from": "Screen / Popover / Welcome", "hotspot": "Button / Choose a Video…", "to": "Screen / Displays / Choose a video", "label": "Choose a Video…", "back": false, "bounds": {"x": 361, "y": 325, "w": 135, "h": 32}}, {"from": "Screen / Displays / Choose a video", "hotspot": "Button / Select", "to": "Screen / Displays / Validating", "label": "Select a clip", "back": false, "bounds": {"x": 487, "y": 263, "w": 67, "h": 24}}, {"from": "Screen / Displays / Validating", "hotspot": "Drop Zone / Wallpaper", "to": "Screen / Displays / Playing", "label": "Video passes validation", "back": false, "bounds": {"x": 36, "y": 193, "w": 548, "h": 104}}, {"from": "Screen / Displays / Playing", "hotspot": "Banner / Playing", "to": "Screen / Desktop / Wallpaper playing", "label": "Look at the desktop", "back": false, "bounds": {"x": 36, "y": 366, "w": 548, "h": 53}}, {"from": "Screen / Popover / Welcome", "hotspot": "Button / Not now", "to": "Screen / Displays / First run tip", "label": "Not now", "back": false, "bounds": {"x": 124, "y": 329, "w": 56, "h": 24}}, {"from": "Screen / Displays / First run tip", "hotspot": "Button / Dismiss tip", "to": "Screen / Displays / Empty", "label": "Dismiss tip", "back": false, "bounds": {"x": 556, "y": 92, "w": 28, "h": 28}}, {"from": "Screen / Displays / Empty", "hotspot": "Drop Zone / Wallpaper", "to": "Screen / Displays / Drop target", "label": "Drag a video from Finder", "back": false, "bounds": {"x": 36, "y": 193, "w": 548, "h": 104}}, {"from": "Screen / Displays / Drop target", "hotspot": "Drop Zone / Wallpaper", "to": "Screen / Displays / Validating", "label": "Drop", "back": false, "bounds": {"x": 36, "y": 193, "w": 548, "h": 104}}, {"from": "Screen / Displays / Playing", "hotspot": "Button / Dismiss playing status", "to": "Screen / Displays / Assigned", "label": "Dismiss", "back": false, "bounds": {"x": 544, "y": 378.5, "w": 28, "h": 28}}, {"from": "Screen / Displays / Playing", "hotspot": "Banner / Spaces Coach", "to": "Screen / Displays / Another Space", "label": "Switch Space (Control + →)", "back": false, "bounds": {"x": 36, "y": 427, "w": 548, "h": 48}}, {"from": "Screen / Displays / Another Space", "hotspot": "Drop Zone / Wallpaper", "to": "Screen / Displays / Choose a video", "label": "Click the drop zone", "back": false, "bounds": {"x": 36, "y": 193, "w": 548, "h": 104}}, {"from": "Screen / Displays / Multiple displays", "hotspot": "Screen Card / Display 1", "to": "Screen / Displays / Playing on 2 displays", "label": "Assign on Display 1", "back": false, "bounds": {"x": 24, "y": 80, "w": 572, "h": 347}}, {"from": "Screen / Displays / Playing on 2 displays", "hotspot": "Button / Apply to All", "to": "Screen / Displays / Apply to all", "label": "Apply to All", "back": false, "bounds": {"x": 461, "y": 380, "w": 75, "h": 24}}, {"from": "Screen / Displays / Apply to all", "hotspot": "Button / Apply to All Displays", "to": "Screen / Displays / All displays assigned", "label": "Apply to All Displays", "back": false, "bounds": {"x": 200, "y": 254, "w": 220, "h": 28}}, {"from": "Screen / Displays / Assigned", "hotspot": "Tab / Light & Dark", "to": "Screen / Displays / Light & Dark · One video", "label": "Light & Dark", "back": false, "bounds": {"x": 305.5, "y": 161, "w": 94, "h": 32}}, {"from": "Screen / Displays / Light & Dark · One video", "hotspot": "Drop Zone / Dark mode", "to": "Screen / Displays / Light & Dark", "label": "Add a dark-mode video", "back": false, "bounds": {"x": 316, "y": 228, "w": 268, "h": 104}}, {"from": "Screen / Displays / Assigned", "hotspot": "Button / Remove wallpaper", "to": "Screen / Displays / Remove wallpaper", "label": "Trash", "back": false, "bounds": {"x": 548, "y": 96.5, "w": 32, "h": 32}}, {"from": "Screen / Displays / Remove wallpaper", "hotspot": "Button / Remove", "to": "Screen / Displays / Empty", "label": "Remove", "back": false, "bounds": {"x": 200, "y": 274, "w": 220, "h": 28}}, {"from": "Screen / Displays / Assigned", "hotspot": "Button / Pause", "to": "Screen / Displays / Paused", "label": "Pause (⌘P)", "back": false, "bounds": {"x": 470, "y": 20, "w": 78, "h": 32}}, {"from": "Screen / Displays / Paused", "hotspot": "Button / Resume", "to": "Screen / Displays / Assigned", "label": "Resume (⌘P)", "back": false, "bounds": {"x": 459, "y": 20, "w": 89, "h": 32}}, {"from": "Screen / Displays / Assigned", "hotspot": "Button / Wallpaper Library", "to": "Screen / Library / Empty", "label": "Wallpaper Library", "back": false, "bounds": {"x": 24, "y": 439, "w": 572, "h": 60}}, {"from": "Screen / Library / Empty", "hotspot": "Button / Add Your First Wallpaper", "to": "Screen / Library / Add panel", "label": "Add Your First Wallpaper", "back": false, "bounds": {"x": 312, "y": 222, "w": 176, "h": 32}}, {"from": "Screen / Library / Add panel", "hotspot": "Button / Add", "to": "Screen / Library / Grid · One display", "label": "Add", "back": false, "bounds": {"x": 590, "y": 263, "w": 54, "h": 24}}, {"from": "Screen / Library / Grid · One display", "hotspot": "Button / Apply", "to": "Screen / Displays / Assigned", "label": "Apply", "back": false, "bounds": {"x": 36, "y": 282, "w": 43, "h": 24}}, {"from": "Screen / Library / Grid", "hotspot": "Button / All displays", "to": "Screen / Library / Apply to all", "label": "All displays", "back": false, "bounds": {"x": 91, "y": 282, "w": 74, "h": 24}}, {"from": "Screen / Library / Apply to all", "hotspot": "Button / Apply to All Displays", "to": "Screen / Displays / All displays assigned", "label": "Apply to All Displays", "back": false, "bounds": {"x": 290, "y": 274, "w": 220, "h": 28}}, {"from": "Screen / Library / Grid", "hotspot": "Button / Remove", "to": "Screen / Library / Remove from library", "label": "Remove", "back": false, "bounds": {"x": 197, "y": 282, "w": 55, "h": 24}}, {"from": "Screen / Library / Remove from library", "hotspot": "Button / Remove", "to": "Screen / Library / Grid · One display", "label": "Remove", "back": false, "bounds": {"x": 197, "y": 282, "w": 55, "h": 24}}, {"from": "Screen / Library / Add panel", "hotspot": "Button / Add", "to": "Screen / Library / Add error", "label": "Add an unsupported file", "back": false, "bounds": {"x": 590, "y": 263, "w": 54, "h": 24}}, {"from": "Screen / Library / Add error", "hotspot": "Button / Dismiss error", "to": "Screen / Library / Empty", "label": "Dismiss", "back": false, "bounds": {"x": 388, "y": 126, "w": 28, "h": 28}}, {"from": "Screen / Displays / Empty", "hotspot": "Tab / Settings", "to": "Screen / Settings / General", "label": "Settings", "back": false, "bounds": {"x": 120, "y": 16, "w": 98, "h": 40}}, {"from": "Screen / Settings / General", "hotspot": "Toggle / Pause on Battery", "to": "Screen / Settings / General · Pause on Battery", "label": "Turn on Pause on Battery", "back": false, "bounds": {"x": 185, "y": 267, "w": 404, "h": 54}}, {"from": "Screen / Settings / General · Pause on Battery", "hotspot": "Sidebar / Playback", "to": "Screen / Settings / Playback", "label": "Playback", "back": false, "bounds": {"x": 8, "y": 114, "w": 136, "h": 32}}, {"from": "Screen / Settings / General · Pause on Battery", "hotspot": "Tab / Displays", "to": "Screen / Displays / Battery pause", "label": "Displays (on battery, below 35%)", "back": false, "bounds": {"x": 16, "y": 16, "w": 100, "h": 40}}, {"from": "Screen / Displays / Battery pause", "hotspot": "Banner / Battery", "to": "Screen / Displays / Assigned", "label": "Plug in", "back": false, "bounds": {"x": 0, "y": 68, "w": 620, "h": 36}}, {"from": "Screen / Settings / General", "hotspot": "Toggle / Check for Updates", "to": "Screen / Settings / General · Updates on", "label": "Turn on Check for Updates", "back": false, "bounds": {"x": 185, "y": 402, "w": 404, "h": 69}}, {"from": "Screen / Settings / General · Updates on", "hotspot": "Tab / Displays", "to": "Screen / Displays / Update available", "label": "Displays (newer release found)", "back": false, "bounds": {"x": 16, "y": 16, "w": 100, "h": 40}}, {"from": "Screen / Settings / General", "hotspot": "Sidebar / Logs", "to": "Screen / Settings / Logs", "label": "Logs", "back": false, "bounds": {"x": 8, "y": 182, "w": 136, "h": 32}}, {"from": "Screen / Settings / Logs", "hotspot": "Button / Copy Logs", "to": "Screen / Settings / Logs · Copied", "label": "Copy Logs", "back": false, "bounds": {"x": 181, "y": 442.5, "w": 86, "h": 29}}, {"from": "Screen / Settings / Logs · Copied", "hotspot": "Button / Download Logs", "to": "Screen / Settings / Logs · Save panel", "label": "Download Logs", "back": false, "bounds": {"x": 421, "y": 441, "w": 140, "h": 32}}, {"from": "Screen / Settings / Logs · Save panel", "hotspot": "Button / Save", "to": "Screen / Settings / Logs", "label": "Save", "back": false, "bounds": {"x": 445, "y": 190, "w": 59, "h": 24}}, {"from": "Screen / Settings / General", "hotspot": "Button / Reset…", "to": "Screen / Settings / Reset Data", "label": "Reset…", "back": false, "bounds": {"x": 520, "y": 507, "w": 69, "h": 32}}, {"from": "Screen / Settings / Reset Data", "hotspot": "Button / Reset Data", "to": "Screen / Settings / General", "label": "Reset Data", "back": false, "bounds": {"x": 200, "y": 313, "w": 220, "h": 28}}, {"from": "Screen / Settings / General", "hotspot": "Sidebar / Screen Setup", "to": "Screen / Settings / Screen Setup", "label": "Screen Setup", "back": false, "bounds": {"x": 8, "y": 148, "w": 136, "h": 32}}, {"from": "Screen / Settings / Screen Setup", "hotspot": "Button / Open Displays to assign wallpapers", "to": "Screen / Displays / Multiple displays", "label": "Open Displays", "back": false, "bounds": {"x": 169, "y": 385, "w": 404, "h": 39}}, {"from": "Screen / Displays / No displays", "hotspot": "Button / Open Screen Recording Settings", "to": "Screen / Displays / Detecting", "label": "Grant Screen Recording, come back", "back": false, "bounds": {"x": 40, "y": 166, "w": 212, "h": 32}}, {"from": "Screen / Displays / Detecting", "hotspot": "Empty State / Detecting", "to": "Screen / Displays / Empty", "label": "Displays found", "back": false, "bounds": {"x": 24, "y": 80, "w": 572, "h": 116}}, {"from": "Screen / Displays / Drop target", "hotspot": "Drop Zone / Wallpaper", "to": "Screen / Displays / Invalid video", "label": "Drop an unsupported file", "back": false, "bounds": {"x": 36, "y": 193, "w": 548, "h": 104}}, {"from": "Screen / Displays / Invalid video", "hotspot": "Drop Zone / Wallpaper", "to": "Screen / Displays / Choose a video", "label": "Click to choose another", "back": false, "bounds": {"x": 36, "y": 193, "w": 548, "h": 104}}, {"from": "Screen / Displays / File missing", "hotspot": "Button / Reselect…", "to": "Screen / Displays / Choose a video", "label": "Reselect…", "back": false, "bounds": {"x": 502, "y": 222.5, "w": 70, "h": 24}}, {"from": "Screen / Displays / Assigned", "hotspot": "Screen Card / Display 1", "to": "Screen / Displays / Mac running hot", "label": "Thermal state serious (system)", "back": false, "bounds": {"x": 24, "y": 80, "w": 572, "h": 347}}, {"from": "Screen / Displays / Mac running hot", "hotspot": "Banner / Thermal", "to": "Screen / Displays / Assigned", "label": "Mac cools down", "back": false, "bounds": {"x": 0, "y": 68, "w": 620, "h": 36}}, {"from": "Screen / Displays / Assigned", "hotspot": "Screen Card / Display 1", "to": "Screen / Displays / Battery forced pause", "label": "Battery at 25% or below (system)", "back": false, "bounds": {"x": 24, "y": 80, "w": 572, "h": 347}}, {"from": "Screen / Displays / Battery forced pause", "hotspot": "Banner / Battery forced", "to": "Screen / Displays / Assigned", "label": "Plug in", "back": false, "bounds": {"x": 0, "y": 104, "w": 620, "h": 36}}, {"from": "Screen / Desktop / Wallpaper playing", "hotspot": "Status Item / Lively", "to": "Screen / Displays / Assigned", "label": "Open Lively", "back": false, "bounds": {"x": 718, "y": -1, "w": 28, "h": 22}}, {"from": "Screen / Displays / Assigned", "hotspot": "Tab / Settings", "to": "Screen / Settings / General", "label": "Settings", "back": false, "bounds": {"x": 120, "y": 16, "w": 98, "h": 40}}, {"from": "Screen / Settings / General", "hotspot": "Sidebar / About", "to": "Screen / Settings / About", "label": "About", "back": false, "bounds": {"x": 8, "y": 216, "w": 136, "h": 32}}, {"from": "Screen / Settings / About", "hotspot": "Tab / Displays", "to": "Screen / Displays / Assigned", "label": "Displays", "back": false, "bounds": {"x": 16, "y": 16, "w": 100, "h": 40}}, {"from": "Screen / Settings / Screen Setup", "hotspot": "Sidebar / Logs", "to": "Screen / Settings / Logs · Empty", "label": "Logs (nothing logged yet)", "back": false, "bounds": {"x": 8, "y": 182, "w": 136, "h": 32}}, {"from": "Screen / Menu bar / Popover open", "hotspot": "Status Item / Lively", "to": "Screen / Displays / Assigned", "label": "Popover shows the Displays tab", "back": false, "bounds": {"x": 485, "y": 1, "w": 28, "h": 22}}], "flows": [{"name": "First run: choose a video", "screens": ["Screen / Menu bar / Status item", "Screen / Popover / Welcome", "Screen / Displays / Choose a video", "Screen / Displays / Validating", "Screen / Displays / Playing", "Screen / Desktop / Wallpaper playing"]}, {"name": "First run: not now", "screens": ["Screen / Popover / Welcome", "Screen / Displays / First run tip", "Screen / Displays / Empty"]}, {"name": "Drag a video onto a display", "screens": ["Screen / Displays / Empty", "Screen / Displays / Drop target", "Screen / Displays / Validating", "Screen / Displays / Playing", "Screen / Displays / Assigned"]}, {"name": "A different wallpaper per Space", "screens": ["Screen / Displays / Playing", "Screen / Displays / Another Space", "Screen / Displays / Choose a video", "Screen / Displays / Validating"]}, {"name": "Same wallpaper on every display", "screens": ["Screen / Displays / Multiple displays", "Screen / Displays / Playing on 2 displays", "Screen / Displays / Apply to all", "Screen / Displays / All displays assigned"]}, {"name": "Light and dark wallpapers", "screens": ["Screen / Displays / Assigned", "Screen / Displays / Light & Dark · One video", "Screen / Displays / Light & Dark"]}, {"name": "Remove a wallpaper", "screens": ["Screen / Displays / Assigned", "Screen / Displays / Remove wallpaper", "Screen / Displays / Empty"]}, {"name": "Pause and resume", "screens": ["Screen / Displays / Assigned", "Screen / Displays / Paused", "Screen / Displays / Assigned"]}, {"name": "Library: add and apply", "screens": ["Screen / Displays / Assigned", "Screen / Library / Empty", "Screen / Library / Add panel", "Screen / Library / Grid · One display", "Screen / Displays / Assigned"]}, {"name": "Library: apply to all displays", "screens": ["Screen / Library / Grid", "Screen / Library / Apply to all", "Screen / Displays / All displays assigned"]}, {"name": "Library: remove", "screens": ["Screen / Library / Grid", "Screen / Library / Remove from library", "Screen / Library / Grid · One display"]}, {"name": "Library: add error", "screens": ["Screen / Library / Empty", "Screen / Library / Add panel", "Screen / Library / Add error", "Screen / Library / Empty"]}, {"name": "Change settings", "screens": ["Screen / Displays / Empty", "Screen / Settings / General", "Screen / Settings / General · Pause on Battery", "Screen / Settings / Playback"]}, {"name": "Battery pause", "screens": ["Screen / Settings / General · Pause on Battery", "Screen / Displays / Battery pause", "Screen / Displays / Assigned"]}, {"name": "Check for updates", "screens": ["Screen / Settings / General", "Screen / Settings / General · Updates on", "Screen / Displays / Update available"]}, {"name": "Export logs", "screens": ["Screen / Settings / General", "Screen / Settings / Logs", "Screen / Settings / Logs · Copied", "Screen / Settings / Logs · Save panel", "Screen / Settings / Logs"]}, {"name": "Reset data", "screens": ["Screen / Settings / General", "Screen / Settings / Reset Data", "Screen / Settings / General"]}, {"name": "Screen Setup to Displays", "screens": ["Screen / Settings / General", "Screen / Settings / Screen Setup", "Screen / Displays / Multiple displays"]}, {"name": "Recover: no displays detected", "screens": ["Screen / Displays / No displays", "Screen / Displays / Detecting", "Screen / Displays / Empty"]}, {"name": "Recover: invalid video", "screens": ["Screen / Displays / Drop target", "Screen / Displays / Invalid video", "Screen / Displays / Choose a video", "Screen / Displays / Validating"]}, {"name": "Recover: file missing", "screens": ["Screen / Displays / File missing", "Screen / Displays / Choose a video", "Screen / Displays / Validating", "Screen / Displays / Playing"]}, {"name": "Mac running hot", "screens": ["Screen / Displays / Assigned", "Screen / Displays / Mac running hot", "Screen / Displays / Assigned"]}, {"name": "Forced battery pause", "screens": ["Screen / Displays / Assigned", "Screen / Displays / Battery forced pause", "Screen / Displays / Assigned"]}]}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const S = Object.fromEntries(D.screens.map(s => [s.name, s]));
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), shot = $("shot"), sel = $("journey"), main = $("main");
+  // Preload every screen so navigation is instant.
+  D.screens.forEach(s => { const i = new Image(); i.src = s.file; });
+
+  $("product").textContent = D.product;
+  document.title = D.product + " prototype";
+  const opt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+  D.flows.forEach((f, i) => opt(String(i + 1), f.name));
+  opt("0", "Free explore");
+
+  // state: flow = 0 (free explore) or 1..n; step = index into the flow's screens, or -1 when off the journey.
+  let flow = 0, step = 0, cur = D.start, history = [];
+  const F = () => flow ? D.flows[flow - 1] : null;
+
+  function writeHash() {
+    const h = flow ? ("#flow=" + flow + (step >= 0 ? "&step=" + (step + 1) : "")) : "#flow=0";
+    if (location.hash !== h) window.history.replaceState(null, "", h);
+  }
+  function show(name, push) {
+    if (!S[name]) return;
+    if (push && cur && cur !== name) history.push({ cur, step });
+    cur = name;
+    render();
+  }
+  function render() {
+    const s = S[cur], f = F();
+    shot.src = s.file; shot.alt = s.name;
+    stage.dataset.w = s.width; stage.dataset.h = s.height;
+    fit();
+    stage.querySelectorAll(".hs").forEach(e => e.remove());
+    const nextName = f && step >= 0 ? f.screens[step + 1] : null;
+    D.links.forEach(l => {
+      if (l.from !== cur) return;
+      const b = document.createElement("button");
+      b.className = "hs" + (nextName && l.to === nextName ? " next" : "");
+      b.setAttribute("aria-label", l.label + " → " + l.to);
+      b.title = l.label;
+      Object.assign(b.style, { left: (l.bounds.x / s.width * 100) + "%", top: (l.bounds.y / s.height * 100) + "%",
+                               width: (l.bounds.w / s.width * 100) + "%", height: (l.bounds.h / s.height * 100) + "%" });
+      b.addEventListener("click", e => { e.stopPropagation(); follow(l); });
+      stage.appendChild(b);
+    });
+    const st = $("step");
+    if (f) st.innerHTML = step >= 0 ? ("Step " + (step + 1) + " of " + f.screens.length) : '<span id="offpath">Off journey</span>';
+    else st.textContent = "Free explore";
+    $("screenName").textContent = s.name;
+    $("back").disabled = history.length === 0;
+    sel.value = String(flow);
+    writeHash();
+  }
+  function follow(l) {
+    const f = F();
+    if (l.back && history.length && history[history.length - 1].cur === l.to) { goBack(); return; }
+    if (f) {
+      const after = f.screens.indexOf(l.to, Math.max(step, 0) + 1);
+      const idx = after >= 0 ? after : f.screens.indexOf(l.to);
+      history.push({ cur, step }); step = idx; cur = l.to; render();
+    } else show(l.to, true);
+  }
+  function goBack() {
+    const h = history.pop();
+    if (!h) return;
+    cur = h.cur; step = h.step; render();
+  }
+  function startFlow(n, k) {
+    flow = n >= 0 && n <= D.flows.length ? n : 0;
+    history = [];
+    const f = F();
+    if (f) { step = Math.min(Math.max(k || 0, 0), f.screens.length - 1); cur = f.screens[step]; }
+    else { step = 0; cur = D.start; }
+    render();
+  }
+  function stepBy(d) {
+    const f = F();
+    if (!f) { if (d < 0) goBack(); return; }
+    let k = step >= 0 ? step + d : (d > 0 ? 0 : -1);
+    if (step < 0 && d < 0) { goBack(); return; }
+    if (k < 0 || k >= f.screens.length) return;
+    history.push({ cur, step }); step = k; cur = f.screens[k]; render();
+  }
+  function fit() {
+    const w = +stage.dataset.w, h = +stage.dataset.h;
+    const r = main.getBoundingClientRect();
+    const k = Math.min((r.width - 32) / w, (r.height - 32) / h, D.scale || 2);
+    stage.style.width = Math.max(1, Math.floor(w * k)) + "px";
+    stage.style.height = Math.max(1, Math.floor(h * k)) + "px";
+  }
+  function fromHash() {
+    const m = /flow=(\d+)/.exec(location.hash), n = /step=(\d+)/.exec(location.hash);
+    if (m) startFlow(+m[1], n ? +n[1] - 1 : 0);
+    else startFlow(D.flows.length ? 1 : 0, 0);
+  }
+
+  let flashT;
+  stage.addEventListener("click", () => {
+    document.body.classList.add("flash");
+    clearTimeout(flashT); flashT = setTimeout(() => document.body.classList.remove("flash"), 450);
+  });
+  sel.addEventListener("change", () => { startFlow(+sel.value, 0); sel.blur(); });
+  $("back").addEventListener("click", goBack);
+  $("restart").addEventListener("click", () => startFlow(flow, 0));
+  window.addEventListener("resize", fit);
+  window.addEventListener("hashchange", () => {
+    const m = /flow=(\d+)/.exec(location.hash), n = /step=(\d+)/.exec(location.hash);
+    const want = m ? +m[1] : 0, ws = n ? +n[1] - 1 : 0;
+    if (want !== flow || (flow && ws !== step)) startFlow(want, ws);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target === sel) return;
+    if (e.key === "ArrowRight") { stepBy(1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { stepBy(-1); e.preventDefault(); }
+    else if (e.key === "r" || e.key === "R") startFlow(flow, 0);
+    else if (e.key === "h" || e.key === "H") document.body.classList.toggle("show-hs");
+  });
+  fromHash();
+})();
+</script>
+</body>
+</html>

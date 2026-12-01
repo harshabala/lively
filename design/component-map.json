@@ -2,1289 +2,1289 @@
  "components": [
   {
    "name": "Focus Ring",
-   "id": "1868938328:26",
+   "id": "871018742:26",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/FocusChrome.swift:5",
    "variants": [
     {
      "name": "State=Unfocused",
-     "id": "1868938328:20"
+     "id": "871018742:20"
     },
     {
      "name": "State=Focused",
-     "id": "1868938328:23"
+     "id": "871018742:23"
     }
    ]
   },
   {
    "name": "Button / Primary",
-   "id": "1868938328:81",
+   "id": "871018742:81",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/WelcomeSheet.swift:52, LibraryView.swift:99, LibraryView.swift:140, LoggerView.swift:104",
    "variants": [
     {
      "name": "Content=Text, State=Default",
-     "id": "1868938328:29"
+     "id": "871018742:29"
     },
     {
      "name": "Content=Text, State=Pressed",
-     "id": "1868938328:32"
+     "id": "871018742:32"
     },
     {
      "name": "Content=Text, State=Focused",
-     "id": "1868938328:35"
+     "id": "871018742:35"
     },
     {
      "name": "Content=Text, State=Disabled",
-     "id": "1868938328:38"
+     "id": "871018742:38"
     },
     {
      "name": "Content=Plus, State=Default",
-     "id": "1868938328:41"
+     "id": "871018742:41"
     },
     {
      "name": "Content=Plus, State=Pressed",
-     "id": "1868938328:46"
+     "id": "871018742:46"
     },
     {
      "name": "Content=Plus, State=Focused",
-     "id": "1868938328:51"
+     "id": "871018742:51"
     },
     {
      "name": "Content=Plus, State=Disabled",
-     "id": "1868938328:56"
+     "id": "871018742:56"
     },
     {
      "name": "Content=Download, State=Default",
-     "id": "1868938328:61"
+     "id": "871018742:61"
     },
     {
      "name": "Content=Download, State=Pressed",
-     "id": "1868938328:66"
+     "id": "871018742:66"
     },
     {
      "name": "Content=Download, State=Focused",
-     "id": "1868938328:71"
+     "id": "871018742:71"
     },
     {
      "name": "Content=Download, State=Disabled",
-     "id": "1868938328:76"
+     "id": "871018742:76"
     }
    ]
   },
   {
    "name": "Button / Primary Wide",
-   "id": "1868938328:102",
+   "id": "871018742:102",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenSetupPreviewView.swift:28",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:84"
+     "id": "871018742:84"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:90"
+     "id": "871018742:90"
     },
     {
      "name": "State=Focused",
-     "id": "1868938328:96"
+     "id": "871018742:96"
     }
    ]
   },
   {
    "name": "Button / Tinted",
-   "id": "1868938328:114",
+   "id": "871018742:114",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/DisplaysView.swift:164",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:105"
+     "id": "871018742:105"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:108"
+     "id": "871018742:108"
     },
     {
      "name": "State=Focused",
-     "id": "1868938328:111"
+     "id": "871018742:111"
     }
    ]
   },
   {
    "name": "Button / Destructive Tinted",
-   "id": "1868938328:126",
+   "id": "871018742:126",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:269",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:117"
+     "id": "871018742:117"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:120"
+     "id": "871018742:120"
     },
     {
      "name": "State=Focused",
-     "id": "1868938328:123"
+     "id": "871018742:123"
     }
    ]
   },
   {
    "name": "Button / Outline",
-   "id": "1868938328:143",
+   "id": "871018742:143",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LoggerView.swift:77",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:129"
+     "id": "871018742:129"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:132"
+     "id": "871018742:132"
     },
     {
      "name": "State=Copied",
-     "id": "1868938328:135"
+     "id": "871018742:135"
     },
     {
      "name": "State=Disabled",
-     "id": "1868938328:140"
+     "id": "871018742:140"
     }
    ]
   },
   {
    "name": "Button / Capsule",
-   "id": "1868938328:188",
+   "id": "871018742:188",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:176",
    "variants": [
     {
      "name": "Action=Pause, State=Default",
-     "id": "1868938328:146"
+     "id": "871018742:146"
     },
     {
      "name": "Action=Pause, State=Pressed",
-     "id": "1868938328:152"
+     "id": "871018742:152"
     },
     {
      "name": "Action=Pause, State=Focused",
-     "id": "1868938328:158"
+     "id": "871018742:158"
     },
     {
      "name": "Action=Resume, State=Default",
-     "id": "1868938328:164"
+     "id": "871018742:164"
     },
     {
      "name": "Action=Resume, State=Pressed",
-     "id": "1868938328:169"
+     "id": "871018742:169"
     },
     {
      "name": "Action=Resume, State=Focused",
-     "id": "1868938328:174"
+     "id": "871018742:174"
     },
     {
      "name": "Action=Quit, State=Default",
-     "id": "1868938328:179"
+     "id": "871018742:179"
     },
     {
      "name": "Action=Quit, State=Pressed",
-     "id": "1868938328:182"
+     "id": "871018742:182"
     },
     {
      "name": "Action=Quit, State=Focused",
-     "id": "1868938328:185"
+     "id": "871018742:185"
     }
    ]
   },
   {
    "name": "Button / Text",
-   "id": "1868938328:218",
+   "id": "871018742:218",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:290, ScreenCardView.swift:257, 298, 337, LibraryView.swift:366-407, WelcomeSheet.swift:39",
    "variants": [
     {
      "name": "Tone=Primary, State=Default",
-     "id": "1868938328:191"
+     "id": "871018742:191"
     },
     {
      "name": "Tone=Primary, State=Pressed",
-     "id": "1868938328:194"
+     "id": "871018742:194"
     },
     {
      "name": "Tone=Primary, State=Focused",
-     "id": "1868938328:197"
+     "id": "871018742:197"
     },
     {
      "name": "Tone=Muted, State=Default",
-     "id": "1868938328:200"
+     "id": "871018742:200"
     },
     {
      "name": "Tone=Muted, State=Pressed",
-     "id": "1868938328:203"
+     "id": "871018742:203"
     },
     {
      "name": "Tone=Muted, State=Focused",
-     "id": "1868938328:206"
+     "id": "871018742:206"
     },
     {
      "name": "Tone=Destructive, State=Default",
-     "id": "1868938328:209"
+     "id": "871018742:209"
     },
     {
      "name": "Tone=Destructive, State=Pressed",
-     "id": "1868938328:212"
+     "id": "871018742:212"
     },
     {
      "name": "Tone=Destructive, State=Focused",
-     "id": "1868938328:215"
+     "id": "871018742:215"
     }
    ]
   },
   {
    "name": "Button / Dismiss",
-   "id": "1868938328:233",
+   "id": "871018742:233",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/DisplaysView.swift:55, ScreenCardView.swift:305, LibraryView.swift:265",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:221"
+     "id": "871018742:221"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:225"
+     "id": "871018742:225"
     },
     {
      "name": "State=Focused",
-     "id": "1868938328:229"
+     "id": "871018742:229"
     }
    ]
   },
   {
    "name": "Button / Remove Wallpaper",
-   "id": "1868938328:244",
+   "id": "871018742:244",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:396",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:236"
+     "id": "871018742:236"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:240"
+     "id": "871018742:240"
     }
    ]
   },
   {
    "name": "Button / Mute",
-   "id": "1868938328:255",
+   "id": "871018742:255",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:454",
    "variants": [
     {
      "name": "Audio=Muted",
-     "id": "1868938328:247"
+     "id": "871018742:247"
     },
     {
      "name": "Audio=Unmuted",
-     "id": "1868938328:251"
+     "id": "871018742:251"
     }
    ]
   },
   {
    "name": "Button / Clear Video",
-   "id": "1868938328:262",
+   "id": "871018742:262",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:794",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:258"
+     "id": "871018742:258"
     }
    ]
   },
   {
    "name": "Button / Library Overlay",
-   "id": "1868938328:283",
+   "id": "871018742:283",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LibraryView.swift:324, 338",
    "variants": [
     {
      "name": "Action=Apply, State=Default",
-     "id": "1868938328:265"
+     "id": "871018742:265"
     },
     {
      "name": "Action=Apply, State=Hover",
-     "id": "1868938328:270"
+     "id": "871018742:270"
     },
     {
      "name": "Action=Remove, State=Default",
-     "id": "1868938328:275"
+     "id": "871018742:275"
     },
     {
      "name": "Action=Remove, State=Hover",
-     "id": "1868938328:279"
+     "id": "871018742:279"
     }
    ]
   },
   {
    "name": "Tab / Primary",
-   "id": "1868938328:350",
+   "id": "871018742:350",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:143",
    "variants": [
     {
      "name": "Tab=Displays, State=Selected",
-     "id": "1868938328:286"
+     "id": "871018742:286"
     },
     {
      "name": "Tab=Displays, State=Unselected",
-     "id": "1868938328:294"
+     "id": "871018742:294"
     },
     {
      "name": "Tab=Displays, State=Pressed",
-     "id": "1868938328:302"
+     "id": "871018742:302"
     },
     {
      "name": "Tab=Displays, State=Focused",
-     "id": "1868938328:310"
+     "id": "871018742:310"
     },
     {
      "name": "Tab=Settings, State=Selected",
-     "id": "1868938328:318"
+     "id": "871018742:318"
     },
     {
      "name": "Tab=Settings, State=Unselected",
-     "id": "1868938328:326"
+     "id": "871018742:326"
     },
     {
      "name": "Tab=Settings, State=Pressed",
-     "id": "1868938328:334"
+     "id": "871018742:334"
     },
     {
      "name": "Tab=Settings, State=Focused",
-     "id": "1868938328:342"
+     "id": "871018742:342"
     }
    ]
   },
   {
    "name": "Pill Tab Bar / Item",
-   "id": "1868938328:362",
+   "id": "871018742:362",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PillTabBar.swift:23",
    "variants": [
     {
      "name": "State=Selected",
-     "id": "1868938328:353"
+     "id": "871018742:353"
     },
     {
      "name": "State=Unselected",
-     "id": "1868938328:356"
+     "id": "871018742:356"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:359"
+     "id": "871018742:359"
     }
    ]
   },
   {
    "name": "Pill Tab Bar",
-   "id": "1868938328:381",
+   "id": "871018742:381",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PillTabBar.swift:4, ScreenCardView.swift:69",
    "variants": [
     {
      "name": "Selection=Wallpaper",
-     "id": "1868938328:365"
+     "id": "871018742:365"
     },
     {
      "name": "Selection=Light & Dark",
-     "id": "1868938328:373"
+     "id": "871018742:373"
     }
    ]
   },
   {
    "name": "Sidebar Row",
-   "id": "1868938328:402",
+   "id": "871018742:402",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:113",
    "variants": [
     {
      "name": "State=Selected",
-     "id": "1868938328:384"
+     "id": "871018742:384"
     },
     {
      "name": "State=Unselected",
-     "id": "1868938328:390"
+     "id": "871018742:390"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:396"
+     "id": "871018742:396"
     }
    ]
   },
   {
    "name": "Sidebar Row / Section",
-   "id": "1868938328:469",
+   "id": "871018742:469",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:7",
    "variants": [
     {
      "name": "Section=General, State=Selected",
-     "id": "1868938328:405"
+     "id": "871018742:405"
     },
     {
      "name": "Section=General, State=Unselected",
-     "id": "1868938328:411"
+     "id": "871018742:411"
     },
     {
      "name": "Section=Playback, State=Selected",
-     "id": "1868938328:417"
+     "id": "871018742:417"
     },
     {
      "name": "Section=Playback, State=Unselected",
-     "id": "1868938328:423"
+     "id": "871018742:423"
     },
     {
      "name": "Section=Screen Setup, State=Selected",
-     "id": "1868938328:429"
+     "id": "871018742:429"
     },
     {
      "name": "Section=Screen Setup, State=Unselected",
-     "id": "1868938328:437"
+     "id": "871018742:437"
     },
     {
      "name": "Section=Logs, State=Selected",
-     "id": "1868938328:445"
+     "id": "871018742:445"
     },
     {
      "name": "Section=Logs, State=Unselected",
-     "id": "1868938328:451"
+     "id": "871018742:451"
     },
     {
      "name": "Section=About, State=Selected",
-     "id": "1868938328:457"
+     "id": "871018742:457"
     },
     {
      "name": "Section=About, State=Unselected",
-     "id": "1868938328:463"
+     "id": "871018742:463"
     }
    ]
   },
   {
    "name": "Control / Switch",
-   "id": "1868938328:481",
+   "id": "871018742:481",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:470 (Toggle .switch, tint primary)",
    "variants": [
     {
      "name": "Value=On",
-     "id": "1868938328:472"
+     "id": "871018742:472"
     },
     {
      "name": "Value=Off",
-     "id": "1868938328:475"
+     "id": "871018742:475"
     },
     {
      "name": "Value=Disabled",
-     "id": "1868938328:478"
+     "id": "871018742:478"
     }
    ]
   },
   {
    "name": "Control / Popup",
-   "id": "1868938328:494",
+   "id": "871018742:494",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:500, ScreenCardView.swift:431, LibraryView.swift:75 (Picker .menu)",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:484"
+     "id": "871018742:484"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:489"
+     "id": "871018742:489"
     }
    ]
   },
   {
    "name": "Control / Slider",
-   "id": "1868938328:507",
+   "id": "871018742:507",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:323, ScreenCardView.swift:484 (Slider, tint primary)",
    "variants": [
     {
      "name": "Size=Wide",
-     "id": "1868938328:497"
+     "id": "871018742:497"
     },
     {
      "name": "Size=Compact",
-     "id": "1868938328:502"
+     "id": "871018742:502"
     }
    ]
   },
   {
    "name": "Control / Spinner",
-   "id": "1868938328:520",
+   "id": "871018742:520",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:764, VideoThumbnailView.swift:81 (ProgressView)",
    "variants": [
     {
      "name": "Size=Small",
-     "id": "1868938328:510"
+     "id": "871018742:510"
     }
    ]
   },
   {
    "name": "Pane Header",
-   "id": "1868938328:527",
+   "id": "871018742:527",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:184",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:523"
+     "id": "871018742:523"
     }
    ]
   },
   {
    "name": "Settings Row / Toggle",
-   "id": "1868938328:546",
+   "id": "871018742:546",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:456",
    "variants": [
     {
      "name": "Value=On",
-     "id": "1868938328:530"
+     "id": "871018742:530"
     },
     {
      "name": "Value=Off",
-     "id": "1868938328:538"
+     "id": "871018742:538"
     }
    ]
   },
   {
    "name": "Settings Row / Picker",
-   "id": "1868938328:559",
+   "id": "871018742:559",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:481",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:549"
+     "id": "871018742:549"
     }
    ]
   },
   {
    "name": "Settings Row / Slider",
-   "id": "1868938328:574",
+   "id": "871018742:574",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:311",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:562"
+     "id": "871018742:562"
     }
    ]
   },
   {
    "name": "Settings Row / Note",
-   "id": "1868938328:580",
+   "id": "871018742:580",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:229",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:577"
+     "id": "871018742:577"
     }
    ]
   },
   {
    "name": "Settings Row / Reset Data",
-   "id": "1868938328:591",
+   "id": "871018742:591",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:257",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:583"
+     "id": "871018742:583"
     }
    ]
   },
   {
    "name": "Divider",
-   "id": "1868938328:598",
+   "id": "871018742:598",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:450 (cardDivider), ScreenCardView.swift:65",
    "variants": [
     {
      "name": "Width=Card",
-     "id": "1868938328:594"
+     "id": "871018742:594"
     },
     {
      "name": "Width=Full",
-     "id": "1868938328:596"
+     "id": "871018742:596"
     }
    ]
   },
   {
    "name": "Banner / Status",
-   "id": "1868938328:633",
+   "id": "871018742:633",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:244",
    "variants": [
     {
      "name": "Kind=Update",
-     "id": "1868938328:601"
+     "id": "871018742:601"
     },
     {
      "name": "Kind=Thermal",
-     "id": "1868938328:611"
+     "id": "871018742:611"
     },
     {
      "name": "Kind=Battery",
-     "id": "1868938328:616"
+     "id": "871018742:616"
     },
     {
      "name": "Kind=Battery forced",
-     "id": "1868938328:622"
+     "id": "871018742:622"
     },
     {
      "name": "Kind=Paused",
-     "id": "1868938328:627"
+     "id": "871018742:627"
     }
    ]
   },
   {
    "name": "Banner / Error",
-   "id": "1868938328:651",
+   "id": "871018742:651",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/PreferencesView.swift:515, LibraryView.swift:257",
    "variants": [
     {
      "name": "Dismissible=No",
-     "id": "1868938328:636"
+     "id": "871018742:636"
     },
     {
      "name": "Dismissible=Yes",
-     "id": "1868938328:641"
+     "id": "871018742:641"
     }
    ]
   },
   {
    "name": "Banner / Tip",
-   "id": "1868938328:663",
+   "id": "871018742:663",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/DisplaysView.swift:41",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:654"
+     "id": "871018742:654"
     }
    ]
   },
   {
    "name": "Banner / File Missing",
-   "id": "1868938328:676",
+   "id": "871018742:676",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:244",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:666"
+     "id": "871018742:666"
     }
    ]
   },
   {
    "name": "Banner / Playing",
-   "id": "1868938328:716",
+   "id": "871018742:716",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:282",
    "variants": [
     {
      "name": "Variant=Basic",
-     "id": "1868938328:679"
+     "id": "871018742:679"
     },
     {
      "name": "Variant=Apply to All",
-     "id": "1868938328:690"
+     "id": "871018742:690"
     },
     {
      "name": "Variant=Quality hint",
-     "id": "1868938328:704"
+     "id": "871018742:704"
     }
    ]
   },
   {
    "name": "Banner / Spaces Coach",
-   "id": "1868938328:728",
+   "id": "871018742:728",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:328",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:719"
+     "id": "871018742:719"
     }
    ]
   },
   {
    "name": "Toast / Error",
-   "id": "1868938328:734",
+   "id": "871018742:734",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:165",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:731"
+     "id": "871018742:731"
     }
    ]
   },
   {
    "name": "Video Thumbnail",
-   "id": "1868938328:765",
+   "id": "871018742:765",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/VideoThumbnailView.swift:55",
    "variants": [
     {
      "name": "State=Loaded",
-     "id": "1868938328:737"
+     "id": "871018742:737"
     },
     {
      "name": "State=Loading",
-     "id": "1868938328:740"
+     "id": "871018742:740"
     },
     {
      "name": "State=No preview",
-     "id": "1868938328:752"
+     "id": "871018742:752"
     },
     {
      "name": "State=No preview (compact)",
-     "id": "1868938328:759"
+     "id": "871018742:759"
     }
    ]
   },
   {
    "name": "Drop Zone",
-   "id": "1868938328:896",
+   "id": "871018742:896",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:691 (DropZoneView)",
    "variants": [
     {
      "name": "Role=Wallpaper, State=Empty",
-     "id": "1868938328:768"
+     "id": "871018742:768"
     },
     {
      "name": "Role=Wallpaper, State=Targeted",
-     "id": "1868938328:775"
+     "id": "871018742:775"
     },
     {
      "name": "Role=Wallpaper, State=Targeted (Reduce Motion)",
-     "id": "1868938328:782"
+     "id": "871018742:782"
     },
     {
      "name": "Role=Wallpaper, State=Validating",
-     "id": "1868938328:789"
+     "id": "871018742:789"
     },
     {
      "name": "Role=Wallpaper, State=Assigned",
-     "id": "1868938328:802"
+     "id": "871018742:802"
     },
     {
      "name": "Role=Wallpaper, State=File missing",
-     "id": "1868938328:817"
+     "id": "871018742:817"
     },
     {
      "name": "Role=Light mode, State=Empty",
-     "id": "1868938328:823"
+     "id": "871018742:823"
     },
     {
      "name": "Role=Light mode, State=Targeted",
-     "id": "1868938328:831"
+     "id": "871018742:831"
     },
     {
      "name": "Role=Light mode, State=Assigned",
-     "id": "1868938328:838"
+     "id": "871018742:838"
     },
     {
      "name": "Role=Light mode, State=File missing",
-     "id": "1868938328:854"
+     "id": "871018742:854"
     },
     {
      "name": "Role=Dark mode, State=Empty",
-     "id": "1868938328:860"
+     "id": "871018742:860"
     },
     {
      "name": "Role=Dark mode, State=Targeted",
-     "id": "1868938328:867"
+     "id": "871018742:867"
     },
     {
      "name": "Role=Dark mode, State=Assigned",
-     "id": "1868938328:874"
+     "id": "871018742:874"
     },
     {
      "name": "Role=Dark mode, State=File missing",
-     "id": "1868938328:890"
+     "id": "871018742:890"
     }
    ]
   },
   {
    "name": "Display Header",
-   "id": "1868938328:939",
+   "id": "871018742:939",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:363",
    "variants": [
     {
      "name": "State=Empty",
-     "id": "1868938328:899"
+     "id": "871018742:899"
     },
     {
      "name": "State=Assigned",
-     "id": "1868938328:909"
+     "id": "871018742:909"
     },
     {
      "name": "State=Light & Dark",
-     "id": "1868938328:924"
+     "id": "871018742:924"
     }
    ]
   },
   {
    "name": "Display Settings Row",
-   "id": "1868938328:981",
+   "id": "871018742:981",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:419",
    "variants": [
     {
      "name": "Audio=Muted",
-     "id": "1868938328:942"
+     "id": "871018742:942"
     },
     {
      "name": "Audio=Unmuted",
-     "id": "1868938328:959"
+     "id": "871018742:959"
     }
    ]
   },
   {
    "name": "Screen Card",
-   "id": "1868938328:1626",
+   "id": "871018742:1626",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:10",
    "variants": [
     {
      "name": "State=Empty",
-     "id": "1868938328:984"
+     "id": "871018742:984"
     },
     {
      "name": "State=Targeted",
-     "id": "1868938328:1015"
+     "id": "871018742:1015"
     },
     {
      "name": "State=Validating",
-     "id": "1868938328:1046"
+     "id": "871018742:1046"
     },
     {
      "name": "State=Invalid video",
-     "id": "1868938328:1083"
+     "id": "871018742:1083"
     },
     {
      "name": "State=Playing",
-     "id": "1868938328:1117"
+     "id": "871018742:1117"
     },
     {
      "name": "State=Playing (2+ displays)",
-     "id": "1868938328:1201"
+     "id": "871018742:1201"
     },
     {
      "name": "State=Assigned",
-     "id": "1868938328:1287"
+     "id": "871018742:1287"
     },
     {
      "name": "State=Assigned (sound on)",
-     "id": "1868938328:1348"
+     "id": "871018742:1348"
     },
     {
      "name": "State=Light & Dark",
-     "id": "1868938328:1414"
+     "id": "871018742:1414"
     },
     {
      "name": "State=Light & Dark (one video)",
-     "id": "1868938328:1493"
+     "id": "871018742:1493"
     },
     {
      "name": "State=File missing",
-     "id": "1868938328:1563"
+     "id": "871018742:1563"
     }
    ]
   },
   {
    "name": "Library Entry",
-   "id": "1868938328:1665",
+   "id": "871018742:1665",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/DisplaysView.swift:197",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:1629"
+     "id": "871018742:1629"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:1641"
+     "id": "871018742:1641"
     },
     {
      "name": "State=Focused",
-     "id": "1868938328:1653"
+     "id": "871018742:1653"
     }
    ]
   },
   {
    "name": "Metrics Footer",
-   "id": "1868938328:1676",
+   "id": "871018742:1676",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/DisplaysView.swift:243",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:1668"
+     "id": "871018742:1668"
     }
    ]
   },
   {
    "name": "Breathing Dots",
-   "id": "1868938328:1694",
+   "id": "871018742:1694",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/BreathingDotsView.swift:4",
    "variants": [
     {
      "name": "Phase=Rest",
-     "id": "1868938328:1679"
+     "id": "871018742:1679"
     },
     {
      "name": "Phase=Peak",
-     "id": "1868938328:1684"
+     "id": "871018742:1684"
     },
     {
      "name": "Phase=Reduce Motion",
-     "id": "1868938328:1689"
+     "id": "871018742:1689"
     }
    ]
   },
   {
    "name": "Empty State / Displays",
-   "id": "1868938328:1717",
+   "id": "871018742:1717",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/DisplaysView.swift:114, 139",
    "variants": [
     {
      "name": "State=No displays",
-     "id": "1868938328:1697"
+     "id": "871018742:1697"
     },
     {
      "name": "State=Detecting",
-     "id": "1868938328:1704"
+     "id": "871018742:1704"
     }
    ]
   },
   {
    "name": "Display Preview Card",
-   "id": "1868938328:1744",
+   "id": "871018742:1744",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenSetupPreviewView.swift:140",
    "variants": [
     {
      "name": "State=Wallpaper",
-     "id": "1868938328:1720"
+     "id": "871018742:1720"
     },
     {
      "name": "State=No wallpaper",
-     "id": "1868938328:1725"
+     "id": "871018742:1725"
     },
     {
      "name": "State=Small",
-     "id": "1868938328:1735"
+     "id": "871018742:1735"
     }
    ]
   },
   {
    "name": "Screen Setup Map",
-   "id": "1868938328:1778",
+   "id": "871018742:1778",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenSetupPreviewView.swift:11",
    "variants": [
     {
      "name": "State=Displays",
-     "id": "1868938328:1747"
+     "id": "871018742:1747"
     },
     {
      "name": "State=No displays",
-     "id": "1868938328:1771"
+     "id": "871018742:1771"
     }
    ]
   },
   {
    "name": "Log Row",
-   "id": "1868938328:1801",
+   "id": "871018742:1801",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LoggerView.swift:159",
    "variants": [
     {
      "name": "Level=Info",
-     "id": "1868938328:1781"
+     "id": "871018742:1781"
     },
     {
      "name": "Level=Warning",
-     "id": "1868938328:1786"
+     "id": "871018742:1786"
     },
     {
      "name": "Level=Error",
-     "id": "1868938328:1791"
+     "id": "871018742:1791"
     },
     {
      "name": "Level=Debug",
-     "id": "1868938328:1796"
+     "id": "871018742:1796"
     }
    ]
   },
   {
    "name": "Log Table",
-   "id": "1868938328:1928",
+   "id": "871018742:1928",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LoggerView.swift:28",
    "variants": [
     {
      "name": "State=Entries",
-     "id": "1868938328:1804"
+     "id": "871018742:1804"
     },
     {
      "name": "State=Empty",
-     "id": "1868938328:1853"
+     "id": "871018742:1853"
     },
     {
      "name": "State=Copied",
-     "id": "1868938328:1877"
+     "id": "871018742:1877"
     }
    ]
   },
   {
    "name": "Logs Compact",
-   "id": "1868938328:1998",
+   "id": "871018742:1998",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LoggerView.swift:197",
    "variants": [
     {
      "name": "State=Collapsed",
-     "id": "1868938328:1931"
+     "id": "871018742:1931"
     },
     {
      "name": "State=Expanded",
-     "id": "1868938328:1940"
+     "id": "871018742:1940"
     }
    ]
   },
   {
    "name": "About / Link Row",
-   "id": "1868938328:2025",
+   "id": "871018742:2025",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/AboutView.swift:106",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2001"
+     "id": "871018742:2001"
     },
     {
      "name": "State=Pressed",
-     "id": "1868938328:2009"
+     "id": "871018742:2009"
     },
     {
      "name": "State=Disabled",
-     "id": "1868938328:2017"
+     "id": "871018742:2017"
     }
    ]
   },
   {
    "name": "About / App Icon",
-   "id": "1868938328:2031",
+   "id": "871018742:2031",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/AboutView.swift:16",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2028"
+     "id": "871018742:2028"
     }
    ]
   },
   {
    "name": "About / First Launch Help",
-   "id": "1868938328:2042",
+   "id": "871018742:2042",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/AboutView.swift:67",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2034"
+     "id": "871018742:2034"
     }
    ]
   },
   {
    "name": "Welcome / Bullet",
-   "id": "1868938328:2063",
+   "id": "871018742:2063",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/WelcomeSheet.swift:85",
    "variants": [
     {
      "name": "Bullet=Film",
-     "id": "1868938328:2045"
+     "id": "871018742:2045"
     },
     {
      "name": "Bullet=Displays",
-     "id": "1868938328:2051"
+     "id": "871018742:2051"
     },
     {
      "name": "Bullet=Menu bar",
-     "id": "1868938328:2057"
+     "id": "871018742:2057"
     }
    ]
   },
   {
    "name": "Welcome Sheet",
-   "id": "1868938328:2100",
+   "id": "871018742:2100",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/WelcomeSheet.swift:5",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2066"
+     "id": "871018742:2066"
     }
    ]
   },
   {
    "name": "Library Card",
-   "id": "1868938328:2201",
+   "id": "871018742:2201",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LibraryView.swift:290",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2103"
+     "id": "871018742:2103"
     },
     {
      "name": "State=Hover",
-     "id": "1868938328:2128"
+     "id": "871018742:2128"
     },
     {
      "name": "State=All displays",
-     "id": "1868938328:2153"
+     "id": "871018742:2153"
     },
     {
      "name": "State=File missing",
-     "id": "1868938328:2181"
+     "id": "871018742:2181"
     }
    ]
   },
   {
    "name": "Target Screen Picker",
-   "id": "1868938328:2212",
+   "id": "871018742:2212",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LibraryView.swift:70",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2204"
+     "id": "871018742:2204"
     }
    ]
   },
   {
    "name": "Empty State / Library",
-   "id": "1868938328:2226",
+   "id": "871018742:2226",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LibraryView.swift:126",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2215"
+     "id": "871018742:2215"
     }
    ]
   },
   {
    "name": "Menu Bar / Status Item",
-   "id": "1868938328:2239",
+   "id": "871018742:2239",
    "type": "COMPONENT_SET",
    "source": "Sources/LivelyApp/main.swift:64",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2229"
+     "id": "871018742:2229"
     },
     {
      "name": "State=Open",
-     "id": "1868938328:2234"
+     "id": "871018742:2234"
     }
    ]
   },
   {
    "name": "Overlay / Scrim",
-   "id": "1868938328:2244",
+   "id": "871018742:2244",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:61",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2242"
+     "id": "871018742:2242"
     }
    ]
   },
   {
    "name": "Dialog / Alert",
-   "id": "1868938328:2286",
+   "id": "871018742:2286",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:648 (NSAlert), PreferencesView.swift:293, ScreenCardView.swift:207, LibraryView.swift:424, 436",
    "variants": [
     {
      "name": "Kind=Remove wallpaper",
-     "id": "1868938328:2247"
+     "id": "871018742:2247"
     },
     {
      "name": "Kind=Reset Data",
-     "id": "1868938328:2257"
+     "id": "871018742:2257"
     },
     {
      "name": "Kind=Apply to all displays",
-     "id": "1868938328:2267"
+     "id": "871018742:2267"
     },
     {
      "name": "Kind=Remove from library",
-     "id": "1868938328:2276"
+     "id": "871018742:2276"
     }
    ]
   },
   {
    "name": "System / Open Panel",
-   "id": "1868938328:2351",
+   "id": "871018742:2351",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/ScreenCardView.swift:663, LibraryView.swift:195",
    "variants": [
     {
      "name": "Use=Choose video",
-     "id": "1868938328:2289"
+     "id": "871018742:2289"
     },
     {
      "name": "Use=Add to library",
-     "id": "1868938328:2320"
+     "id": "871018742:2320"
     }
    ]
   },
   {
    "name": "System / Save Panel",
-   "id": "1868938328:2366",
+   "id": "871018742:2366",
    "type": "COMPONENT_SET",
    "source": "Sources/Lively/UI/LoggerView.swift:242",
    "variants": [
     {
      "name": "State=Default",
-     "id": "1868938328:2354"
+     "id": "871018742:2354"
     }
    ]
   }
@@ -1292,700 +1292,700 @@
  "screens": [
   {
    "name": "Screen / Menu bar / Status item",
-   "id": "1868938328:7811",
+   "id": "871018742:7811",
    "mode": "light",
    "source": "Sources/LivelyApp/main.swift:64",
    "render": null
   },
   {
    "name": "Screen / Menu bar / Status item (Dark)",
-   "id": "1868938328:7812",
+   "id": "871018742:7812",
    "mode": "dark",
    "source": "Sources/LivelyApp/main.swift:64",
    "render": null
   },
   {
    "name": "Screen / Menu bar / Popover open",
-   "id": "1868938328:7845",
+   "id": "871018742:7845",
    "mode": "light",
    "source": "Sources/LivelyApp/main.swift:113",
    "render": null
   },
   {
    "name": "Screen / Menu bar / Popover open (Dark)",
-   "id": "1868938328:7846",
+   "id": "871018742:7846",
    "mode": "dark",
    "source": "Sources/LivelyApp/main.swift:113",
    "render": null
   },
   {
    "name": "Screen / Popover / Welcome",
-   "id": "1868938328:7985",
+   "id": "871018742:7985",
    "mode": "light",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:61",
    "render": "design/renders/screen-popover-welcome.light.png"
   },
   {
    "name": "Screen / Popover / Welcome (Dark)",
-   "id": "1868938328:7987",
+   "id": "871018742:7987",
    "mode": "dark",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:61",
    "render": "design/renders/screen-popover-welcome.dark.png"
   },
   {
    "name": "Screen / Displays / First run tip",
-   "id": "1868938328:8197",
+   "id": "871018742:8197",
    "mode": "light",
    "source": "Sources/Lively/UI/DisplaysView.swift:21",
    "render": "design/renders/screen-displays-first-run-tip.light.png"
   },
   {
    "name": "Screen / Displays / First run tip (Dark)",
-   "id": "1868938328:8199",
+   "id": "871018742:8199",
    "mode": "dark",
    "source": "Sources/Lively/UI/DisplaysView.swift:21",
    "render": "design/renders/screen-displays-first-run-tip.dark.png"
   },
   {
    "name": "Screen / Displays / Empty",
-   "id": "1868938328:8365",
+   "id": "871018742:8365",
    "mode": "light",
    "source": "Sources/Lively/UI/DisplaysView.swift:79",
    "render": "design/renders/screen-displays-empty.light.png"
   },
   {
    "name": "Screen / Displays / Empty (Dark)",
-   "id": "1868938328:8367",
+   "id": "871018742:8367",
    "mode": "dark",
    "source": "Sources/Lively/UI/DisplaysView.swift:79",
    "render": "design/renders/screen-displays-empty.dark.png"
   },
   {
    "name": "Screen / Displays / Choose a video",
-   "id": "1868938328:8557",
+   "id": "871018742:8557",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:663",
    "render": null
   },
   {
    "name": "Screen / Displays / Choose a video (Dark)",
-   "id": "1868938328:8558",
+   "id": "871018742:8558",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:663",
    "render": null
   },
   {
    "name": "Screen / Displays / Drop target",
-   "id": "1868938328:8747",
+   "id": "871018742:8747",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:724",
    "render": null
   },
   {
    "name": "Screen / Displays / Drop target (Dark)",
-   "id": "1868938328:8748",
+   "id": "871018742:8748",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:724",
    "render": null
   },
   {
    "name": "Screen / Displays / Validating",
-   "id": "1868938328:8910",
+   "id": "871018742:8910",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:708",
    "render": null
   },
   {
    "name": "Screen / Displays / Validating (Dark)",
-   "id": "1868938328:8911",
+   "id": "871018742:8911",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:708",
    "render": null
   },
   {
    "name": "Screen / Displays / Invalid video",
-   "id": "1868938328:9076",
+   "id": "871018742:9076",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:614",
    "render": null
   },
   {
    "name": "Screen / Displays / Invalid video (Dark)",
-   "id": "1868938328:9077",
+   "id": "871018742:9077",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:614",
    "render": null
   },
   {
    "name": "Screen / Displays / Playing",
-   "id": "1868938328:9297",
+   "id": "871018742:9297",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:573",
    "render": null
   },
   {
    "name": "Screen / Displays / Playing (Dark)",
-   "id": "1868938328:9298",
+   "id": "871018742:9298",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:573",
    "render": null
   },
   {
    "name": "Screen / Displays / Assigned",
-   "id": "1868938328:9553",
+   "id": "871018742:9553",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:61",
    "render": "design/renders/screen-displays-assigned.light.png"
   },
   {
    "name": "Screen / Displays / Assigned (Dark)",
-   "id": "1868938328:9555",
+   "id": "871018742:9555",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:61",
    "render": "design/renders/screen-displays-assigned.dark.png"
   },
   {
    "name": "Screen / Displays / Assigned · Sound on",
-   "id": "1868938328:9793",
+   "id": "871018742:9793",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:454",
    "render": "design/renders/screen-displays-assigned-sound.light.png"
   },
   {
    "name": "Screen / Displays / Assigned · Sound on (Dark)",
-   "id": "1868938328:9795",
+   "id": "871018742:9795",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:454",
    "render": "design/renders/screen-displays-assigned-sound.dark.png"
   },
   {
    "name": "Screen / Displays / Another Space",
-   "id": "1868938328:10004",
+   "id": "871018742:10004",
    "mode": "light",
    "source": "Sources/Lively/UI/SpaceMonitor (Logic/SpaceMonitor.swift:94)",
    "render": "design/renders/screen-displays-empty.light.png"
   },
   {
    "name": "Screen / Displays / Another Space (Dark)",
-   "id": "1868938328:10006",
+   "id": "871018742:10006",
    "mode": "dark",
    "source": "Sources/Lively/UI/SpaceMonitor (Logic/SpaceMonitor.swift:94)",
    "render": "design/renders/screen-displays-empty.dark.png"
   },
   {
    "name": "Screen / Displays / Multiple displays",
-   "id": "1868938328:10241",
+   "id": "871018742:10241",
    "mode": "light",
    "source": "Sources/Lively/UI/DisplaysView.swift:89",
    "render": "design/renders/screen-displays-multi.light.png"
   },
   {
    "name": "Screen / Displays / Multiple displays (Dark)",
-   "id": "1868938328:10243",
+   "id": "871018742:10243",
    "mode": "dark",
    "source": "Sources/Lively/UI/DisplaysView.swift:89",
    "render": "design/renders/screen-displays-multi.dark.png"
   },
   {
    "name": "Screen / Displays / Playing on 2 displays",
-   "id": "1868938328:10563",
+   "id": "871018742:10563",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:297",
    "render": null
   },
   {
    "name": "Screen / Displays / Playing on 2 displays (Dark)",
-   "id": "1868938328:10564",
+   "id": "871018742:10564",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:297",
    "render": null
   },
   {
    "name": "Screen / Displays / Apply to all",
-   "id": "1868938328:10919",
+   "id": "871018742:10919",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:207",
    "render": null
   },
   {
    "name": "Screen / Displays / Apply to all (Dark)",
-   "id": "1868938328:10920",
+   "id": "871018742:10920",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:207",
    "render": null
   },
   {
    "name": "Screen / Displays / All displays assigned",
-   "id": "1868938328:11280",
+   "id": "871018742:11280",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:605",
    "render": null
   },
   {
    "name": "Screen / Displays / All displays assigned (Dark)",
-   "id": "1868938328:11281",
+   "id": "871018742:11281",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:605",
    "render": null
   },
   {
    "name": "Screen / Displays / Light & Dark · One video",
-   "id": "1868938328:11583",
+   "id": "871018742:11583",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:81",
    "render": "design/renders/screen-displays-light-dark-half.light.png"
   },
   {
    "name": "Screen / Displays / Light & Dark · One video (Dark)",
-   "id": "1868938328:11585",
+   "id": "871018742:11585",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:81",
    "render": "design/renders/screen-displays-light-dark-half.dark.png"
   },
   {
    "name": "Screen / Displays / Light & Dark",
-   "id": "1868938328:11845",
+   "id": "871018742:11845",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:114",
    "render": "design/renders/screen-displays-light-dark.light.png"
   },
   {
    "name": "Screen / Displays / Light & Dark (Dark)",
-   "id": "1868938328:11847",
+   "id": "871018742:11847",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:114",
    "render": "design/renders/screen-displays-light-dark.dark.png"
   },
   {
    "name": "Screen / Displays / File missing",
-   "id": "1868938328:12100",
+   "id": "871018742:12100",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:240",
    "render": "design/renders/screen-displays-missing-file.light.png"
   },
   {
    "name": "Screen / Displays / File missing (Dark)",
-   "id": "1868938328:12102",
+   "id": "871018742:12102",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:240",
    "render": "design/renders/screen-displays-missing-file.dark.png"
   },
   {
    "name": "Screen / Displays / Remove wallpaper",
-   "id": "1868938328:12349",
+   "id": "871018742:12349",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenCardView.swift:648",
    "render": null
   },
   {
    "name": "Screen / Displays / Remove wallpaper (Dark)",
-   "id": "1868938328:12350",
+   "id": "871018742:12350",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenCardView.swift:648",
    "render": null
   },
   {
    "name": "Screen / Displays / Paused",
-   "id": "1868938328:12599",
+   "id": "871018742:12599",
    "mode": "light",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:263",
    "render": "design/renders/screen-displays-paused.light.png"
   },
   {
    "name": "Screen / Displays / Paused (Dark)",
-   "id": "1868938328:12601",
+   "id": "871018742:12601",
    "mode": "dark",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:263",
    "render": "design/renders/screen-displays-paused.dark.png"
   },
   {
    "name": "Screen / Displays / Update available",
-   "id": "1868938328:12849",
+   "id": "871018742:12849",
    "mode": "light",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:281",
    "render": null
   },
   {
    "name": "Screen / Displays / Update available (Dark)",
-   "id": "1868938328:12850",
+   "id": "871018742:12850",
    "mode": "dark",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:281",
    "render": null
   },
   {
    "name": "Screen / Displays / Mac running hot",
-   "id": "1868938328:13097",
+   "id": "871018742:13097",
    "mode": "light",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:249",
    "render": null
   },
   {
    "name": "Screen / Displays / Mac running hot (Dark)",
-   "id": "1868938328:13098",
+   "id": "871018742:13098",
    "mode": "dark",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:249",
    "render": null
   },
   {
    "name": "Screen / Displays / Battery pause",
-   "id": "1868938328:13341",
+   "id": "871018742:13341",
    "mode": "light",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:255",
    "render": null
   },
   {
    "name": "Screen / Displays / Battery pause (Dark)",
-   "id": "1868938328:13342",
+   "id": "871018742:13342",
    "mode": "dark",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:255",
    "render": null
   },
   {
    "name": "Screen / Displays / Battery forced pause",
-   "id": "1868938328:13595",
+   "id": "871018742:13595",
    "mode": "light",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:274",
    "render": null
   },
   {
    "name": "Screen / Displays / Battery forced pause (Dark)",
-   "id": "1868938328:13596",
+   "id": "871018742:13596",
    "mode": "dark",
    "source": "Sources/Lively/UI/SettingsContainerView.swift:274",
    "render": null
   },
   {
    "name": "Screen / Displays / Detecting",
-   "id": "1868938328:13782",
+   "id": "871018742:13782",
    "mode": "light",
    "source": "Sources/Lively/UI/DisplaysView.swift:139",
    "render": "design/renders/screen-displays-detecting.light.png"
   },
   {
    "name": "Screen / Displays / Detecting (Dark)",
-   "id": "1868938328:13784",
+   "id": "871018742:13784",
    "mode": "dark",
    "source": "Sources/Lively/UI/DisplaysView.swift:139",
    "render": "design/renders/screen-displays-detecting.dark.png"
   },
   {
    "name": "Screen / Displays / No displays",
-   "id": "1868938328:13889",
+   "id": "871018742:13889",
    "mode": "light",
    "source": "Sources/Lively/UI/DisplaysView.swift:114",
    "render": "design/renders/screen-displays-no-displays.light.png"
   },
   {
    "name": "Screen / Displays / No displays (Dark)",
-   "id": "1868938328:13891",
+   "id": "871018742:13891",
    "mode": "dark",
    "source": "Sources/Lively/UI/DisplaysView.swift:114",
    "render": "design/renders/screen-displays-no-displays.dark.png"
   },
   {
    "name": "Screen / Settings / General",
-   "id": "1868938328:14078",
+   "id": "871018742:14078",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:201",
    "render": "design/renders/screen-settings-general.light.png"
   },
   {
    "name": "Screen / Settings / General (Dark)",
-   "id": "1868938328:14080",
+   "id": "871018742:14080",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:201",
    "render": "design/renders/screen-settings-general.dark.png"
   },
   {
    "name": "Screen / Settings / General · Pause on Battery",
-   "id": "1868938328:14369",
+   "id": "871018742:14369",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:224",
    "render": "design/renders/screen-settings-general-battery.light.png"
   },
   {
    "name": "Screen / Settings / General · Pause on Battery (Dark)",
-   "id": "1868938328:14371",
+   "id": "871018742:14371",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:224",
    "render": "design/renders/screen-settings-general-battery.dark.png"
   },
   {
    "name": "Screen / Settings / General · Updates on",
-   "id": "1868938328:14660",
+   "id": "871018742:14660",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:241",
    "render": null
   },
   {
    "name": "Screen / Settings / General · Updates on (Dark)",
-   "id": "1868938328:14661",
+   "id": "871018742:14661",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:241",
    "render": null
   },
   {
    "name": "Screen / Settings / General · Launch at login error",
-   "id": "1868938328:14936",
+   "id": "871018742:14936",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:248",
    "render": null
   },
   {
    "name": "Screen / Settings / General · Launch at login error (Dark)",
-   "id": "1868938328:14937",
+   "id": "871018742:14937",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:248",
    "render": null
   },
   {
    "name": "Screen / Settings / General · Save error",
-   "id": "1868938328:15217",
+   "id": "871018742:15217",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:152",
    "render": null
   },
   {
    "name": "Screen / Settings / General · Save error (Dark)",
-   "id": "1868938328:15218",
+   "id": "871018742:15218",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:152",
    "render": null
   },
   {
    "name": "Screen / Settings / Reset Data",
-   "id": "1868938328:15509",
+   "id": "871018742:15509",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:293",
    "render": null
   },
   {
    "name": "Screen / Settings / Reset Data (Dark)",
-   "id": "1868938328:15510",
+   "id": "871018742:15510",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:293",
    "render": null
   },
   {
    "name": "Screen / Settings / Playback",
-   "id": "1868938328:15777",
+   "id": "871018742:15777",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:342",
    "render": "design/renders/screen-settings-playback.light.png"
   },
   {
    "name": "Screen / Settings / Playback (Dark)",
-   "id": "1868938328:15779",
+   "id": "871018742:15779",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:342",
    "render": "design/renders/screen-settings-playback.dark.png"
   },
   {
    "name": "Screen / Settings / Screen Setup",
-   "id": "1868938328:15994",
+   "id": "871018742:15994",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:388",
    "render": "design/renders/screen-settings-screen-setup.light.png"
   },
   {
    "name": "Screen / Settings / Screen Setup (Dark)",
-   "id": "1868938328:15996",
+   "id": "871018742:15996",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:388",
    "render": "design/renders/screen-settings-screen-setup.dark.png"
   },
   {
    "name": "Screen / Settings / Screen Setup · No displays",
-   "id": "1868938328:16172",
+   "id": "871018742:16172",
    "mode": "light",
    "source": "Sources/Lively/UI/ScreenSetupPreviewView.swift:53",
    "render": "design/renders/screen-settings-screen-setup-empty.light.png"
   },
   {
    "name": "Screen / Settings / Screen Setup · No displays (Dark)",
-   "id": "1868938328:16174",
+   "id": "871018742:16174",
    "mode": "dark",
    "source": "Sources/Lively/UI/ScreenSetupPreviewView.swift:53",
    "render": "design/renders/screen-settings-screen-setup-empty.dark.png"
   },
   {
    "name": "Screen / Settings / Logs",
-   "id": "1868938328:16375",
+   "id": "871018742:16375",
    "mode": "light",
    "source": "Sources/Lively/UI/PreferencesView.swift:407",
    "render": "design/renders/screen-settings-logs.light.png"
   },
   {
    "name": "Screen / Settings / Logs (Dark)",
-   "id": "1868938328:16377",
+   "id": "871018742:16377",
    "mode": "dark",
    "source": "Sources/Lively/UI/PreferencesView.swift:407",
    "render": "design/renders/screen-settings-logs.dark.png"
   },
   {
    "name": "Screen / Settings / Logs · Copied",
-   "id": "1868938328:16622",
+   "id": "871018742:16622",
    "mode": "light",
    "source": "Sources/Lively/UI/LoggerView.swift:231",
    "render": null
   },
   {
    "name": "Screen / Settings / Logs · Copied (Dark)",
-   "id": "1868938328:16623",
+   "id": "871018742:16623",
    "mode": "dark",
    "source": "Sources/Lively/UI/LoggerView.swift:231",
    "render": null
   },
   {
    "name": "Screen / Settings / Logs · Save panel",
-   "id": "1868938328:16881",
+   "id": "871018742:16881",
    "mode": "light",
    "source": "Sources/Lively/UI/LoggerView.swift:242",
    "render": null
   },
   {
    "name": "Screen / Settings / Logs · Save panel (Dark)",
-   "id": "1868938328:16882",
+   "id": "871018742:16882",
    "mode": "dark",
    "source": "Sources/Lively/UI/LoggerView.swift:242",
    "render": null
   },
   {
    "name": "Screen / Settings / Logs · Empty",
-   "id": "1868938328:17113",
+   "id": "871018742:17113",
    "mode": "light",
    "source": "Sources/Lively/UI/LoggerView.swift:140",
    "render": "design/renders/screen-settings-logs-empty.light.png"
   },
   {
    "name": "Screen / Settings / Logs · Empty (Dark)",
-   "id": "1868938328:17115",
+   "id": "871018742:17115",
    "mode": "dark",
    "source": "Sources/Lively/UI/LoggerView.swift:140",
    "render": "design/renders/screen-settings-logs-empty.dark.png"
   },
   {
    "name": "Screen / Settings / About",
-   "id": "1868938328:17327",
+   "id": "871018742:17327",
    "mode": "light",
    "source": "Sources/Lively/UI/AboutView.swift:13",
    "render": "design/renders/screen-settings-about.light.png"
   },
   {
    "name": "Screen / Settings / About (Dark)",
-   "id": "1868938328:17329",
+   "id": "871018742:17329",
    "mode": "dark",
    "source": "Sources/Lively/UI/AboutView.swift:13",
    "render": "design/renders/screen-settings-about.dark.png"
   },
   {
    "name": "Screen / Library / Empty",
-   "id": "1868938328:17474",
+   "id": "871018742:17474",
    "mode": "light",
    "source": "Sources/Lively/UI/LibraryView.swift:126",
    "render": "design/renders/screen-library-empty.light.png"
   },
   {
    "name": "Screen / Library / Empty (Dark)",
-   "id": "1868938328:17476",
+   "id": "871018742:17476",
    "mode": "dark",
    "source": "Sources/Lively/UI/LibraryView.swift:126",
    "render": "design/renders/screen-library-empty.dark.png"
   },
   {
    "name": "Screen / Library / Add panel",
-   "id": "1868938328:17568",
+   "id": "871018742:17568",
    "mode": "light",
    "source": "Sources/Lively/UI/LibraryView.swift:195",
    "render": null
   },
   {
    "name": "Screen / Library / Add panel (Dark)",
-   "id": "1868938328:17569",
+   "id": "871018742:17569",
    "mode": "dark",
    "source": "Sources/Lively/UI/LibraryView.swift:195",
    "render": null
   },
   {
    "name": "Screen / Library / Add error",
-   "id": "1868938328:17670",
+   "id": "871018742:17670",
    "mode": "light",
    "source": "Sources/Lively/UI/LibraryView.swift:27",
    "render": null
   },
   {
    "name": "Screen / Library / Add error (Dark)",
-   "id": "1868938328:17671",
+   "id": "871018742:17671",
    "mode": "dark",
    "source": "Sources/Lively/UI/LibraryView.swift:27",
    "render": null
   },
   {
    "name": "Screen / Library / Grid",
-   "id": "1868938328:17869",
+   "id": "871018742:17869",
    "mode": "light",
    "source": "Sources/Lively/UI/LibraryView.swift:165",
    "render": "design/renders/screen-library-grid.light.png"
   },
   {
    "name": "Screen / Library / Grid (Dark)",
-   "id": "1868938328:17871",
+   "id": "871018742:17871",
    "mode": "dark",
    "source": "Sources/Lively/UI/LibraryView.swift:165",
    "render": "design/renders/screen-library-grid.dark.png"
   },
   {
    "name": "Screen / Library / Grid · One display",
-   "id": "1868938328:18125",
+   "id": "871018742:18125",
    "mode": "light",
    "source": "Sources/Lively/UI/LibraryView.swift:181",
    "render": "design/renders/screen-library-grid-single-display.light.png"
   },
   {
    "name": "Screen / Library / Grid · One display (Dark)",
-   "id": "1868938328:18127",
+   "id": "871018742:18127",
    "mode": "dark",
    "source": "Sources/Lively/UI/LibraryView.swift:181",
    "render": "design/renders/screen-library-grid-single-display.dark.png"
   },
   {
    "name": "Screen / Library / Remove from library",
-   "id": "1868938328:18392",
+   "id": "871018742:18392",
    "mode": "light",
    "source": "Sources/Lively/UI/LibraryView.swift:424",
    "render": null
   },
   {
    "name": "Screen / Library / Remove from library (Dark)",
-   "id": "1868938328:18393",
+   "id": "871018742:18393",
    "mode": "dark",
    "source": "Sources/Lively/UI/LibraryView.swift:424",
    "render": null
   },
   {
    "name": "Screen / Library / Apply to all",
-   "id": "1868938328:18732",
+   "id": "871018742:18732",
    "mode": "light",
    "source": "Sources/Lively/UI/LibraryView.swift:436",
    "render": null
   },
   {
    "name": "Screen / Library / Apply to all (Dark)",
-   "id": "1868938328:18733",
+   "id": "871018742:18733",
    "mode": "dark",
    "source": "Sources/Lively/UI/LibraryView.swift:436",
    "render": null
   },
   {
    "name": "Screen / Desktop / Wallpaper playing",
-   "id": "1868938328:18914",
+   "id": "871018742:18914",
    "mode": "light",
    "source": "Sources/Lively/Core/WallpaperWindow.swift",
    "render": null
   },
   {
    "name": "Screen / Desktop / Wallpaper playing (Dark)",
-   "id": "1868938328:18915",
+   "id": "871018742:18915",
    "mode": "dark",
    "source": "Sources/Lively/Core/WallpaperWindow.swift",
    "render": null

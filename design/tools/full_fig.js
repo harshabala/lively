@@ -91,6 +91,15 @@ function syncOpacity(a, b) {
   const ka = a.children || [], kb = b.children || [];
   for (let i = 0; i < Math.min(ka.length, kb.length); i++) syncOpacity(ka[i], kb[i]);
 }
+// Setting a variable mode re-resolves descendant paints and drops their opacity too: snapshot, set, restore.
+function applyMode(frame, mode) {
+  const snap = [];
+  const walk = n => { for (const prop of ["fills", "strokes"]) { const ps = n[prop]; if (Array.isArray(ps) && ps.some(p => (p.opacity ?? 1) !== 1)) snap.push([n, prop, ps.map(p => p.opacity ?? 1)]); }
+    for (const c of n.children || []) walk(c); };
+  walk(frame);
+  frame.setExplicitVariableModeForCollection(colorCol, MODE[mode]);
+  for (const [n, prop, ops] of snap) { const copy = JSON.parse(JSON.stringify(n[prop])); copy.forEach((p, i) => { p.opacity = ops[i]; }); n[prop] = copy; }
+}
 function instanceOf(comp) { const i = comp.createInstance(); syncOpacity(i, comp); return i; }
 
 // ---------------------------------------------------------------- node helpers
@@ -896,13 +905,13 @@ const statesPage = page("States");
     const modes = F("Modes", { dir: "H", gap: 32 });
     for (const mode of ["light", "dark"]) {
       const box = F(`${name} / ${mode}`, { dir: "H", gap: 20, pad: 20, r: 12, fill: ["background"], stroke: ["border"], align: "MIN" });
-      box.setExplicitVariableModeForCollection(colorCol, MODE[mode]);
       for (const props of entry.list) {
         const cell = F(`State / ${Object.values(props).join(" / ")}`, { dir: "V", gap: 6 });
         cell.appendChild(inst(name, props, { name: `${name} / ${Object.values(props).join(" / ")}` }));
         cell.appendChild(T(Object.values(props).join(" · "), "footnote", "mutedForeground", { size: 11, name: "Caption" }));
         box.appendChild(cell);
       }
+      applyMode(box, mode);
       if (box.width > 1700) { box.layoutWrap = "WRAP"; box.primaryAxisSizingMode = "FIXED"; box.resize(1700, box.height); box.counterAxisSpacing = 20; box.counterAxisSizingMode = "AUTO"; }
       modes.appendChild(box);
     }
@@ -919,7 +928,7 @@ const SCREEN = {};  // name -> light frame (component)
 const POP = { w: 620, h: 580 };
 function popoverFrame(name, mode) {
   const f = F(name, { dir: "V", w: POP.w, h: POP.h, fill: ["background"], clip: true });
-  f.setExplicitVariableModeForCollection(colorCol, MODE[mode]);
+  f.setPluginData("mode", mode);
   // GlassEffect(.headerView, withinWindow) at 55 % over windowBackground (SettingsContainerView.swift:84-90)
   return f;
 }
@@ -992,7 +1001,7 @@ function generalPane(o = {}) { return content => {
 }; }
 function libraryScreen(name, mode, o = {}) {
   const f = F(name, { dir: "V", w: 800, h: 628, fill: ["background"], clip: true, r: 10, stroke: ["border"] });
-  f.setExplicitVariableModeForCollection(colorCol, MODE[mode]);
+  f.setPluginData("mode", mode);
   const tb = F("Title bar", { dir: "H", pad: [0, 12], gap: 8, h: 28, fill: ["controlFill", 0.6], align: "CENTER" });
   for (const col of ["#FF5F57", "#FEBC2E", "#28C840"]) { const d = figma.createEllipse(); d.resize(12, 12); d.fills = [{ type: "SOLID", color: hexc(col) }]; d.name = "Traffic light"; tb.appendChild(d); }
   f.appendChild(tb); grow(tb);
@@ -1020,7 +1029,7 @@ const LIB_ITEMS_MULTI = [["Ocean Drift", "All displays", "Ocean Drift"], ["Auror
 const LIB_ITEMS_ONE = [["Ocean Drift", "Default", "Ocean Drift"], ["Aurora Loop", "Default", "Aurora Loop"], ["City Rain", "Default", "City Rain"]];
 function menuBarScreen(name, mode, open) {
   const f = F(name, { dir: "V", w: 620, h: open ? 200 : 64, fill: ["background"], clip: true });
-  f.setExplicitVariableModeForCollection(colorCol, MODE[mode]);
+  f.setPluginData("mode", mode);
   const bar = F("Menu bar", { dir: "H", pad: [0, 12], gap: 14, h: 24, fill: ["card", 0.85], align: "CENTER" }, [T("Finder", "body", "foreground", { weight: "Bold" }), T("File", "body"), T("Edit", "body"), T("View", "body")]);
   f.appendChild(bar); grow(bar); addSpacer(bar);
   bar.appendChild(inst("Menu Bar / Status Item", { State: open ? "Open" : "Default" }, { name: "Status Item / Lively" }));
@@ -1032,7 +1041,7 @@ function menuBarScreen(name, mode, open) {
 }
 function desktopScreen(name, mode) {
   const f = F(name, { w: 756, h: 491, fill: ["System/black"], clip: true });
-  f.setExplicitVariableModeForCollection(colorCol, MODE[mode]);
+  f.setPluginData("mode", mode);
   const v = imageRect("Wallpaper video", mode === "dark" ? "clip:City Rain" : "clip:Aurora Loop", 756, 491); f.appendChild(v);
   const bar = F("Menu bar", { dir: "H", pad: [0, 10], gap: 12, w: 756, h: 20, fill: ["card", 0.6], align: "CENTER" }, [T("Finder", "footnote", "foreground", { weight: "Bold" })]);
   f.appendChild(bar); addSpacer(bar); bar.appendChild(inst("Menu Bar / Status Item", {}, { name: "Status Item / Lively" }));
@@ -1058,7 +1067,7 @@ scr("Screen / Displays / Playing", (m, n) => displaysScreen(n, m, { cards: ["Pla
 scr("Screen / Displays / Assigned", (m, n) => displaysScreen(n, m, { cards: ["Assigned"] }), "screen-displays-assigned", UI + "ScreenCardView.swift:61");
 scr("Screen / Displays / Assigned · Sound on", (m, n) => displaysScreen(n, m, { cards: ["Assigned (sound on)"] }), "screen-displays-assigned-sound", UI + "ScreenCardView.swift:454");
 scr("Screen / Displays / Another Space", (m, n) => { const f = displaysScreen(n, m, { cards: ["Empty"] }); const t = T("Space 2 (after Control + →): each Space has its own key, so the card starts empty.", "footnote", "primary", { name: "Annotation", w: 572 }); f.appendChild(t); abs(t, 24, 548); return f; },
-  "screen-displays-empty", UI + "SpaceMonitor (Logic/SpaceMonitor.swift:94)", "same view after a Space switch");
+  "screen-displays-empty", "Sources/Lively/Logic/SpaceMonitor.swift:94", "same view after a Space switch");
 scr("Screen / Displays / Multiple displays", (m, n) => displaysScreen(n, m, { cards: ["Assigned", "Empty"] }), "screen-displays-multi", UI + "DisplaysView.swift:89");
 scr("Screen / Displays / Playing on 2 displays", (m, n) => displaysScreen(n, m, { cards: ["Playing (2+ displays)", "Empty"] }), null, UI + "ScreenCardView.swift:297", "Apply to All appears with 2+ displays (drawn from code)");
 scr("Screen / Displays / Apply to all", (m, n) => displaysScreen(n, m, { cards: ["Playing (2+ displays)", "Empty"], overlay: [overlayDialog("Apply to all displays")] }), null, UI + "ScreenCardView.swift:207", "confirmation dialog; drawn from code");
@@ -1131,6 +1140,7 @@ for (const spec of S) {
     let f = spec.build(mode, name);
     screensPage.appendChild(f);
     settle(f);
+    applyMode(f, mode);
     if (mode === "light") { f = figma.createComponentFromNode(f); SCREEN[spec.name] = f; }
     f.x = x; f.y = sy + 52; f.description = `source ${spec.source}`;
     MAP.screens.push({ name, id: f.id, mode, source: spec.source, render: spec.render ? `design/renders/${spec.render}.${mode}.png` : null });
