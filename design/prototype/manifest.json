@@ -1,0 +1,1329 @@
+{
+  "product": "Lively",
+  "slug": "lively",
+  "fig": "lively.fig",
+  "page": "Screens",
+  "start": "Screen / Menu bar / Status item",
+  "generated": "2026-12-01T09:47:22+05:30",
+  "scale": 2,
+  "screens": [
+    {
+      "name": "Screen / Menu bar / Status item",
+      "id": "871018742:7811",
+      "file": "screens/screen-menu-bar-status-item.png",
+      "width": 620,
+      "height": 64
+    },
+    {
+      "name": "Screen / Popover / Welcome",
+      "id": "871018742:7985",
+      "file": "screens/screen-popover-welcome.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Choose a video",
+      "id": "871018742:8557",
+      "file": "screens/screen-displays-choose-a-video.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Validating",
+      "id": "871018742:8910",
+      "file": "screens/screen-displays-validating.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Playing",
+      "id": "871018742:9297",
+      "file": "screens/screen-displays-playing.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Desktop / Wallpaper playing",
+      "id": "871018742:18914",
+      "file": "screens/screen-desktop-wallpaper-playing.png",
+      "width": 756,
+      "height": 491
+    },
+    {
+      "name": "Screen / Displays / First run tip",
+      "id": "871018742:8197",
+      "file": "screens/screen-displays-first-run-tip.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Empty",
+      "id": "871018742:8365",
+      "file": "screens/screen-displays-empty.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Drop target",
+      "id": "871018742:8747",
+      "file": "screens/screen-displays-drop-target.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Assigned",
+      "id": "871018742:9553",
+      "file": "screens/screen-displays-assigned.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Another Space",
+      "id": "871018742:10004",
+      "file": "screens/screen-displays-another-space.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Multiple displays",
+      "id": "871018742:10241",
+      "file": "screens/screen-displays-multiple-displays.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Playing on 2 displays",
+      "id": "871018742:10563",
+      "file": "screens/screen-displays-playing-on-2-displays.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Apply to all",
+      "id": "871018742:10919",
+      "file": "screens/screen-displays-apply-to-all.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / All displays assigned",
+      "id": "871018742:11280",
+      "file": "screens/screen-displays-all-displays-assigned.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Light & Dark · One video",
+      "id": "871018742:11583",
+      "file": "screens/screen-displays-light-dark-one-video.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Light & Dark",
+      "id": "871018742:11845",
+      "file": "screens/screen-displays-light-dark.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Remove wallpaper",
+      "id": "871018742:12349",
+      "file": "screens/screen-displays-remove-wallpaper.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Paused",
+      "id": "871018742:12599",
+      "file": "screens/screen-displays-paused.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Library / Empty",
+      "id": "871018742:17474",
+      "file": "screens/screen-library-empty.png",
+      "width": 800,
+      "height": 628
+    },
+    {
+      "name": "Screen / Library / Add panel",
+      "id": "871018742:17568",
+      "file": "screens/screen-library-add-panel.png",
+      "width": 800,
+      "height": 628
+    },
+    {
+      "name": "Screen / Library / Grid · One display",
+      "id": "871018742:18125",
+      "file": "screens/screen-library-grid-one-display.png",
+      "width": 800,
+      "height": 628
+    },
+    {
+      "name": "Screen / Library / Grid",
+      "id": "871018742:17869",
+      "file": "screens/screen-library-grid.png",
+      "width": 800,
+      "height": 628
+    },
+    {
+      "name": "Screen / Library / Apply to all",
+      "id": "871018742:18732",
+      "file": "screens/screen-library-apply-to-all.png",
+      "width": 800,
+      "height": 628
+    },
+    {
+      "name": "Screen / Library / Remove from library",
+      "id": "871018742:18392",
+      "file": "screens/screen-library-remove-from-library.png",
+      "width": 800,
+      "height": 628
+    },
+    {
+      "name": "Screen / Library / Add error",
+      "id": "871018742:17670",
+      "file": "screens/screen-library-add-error.png",
+      "width": 800,
+      "height": 628
+    },
+    {
+      "name": "Screen / Settings / General",
+      "id": "871018742:14078",
+      "file": "screens/screen-settings-general.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / General · Pause on Battery",
+      "id": "871018742:14369",
+      "file": "screens/screen-settings-general-pause-on-battery.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / Playback",
+      "id": "871018742:15777",
+      "file": "screens/screen-settings-playback.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Battery pause",
+      "id": "871018742:13341",
+      "file": "screens/screen-displays-battery-pause.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / General · Updates on",
+      "id": "871018742:14660",
+      "file": "screens/screen-settings-general-updates-on.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Update available",
+      "id": "871018742:12849",
+      "file": "screens/screen-displays-update-available.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / Logs",
+      "id": "871018742:16375",
+      "file": "screens/screen-settings-logs.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / Logs · Copied",
+      "id": "871018742:16622",
+      "file": "screens/screen-settings-logs-copied.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / Logs · Save panel",
+      "id": "871018742:16881",
+      "file": "screens/screen-settings-logs-save-panel.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / Reset Data",
+      "id": "871018742:15509",
+      "file": "screens/screen-settings-reset-data.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / Screen Setup",
+      "id": "871018742:15994",
+      "file": "screens/screen-settings-screen-setup.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / No displays",
+      "id": "871018742:13889",
+      "file": "screens/screen-displays-no-displays.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Detecting",
+      "id": "871018742:13782",
+      "file": "screens/screen-displays-detecting.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Invalid video",
+      "id": "871018742:9076",
+      "file": "screens/screen-displays-invalid-video.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / File missing",
+      "id": "871018742:12100",
+      "file": "screens/screen-displays-file-missing.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Mac running hot",
+      "id": "871018742:13097",
+      "file": "screens/screen-displays-mac-running-hot.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Displays / Battery forced pause",
+      "id": "871018742:13595",
+      "file": "screens/screen-displays-battery-forced-pause.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / About",
+      "id": "871018742:17327",
+      "file": "screens/screen-settings-about.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Settings / Logs · Empty",
+      "id": "871018742:17113",
+      "file": "screens/screen-settings-logs-empty.png",
+      "width": 620,
+      "height": 580
+    },
+    {
+      "name": "Screen / Menu bar / Popover open",
+      "id": "871018742:7845",
+      "file": "screens/screen-menu-bar-popover-open.png",
+      "width": 620,
+      "height": 200
+    }
+  ],
+  "links": [
+    {
+      "from": "Screen / Menu bar / Status item",
+      "hotspot": "Status Item / Lively",
+      "to": "Screen / Popover / Welcome",
+      "label": "Click Lively in the menu bar",
+      "back": false,
+      "bounds": {
+        "x": 485,
+        "y": 1,
+        "w": 28,
+        "h": 22
+      }
+    },
+    {
+      "from": "Screen / Popover / Welcome",
+      "hotspot": "Button / Choose a Video…",
+      "to": "Screen / Displays / Choose a video",
+      "label": "Choose a Video…",
+      "back": false,
+      "bounds": {
+        "x": 361,
+        "y": 325,
+        "w": 135,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Displays / Choose a video",
+      "hotspot": "Button / Select",
+      "to": "Screen / Displays / Validating",
+      "label": "Select a clip",
+      "back": false,
+      "bounds": {
+        "x": 487,
+        "y": 263,
+        "w": 67,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Displays / Validating",
+      "hotspot": "Drop Zone / Wallpaper",
+      "to": "Screen / Displays / Playing",
+      "label": "Video passes validation",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 193,
+        "w": 548,
+        "h": 104
+      }
+    },
+    {
+      "from": "Screen / Displays / Playing",
+      "hotspot": "Banner / Playing",
+      "to": "Screen / Desktop / Wallpaper playing",
+      "label": "Look at the desktop",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 366,
+        "w": 548,
+        "h": 53
+      }
+    },
+    {
+      "from": "Screen / Popover / Welcome",
+      "hotspot": "Button / Not now",
+      "to": "Screen / Displays / First run tip",
+      "label": "Not now",
+      "back": false,
+      "bounds": {
+        "x": 124,
+        "y": 329,
+        "w": 56,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Displays / First run tip",
+      "hotspot": "Button / Dismiss tip",
+      "to": "Screen / Displays / Empty",
+      "label": "Dismiss tip",
+      "back": false,
+      "bounds": {
+        "x": 556,
+        "y": 92,
+        "w": 28,
+        "h": 28
+      }
+    },
+    {
+      "from": "Screen / Displays / Empty",
+      "hotspot": "Drop Zone / Wallpaper",
+      "to": "Screen / Displays / Drop target",
+      "label": "Drag a video from Finder",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 193,
+        "w": 548,
+        "h": 104
+      }
+    },
+    {
+      "from": "Screen / Displays / Drop target",
+      "hotspot": "Drop Zone / Wallpaper",
+      "to": "Screen / Displays / Validating",
+      "label": "Drop",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 193,
+        "w": 548,
+        "h": 104
+      }
+    },
+    {
+      "from": "Screen / Displays / Playing",
+      "hotspot": "Button / Dismiss playing status",
+      "to": "Screen / Displays / Assigned",
+      "label": "Dismiss",
+      "back": false,
+      "bounds": {
+        "x": 544,
+        "y": 378.5,
+        "w": 28,
+        "h": 28
+      }
+    },
+    {
+      "from": "Screen / Displays / Playing",
+      "hotspot": "Banner / Spaces Coach",
+      "to": "Screen / Displays / Another Space",
+      "label": "Switch Space (Control + →)",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 427,
+        "w": 548,
+        "h": 48
+      }
+    },
+    {
+      "from": "Screen / Displays / Another Space",
+      "hotspot": "Drop Zone / Wallpaper",
+      "to": "Screen / Displays / Choose a video",
+      "label": "Click the drop zone",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 193,
+        "w": 548,
+        "h": 104
+      }
+    },
+    {
+      "from": "Screen / Displays / Multiple displays",
+      "hotspot": "Screen Card / Display 1",
+      "to": "Screen / Displays / Playing on 2 displays",
+      "label": "Assign on Display 1",
+      "back": false,
+      "bounds": {
+        "x": 24,
+        "y": 80,
+        "w": 572,
+        "h": 347
+      }
+    },
+    {
+      "from": "Screen / Displays / Playing on 2 displays",
+      "hotspot": "Button / Apply to All",
+      "to": "Screen / Displays / Apply to all",
+      "label": "Apply to All",
+      "back": false,
+      "bounds": {
+        "x": 461,
+        "y": 380,
+        "w": 75,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Displays / Apply to all",
+      "hotspot": "Button / Apply to All Displays",
+      "to": "Screen / Displays / All displays assigned",
+      "label": "Apply to All Displays",
+      "back": false,
+      "bounds": {
+        "x": 200,
+        "y": 254,
+        "w": 220,
+        "h": 28
+      }
+    },
+    {
+      "from": "Screen / Displays / Assigned",
+      "hotspot": "Tab / Light & Dark",
+      "to": "Screen / Displays / Light & Dark · One video",
+      "label": "Light & Dark",
+      "back": false,
+      "bounds": {
+        "x": 305.5,
+        "y": 161,
+        "w": 94,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Displays / Light & Dark · One video",
+      "hotspot": "Drop Zone / Dark mode",
+      "to": "Screen / Displays / Light & Dark",
+      "label": "Add a dark-mode video",
+      "back": false,
+      "bounds": {
+        "x": 316,
+        "y": 228,
+        "w": 268,
+        "h": 104
+      }
+    },
+    {
+      "from": "Screen / Displays / Assigned",
+      "hotspot": "Button / Remove wallpaper",
+      "to": "Screen / Displays / Remove wallpaper",
+      "label": "Trash",
+      "back": false,
+      "bounds": {
+        "x": 548,
+        "y": 96.5,
+        "w": 32,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Displays / Remove wallpaper",
+      "hotspot": "Button / Remove",
+      "to": "Screen / Displays / Empty",
+      "label": "Remove",
+      "back": false,
+      "bounds": {
+        "x": 200,
+        "y": 274,
+        "w": 220,
+        "h": 28
+      }
+    },
+    {
+      "from": "Screen / Displays / Assigned",
+      "hotspot": "Button / Pause",
+      "to": "Screen / Displays / Paused",
+      "label": "Pause (⌘P)",
+      "back": false,
+      "bounds": {
+        "x": 470,
+        "y": 20,
+        "w": 78,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Displays / Paused",
+      "hotspot": "Button / Resume",
+      "to": "Screen / Displays / Assigned",
+      "label": "Resume (⌘P)",
+      "back": false,
+      "bounds": {
+        "x": 459,
+        "y": 20,
+        "w": 89,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Displays / Assigned",
+      "hotspot": "Button / Wallpaper Library",
+      "to": "Screen / Library / Empty",
+      "label": "Wallpaper Library",
+      "back": false,
+      "bounds": {
+        "x": 24,
+        "y": 439,
+        "w": 572,
+        "h": 60
+      }
+    },
+    {
+      "from": "Screen / Library / Empty",
+      "hotspot": "Button / Add Your First Wallpaper",
+      "to": "Screen / Library / Add panel",
+      "label": "Add Your First Wallpaper",
+      "back": false,
+      "bounds": {
+        "x": 312,
+        "y": 222,
+        "w": 176,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Library / Add panel",
+      "hotspot": "Button / Add",
+      "to": "Screen / Library / Grid · One display",
+      "label": "Add",
+      "back": false,
+      "bounds": {
+        "x": 590,
+        "y": 263,
+        "w": 54,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Library / Grid · One display",
+      "hotspot": "Button / Apply",
+      "to": "Screen / Displays / Assigned",
+      "label": "Apply",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 282,
+        "w": 43,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Library / Grid",
+      "hotspot": "Button / All displays",
+      "to": "Screen / Library / Apply to all",
+      "label": "All displays",
+      "back": false,
+      "bounds": {
+        "x": 91,
+        "y": 282,
+        "w": 74,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Library / Apply to all",
+      "hotspot": "Button / Apply to All Displays",
+      "to": "Screen / Displays / All displays assigned",
+      "label": "Apply to All Displays",
+      "back": false,
+      "bounds": {
+        "x": 290,
+        "y": 274,
+        "w": 220,
+        "h": 28
+      }
+    },
+    {
+      "from": "Screen / Library / Grid",
+      "hotspot": "Button / Remove",
+      "to": "Screen / Library / Remove from library",
+      "label": "Remove",
+      "back": false,
+      "bounds": {
+        "x": 197,
+        "y": 282,
+        "w": 55,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Library / Remove from library",
+      "hotspot": "Button / Remove",
+      "to": "Screen / Library / Grid · One display",
+      "label": "Remove",
+      "back": false,
+      "bounds": {
+        "x": 197,
+        "y": 282,
+        "w": 55,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Library / Add panel",
+      "hotspot": "Button / Add",
+      "to": "Screen / Library / Add error",
+      "label": "Add an unsupported file",
+      "back": false,
+      "bounds": {
+        "x": 590,
+        "y": 263,
+        "w": 54,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Library / Add error",
+      "hotspot": "Button / Dismiss error",
+      "to": "Screen / Library / Empty",
+      "label": "Dismiss",
+      "back": false,
+      "bounds": {
+        "x": 388,
+        "y": 126,
+        "w": 28,
+        "h": 28
+      }
+    },
+    {
+      "from": "Screen / Displays / Empty",
+      "hotspot": "Tab / Settings",
+      "to": "Screen / Settings / General",
+      "label": "Settings",
+      "back": false,
+      "bounds": {
+        "x": 120,
+        "y": 16,
+        "w": 98,
+        "h": 40
+      }
+    },
+    {
+      "from": "Screen / Settings / General",
+      "hotspot": "Toggle / Pause on Battery",
+      "to": "Screen / Settings / General · Pause on Battery",
+      "label": "Turn on Pause on Battery",
+      "back": false,
+      "bounds": {
+        "x": 185,
+        "y": 267,
+        "w": 404,
+        "h": 54
+      }
+    },
+    {
+      "from": "Screen / Settings / General · Pause on Battery",
+      "hotspot": "Sidebar / Playback",
+      "to": "Screen / Settings / Playback",
+      "label": "Playback",
+      "back": false,
+      "bounds": {
+        "x": 8,
+        "y": 114,
+        "w": 136,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Settings / General · Pause on Battery",
+      "hotspot": "Tab / Displays",
+      "to": "Screen / Displays / Battery pause",
+      "label": "Displays (on battery, below 35%)",
+      "back": false,
+      "bounds": {
+        "x": 16,
+        "y": 16,
+        "w": 100,
+        "h": 40
+      }
+    },
+    {
+      "from": "Screen / Displays / Battery pause",
+      "hotspot": "Banner / Battery",
+      "to": "Screen / Displays / Assigned",
+      "label": "Plug in",
+      "back": false,
+      "bounds": {
+        "x": 0,
+        "y": 68,
+        "w": 620,
+        "h": 36
+      }
+    },
+    {
+      "from": "Screen / Settings / General",
+      "hotspot": "Toggle / Check for Updates",
+      "to": "Screen / Settings / General · Updates on",
+      "label": "Turn on Check for Updates",
+      "back": false,
+      "bounds": {
+        "x": 185,
+        "y": 402,
+        "w": 404,
+        "h": 69
+      }
+    },
+    {
+      "from": "Screen / Settings / General · Updates on",
+      "hotspot": "Tab / Displays",
+      "to": "Screen / Displays / Update available",
+      "label": "Displays (newer release found)",
+      "back": false,
+      "bounds": {
+        "x": 16,
+        "y": 16,
+        "w": 100,
+        "h": 40
+      }
+    },
+    {
+      "from": "Screen / Settings / General",
+      "hotspot": "Sidebar / Logs",
+      "to": "Screen / Settings / Logs",
+      "label": "Logs",
+      "back": false,
+      "bounds": {
+        "x": 8,
+        "y": 182,
+        "w": 136,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Settings / Logs",
+      "hotspot": "Button / Copy Logs",
+      "to": "Screen / Settings / Logs · Copied",
+      "label": "Copy Logs",
+      "back": false,
+      "bounds": {
+        "x": 181,
+        "y": 442.5,
+        "w": 86,
+        "h": 29
+      }
+    },
+    {
+      "from": "Screen / Settings / Logs · Copied",
+      "hotspot": "Button / Download Logs",
+      "to": "Screen / Settings / Logs · Save panel",
+      "label": "Download Logs",
+      "back": false,
+      "bounds": {
+        "x": 421,
+        "y": 441,
+        "w": 140,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Settings / Logs · Save panel",
+      "hotspot": "Button / Save",
+      "to": "Screen / Settings / Logs",
+      "label": "Save",
+      "back": false,
+      "bounds": {
+        "x": 445,
+        "y": 190,
+        "w": 59,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Settings / General",
+      "hotspot": "Button / Reset…",
+      "to": "Screen / Settings / Reset Data",
+      "label": "Reset…",
+      "back": false,
+      "bounds": {
+        "x": 520,
+        "y": 507,
+        "w": 69,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Settings / Reset Data",
+      "hotspot": "Button / Reset Data",
+      "to": "Screen / Settings / General",
+      "label": "Reset Data",
+      "back": false,
+      "bounds": {
+        "x": 200,
+        "y": 313,
+        "w": 220,
+        "h": 28
+      }
+    },
+    {
+      "from": "Screen / Settings / General",
+      "hotspot": "Sidebar / Screen Setup",
+      "to": "Screen / Settings / Screen Setup",
+      "label": "Screen Setup",
+      "back": false,
+      "bounds": {
+        "x": 8,
+        "y": 148,
+        "w": 136,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Settings / Screen Setup",
+      "hotspot": "Button / Open Displays to assign wallpapers",
+      "to": "Screen / Displays / Multiple displays",
+      "label": "Open Displays",
+      "back": false,
+      "bounds": {
+        "x": 169,
+        "y": 385,
+        "w": 404,
+        "h": 39
+      }
+    },
+    {
+      "from": "Screen / Displays / No displays",
+      "hotspot": "Button / Open Screen Recording Settings",
+      "to": "Screen / Displays / Detecting",
+      "label": "Grant Screen Recording, come back",
+      "back": false,
+      "bounds": {
+        "x": 40,
+        "y": 166,
+        "w": 212,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Displays / Detecting",
+      "hotspot": "Empty State / Detecting",
+      "to": "Screen / Displays / Empty",
+      "label": "Displays found",
+      "back": false,
+      "bounds": {
+        "x": 24,
+        "y": 80,
+        "w": 572,
+        "h": 116
+      }
+    },
+    {
+      "from": "Screen / Displays / Drop target",
+      "hotspot": "Drop Zone / Wallpaper",
+      "to": "Screen / Displays / Invalid video",
+      "label": "Drop an unsupported file",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 193,
+        "w": 548,
+        "h": 104
+      }
+    },
+    {
+      "from": "Screen / Displays / Invalid video",
+      "hotspot": "Drop Zone / Wallpaper",
+      "to": "Screen / Displays / Choose a video",
+      "label": "Click to choose another",
+      "back": false,
+      "bounds": {
+        "x": 36,
+        "y": 193,
+        "w": 548,
+        "h": 104
+      }
+    },
+    {
+      "from": "Screen / Displays / File missing",
+      "hotspot": "Button / Reselect…",
+      "to": "Screen / Displays / Choose a video",
+      "label": "Reselect…",
+      "back": false,
+      "bounds": {
+        "x": 502,
+        "y": 222.5,
+        "w": 70,
+        "h": 24
+      }
+    },
+    {
+      "from": "Screen / Displays / Assigned",
+      "hotspot": "Screen Card / Display 1",
+      "to": "Screen / Displays / Mac running hot",
+      "label": "Thermal state serious (system)",
+      "back": false,
+      "bounds": {
+        "x": 24,
+        "y": 80,
+        "w": 572,
+        "h": 347
+      }
+    },
+    {
+      "from": "Screen / Displays / Mac running hot",
+      "hotspot": "Banner / Thermal",
+      "to": "Screen / Displays / Assigned",
+      "label": "Mac cools down",
+      "back": false,
+      "bounds": {
+        "x": 0,
+        "y": 68,
+        "w": 620,
+        "h": 36
+      }
+    },
+    {
+      "from": "Screen / Displays / Assigned",
+      "hotspot": "Screen Card / Display 1",
+      "to": "Screen / Displays / Battery forced pause",
+      "label": "Battery at 25% or below (system)",
+      "back": false,
+      "bounds": {
+        "x": 24,
+        "y": 80,
+        "w": 572,
+        "h": 347
+      }
+    },
+    {
+      "from": "Screen / Displays / Battery forced pause",
+      "hotspot": "Banner / Battery forced",
+      "to": "Screen / Displays / Assigned",
+      "label": "Plug in",
+      "back": false,
+      "bounds": {
+        "x": 0,
+        "y": 104,
+        "w": 620,
+        "h": 36
+      }
+    },
+    {
+      "from": "Screen / Desktop / Wallpaper playing",
+      "hotspot": "Status Item / Lively",
+      "to": "Screen / Displays / Assigned",
+      "label": "Open Lively",
+      "back": false,
+      "bounds": {
+        "x": 718,
+        "y": -1,
+        "w": 28,
+        "h": 22
+      }
+    },
+    {
+      "from": "Screen / Displays / Assigned",
+      "hotspot": "Tab / Settings",
+      "to": "Screen / Settings / General",
+      "label": "Settings",
+      "back": false,
+      "bounds": {
+        "x": 120,
+        "y": 16,
+        "w": 98,
+        "h": 40
+      }
+    },
+    {
+      "from": "Screen / Settings / General",
+      "hotspot": "Sidebar / About",
+      "to": "Screen / Settings / About",
+      "label": "About",
+      "back": false,
+      "bounds": {
+        "x": 8,
+        "y": 216,
+        "w": 136,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Settings / About",
+      "hotspot": "Tab / Displays",
+      "to": "Screen / Displays / Assigned",
+      "label": "Displays",
+      "back": false,
+      "bounds": {
+        "x": 16,
+        "y": 16,
+        "w": 100,
+        "h": 40
+      }
+    },
+    {
+      "from": "Screen / Settings / Screen Setup",
+      "hotspot": "Sidebar / Logs",
+      "to": "Screen / Settings / Logs · Empty",
+      "label": "Logs (nothing logged yet)",
+      "back": false,
+      "bounds": {
+        "x": 8,
+        "y": 182,
+        "w": 136,
+        "h": 32
+      }
+    },
+    {
+      "from": "Screen / Menu bar / Popover open",
+      "hotspot": "Status Item / Lively",
+      "to": "Screen / Displays / Assigned",
+      "label": "Popover shows the Displays tab",
+      "back": false,
+      "bounds": {
+        "x": 485,
+        "y": 1,
+        "w": 28,
+        "h": 22
+      }
+    }
+  ],
+  "flows": [
+    {
+      "name": "First run: choose a video",
+      "screens": [
+        "Screen / Menu bar / Status item",
+        "Screen / Popover / Welcome",
+        "Screen / Displays / Choose a video",
+        "Screen / Displays / Validating",
+        "Screen / Displays / Playing",
+        "Screen / Desktop / Wallpaper playing"
+      ]
+    },
+    {
+      "name": "First run: not now",
+      "screens": [
+        "Screen / Popover / Welcome",
+        "Screen / Displays / First run tip",
+        "Screen / Displays / Empty"
+      ]
+    },
+    {
+      "name": "Drag a video onto a display",
+      "screens": [
+        "Screen / Displays / Empty",
+        "Screen / Displays / Drop target",
+        "Screen / Displays / Validating",
+        "Screen / Displays / Playing",
+        "Screen / Displays / Assigned"
+      ]
+    },
+    {
+      "name": "A different wallpaper per Space",
+      "screens": [
+        "Screen / Displays / Playing",
+        "Screen / Displays / Another Space",
+        "Screen / Displays / Choose a video",
+        "Screen / Displays / Validating"
+      ]
+    },
+    {
+      "name": "Same wallpaper on every display",
+      "screens": [
+        "Screen / Displays / Multiple displays",
+        "Screen / Displays / Playing on 2 displays",
+        "Screen / Displays / Apply to all",
+        "Screen / Displays / All displays assigned"
+      ]
+    },
+    {
+      "name": "Light and dark wallpapers",
+      "screens": [
+        "Screen / Displays / Assigned",
+        "Screen / Displays / Light & Dark · One video",
+        "Screen / Displays / Light & Dark"
+      ]
+    },
+    {
+      "name": "Remove a wallpaper",
+      "screens": [
+        "Screen / Displays / Assigned",
+        "Screen / Displays / Remove wallpaper",
+        "Screen / Displays / Empty"
+      ]
+    },
+    {
+      "name": "Pause and resume",
+      "screens": [
+        "Screen / Displays / Assigned",
+        "Screen / Displays / Paused",
+        "Screen / Displays / Assigned"
+      ]
+    },
+    {
+      "name": "Library: add and apply",
+      "screens": [
+        "Screen / Displays / Assigned",
+        "Screen / Library / Empty",
+        "Screen / Library / Add panel",
+        "Screen / Library / Grid · One display",
+        "Screen / Displays / Assigned"
+      ]
+    },
+    {
+      "name": "Library: apply to all displays",
+      "screens": [
+        "Screen / Library / Grid",
+        "Screen / Library / Apply to all",
+        "Screen / Displays / All displays assigned"
+      ]
+    },
+    {
+      "name": "Library: remove",
+      "screens": [
+        "Screen / Library / Grid",
+        "Screen / Library / Remove from library",
+        "Screen / Library / Grid · One display"
+      ]
+    },
+    {
+      "name": "Library: add error",
+      "screens": [
+        "Screen / Library / Empty",
+        "Screen / Library / Add panel",
+        "Screen / Library / Add error",
+        "Screen / Library / Empty"
+      ]
+    },
+    {
+      "name": "Change settings",
+      "screens": [
+        "Screen / Displays / Empty",
+        "Screen / Settings / General",
+        "Screen / Settings / General · Pause on Battery",
+        "Screen / Settings / Playback"
+      ]
+    },
+    {
+      "name": "Battery pause",
+      "screens": [
+        "Screen / Settings / General · Pause on Battery",
+        "Screen / Displays / Battery pause",
+        "Screen / Displays / Assigned"
+      ]
+    },
+    {
+      "name": "Check for updates",
+      "screens": [
+        "Screen / Settings / General",
+        "Screen / Settings / General · Updates on",
+        "Screen / Displays / Update available"
+      ]
+    },
+    {
+      "name": "Export logs",
+      "screens": [
+        "Screen / Settings / General",
+        "Screen / Settings / Logs",
+        "Screen / Settings / Logs · Copied",
+        "Screen / Settings / Logs · Save panel",
+        "Screen / Settings / Logs"
+      ]
+    },
+    {
+      "name": "Reset data",
+      "screens": [
+        "Screen / Settings / General",
+        "Screen / Settings / Reset Data",
+        "Screen / Settings / General"
+      ]
+    },
+    {
+      "name": "Screen Setup to Displays",
+      "screens": [
+        "Screen / Settings / General",
+        "Screen / Settings / Screen Setup",
+        "Screen / Displays / Multiple displays"
+      ]
+    },
+    {
+      "name": "Recover: no displays detected",
+      "screens": [
+        "Screen / Displays / No displays",
+        "Screen / Displays / Detecting",
+        "Screen / Displays / Empty"
+      ]
+    },
+    {
+      "name": "Recover: invalid video",
+      "screens": [
+        "Screen / Displays / Drop target",
+        "Screen / Displays / Invalid video",
+        "Screen / Displays / Choose a video",
+        "Screen / Displays / Validating"
+      ]
+    },
+    {
+      "name": "Recover: file missing",
+      "screens": [
+        "Screen / Displays / File missing",
+        "Screen / Displays / Choose a video",
+        "Screen / Displays / Validating",
+        "Screen / Displays / Playing"
+      ]
+    },
+    {
+      "name": "Mac running hot",
+      "screens": [
+        "Screen / Displays / Assigned",
+        "Screen / Displays / Mac running hot",
+        "Screen / Displays / Assigned"
+      ]
+    },
+    {
+      "name": "Forced battery pause",
+      "screens": [
+        "Screen / Displays / Assigned",
+        "Screen / Displays / Battery forced pause",
+        "Screen / Displays / Assigned"
+      ]
+    }
+  ]
+}

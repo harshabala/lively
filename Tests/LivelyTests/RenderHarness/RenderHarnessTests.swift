@@ -376,6 +376,14 @@ final class Renderer {
     }
 
     func writeManifest() throws {
+        // A filtered run (LIVELY_RENDER_ONLY) keeps the entries it did not re-render.
+        let url = outDir.appendingPathComponent("manifest.json")
+        if let old = try? JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any],
+           let entries = old["renders"] as? [[String: Any]] {
+            let fresh = Set(manifest.compactMap { $0["name"] as? String })
+            manifest = entries.filter { !fresh.contains($0["name"] as? String ?? "") } + manifest
+            manifest.sort { ($0["name"] as? String ?? "") < ($1["name"] as? String ?? "") }
+        }
         let data = try JSONSerialization.data(withJSONObject: ["generatedBy": "Tests/LivelyTests/RenderHarness", "renders": manifest],
                                               options: [.prettyPrinted, .sortedKeys])
         try data.write(to: outDir.appendingPathComponent("manifest.json"))
