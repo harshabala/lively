@@ -67,6 +67,32 @@ function paint(colorName, opacity = 1) {
   return v ? figma.variables.setBoundVariableForPaint(p, "color", v) : p;
 }
 
+// OpenPencil 0.17 resets a bound paint's opacity to 1 on the first assignment; assigning a copy again keeps it.
+function setP(node, prop, paints) {
+  node[prop] = paints;
+  if (paints.some(p => p.opacity !== undefined && p.opacity !== 1)) {
+    const copy = JSON.parse(JSON.stringify(node[prop]));
+    paints.forEach((p, i) => { if (copy[i] && p.opacity !== undefined) copy[i].opacity = p.opacity; });
+    node[prop] = copy;
+  }
+}
+
+// OpenPencil 0.17 also drops paint opacity when it creates an instance; copy it back from the main component.
+function syncOpacity(a, b) {
+  for (const prop of ["fills", "strokes"]) {
+    const pa = a[prop], pb = b[prop];
+    if (!Array.isArray(pa) || !Array.isArray(pb) || pa.length !== pb.length) continue;
+    if (pa.some((p, i) => Math.abs((p.opacity ?? 1) - (pb[i].opacity ?? 1)) > 0.001)) {
+      const copy = JSON.parse(JSON.stringify(pa));
+      copy.forEach((p, i) => { p.opacity = pb[i].opacity ?? 1; });
+      a[prop] = copy;
+    }
+  }
+  const ka = a.children || [], kb = b.children || [];
+  for (let i = 0; i < Math.min(ka.length, kb.length); i++) syncOpacity(ka[i], kb[i]);
+}
+function instanceOf(comp) { const i = comp.createInstance(); syncOpacity(i, comp); return i; }
+
 // ---------------------------------------------------------------- node helpers
 // F(name, o): an auto-layout frame. o.dir "H" | "V" | null; o.pad [t, r, b, l] or [v, h] or n, values are numbers or
 // spacing token keys ("md"); o.gap number or key; o.r number or radius key; o.fill/o.stroke [colour, opacity, weight];
@@ -82,7 +108,7 @@ function bindNum(node, field, val, kind) {
 function F(name, o = {}, kids = []) {
   const f = figma.createFrame();
   f.name = name;
-  f.fills = o.fill ? [paint(o.fill[0], o.fill[1] ?? 1)] : [];
+  setP(f, "fills", o.fill ? [paint(o.fill[0], o.fill[1] ?? 1)] : []);
   if (o.dir) {
     f.layoutMode = o.dir === "H" ? "HORIZONTAL" : "VERTICAL";
     f.primaryAxisSizingMode = "AUTO"; f.counterAxisSizingMode = "AUTO";
@@ -92,7 +118,7 @@ function F(name, o = {}, kids = []) {
     f.counterAxisAlignItems = o.align || "MIN";
     f.primaryAxisAlignItems = o.justify || "MIN";
   }
-  if (o.stroke) { f.strokes = [paint(o.stroke[0], o.stroke[1] ?? 1)]; f.strokeWeight = o.stroke[2] ?? 1; f.strokeAlign = o.strokeAlign || "INSIDE";
+  if (o.stroke) { setP(f, "strokes", [paint(o.stroke[0], o.stroke[1] ?? 1)]); f.strokeWeight = o.stroke[2] ?? 1; f.strokeAlign = o.strokeAlign || "INSIDE";
     if (o.dash) f.dashPattern = o.dash; }
   if (o.r !== undefined) {
     if (typeof o.r === "string") { for (const k of ["topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"]) bindNum(f, k, o.r, "r"); }
@@ -138,11 +164,11 @@ function addSpacer(parent) { const s = spacer(); parent.appendChild(s); s.layout
 function abs(n, x, y) { n.layoutPositioning = "ABSOLUTE"; n.x = x; n.y = y; return n; }
 function R(name, w, h, fill, r) {
   const n = figma.createRectangle(); n.name = name; n.resize(Math.max(0.01, w), Math.max(0.01, h));
-  n.fills = fill ? [paint(fill[0], fill[1] ?? 1)] : [];
+  setP(n, "fills", fill ? [paint(fill[0], fill[1] ?? 1)] : []);
   if (r !== undefined) { if (typeof r === "string") for (const k of ["topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"]) bindNum(n, k, r, "r"); else n.cornerRadius = r; }
   return n;
 }
-function E(name, d, fill) { const n = figma.createEllipse(); n.name = name; n.resize(d, d); n.fills = fill ? [paint(fill[0], fill[1] ?? 1)] : []; return n; }
+function E(name, d, fill) { const n = figma.createEllipse(); n.name = name; n.resize(d, d); setP(n, "fills", fill ? [paint(fill[0], fill[1] ?? 1)] : []); return n; }
 // T(text, style, colour, o): style is a LivelyBrand.Typography key; o.weight overrides the Inter style; o.w wraps.
 function T(chars, style = "body", color = "foreground", o = {}) {
   const t = figma.createText();
@@ -152,7 +178,8 @@ function T(chars, style = "body", color = "foreground", o = {}) {
   t.fontSize = o.size || size;
   const v = VAR[`LivelyBrand/Typography/${style}/size`];
   if (v && !o.size) { try { t.setBoundVariable("fontSize", v); } catch (_) {} }
-  t.fills = [paint(color, o.opacity ?? 1)];
+  if (o.literal) t.fills = [{ type: "SOLID", color: hexc(o.literal), opacity: 1 }];  // page annotations, not product UI
+  else setP(t, "fills", [paint(color, o.opacity ?? 1)]);
   t.name = o.name || "Label";
   if (o.align) t.textAlignHorizontal = o.align;
   if (o.w) { t.textAutoResize = "HEIGHT"; t.resize(o.w, t.height); }
@@ -186,9 +213,9 @@ function I(sf, size = 16, color = "foreground", opacity = 1) {
     v.vectorNetwork = p.vectorNetwork;
     const stroke = (p.tint || []).includes("stroke") || (p.strokes || []).length;
     if (stroke) {
-      v.strokes = [paint(color, opacity)]; v.fills = [];
+      setP(v, "strokes", [paint(color, opacity)]); v.fills = [];
       v.strokeWeight = (p.strokes?.[0]?.weight) || size / 12; v.strokeCap = "ROUND"; v.strokeJoin = "ROUND";
-    } else { v.fills = [paint(color, opacity)]; v.strokes = []; }
+    } else { setP(v, "fills", [paint(color, opacity)]); v.strokes = []; }
     f.appendChild(v);
     const xs = p.vectorNetwork.vertices.map(q => q.x), ys = p.vectorNetwork.vertices.map(q => q.y);
     v.x = Math.min(...xs); v.y = Math.min(...ys);
@@ -209,7 +236,7 @@ function imageHash(key) {
 function imageRect(name, key, w, h, r, mode = "FILL") {
   const n = R(name, w, h, null, r);
   const hash = imageHash(key);
-  n.fills = hash ? [{ type: "IMAGE", imageHash: hash, scaleMode: mode }] : [paint("controlFill")];
+  setP(n, "fills", hash ? [{ type: "IMAGE", imageHash: hash, scaleMode: mode }] : [paint("controlFill")]);
   return n;
 }
 
@@ -245,15 +272,16 @@ function variants(name, source, list, o = {}) {
   set.layoutMode = "HORIZONTAL"; set.layoutWrap = "WRAP";
   set.itemSpacing = 24; set.counterAxisSpacing = 24;
   for (const k of ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"]) set[k] = 24;
-  set.primaryAxisSizingMode = "FIXED"; set.counterAxisSizingMode = "AUTO";
+  set.primaryAxisSizingMode = "FIXED";
   set.resize(o.width || 1500, 100);
+  set.counterAxisSizingMode = "AUTO";
   set.counterAxisAlignItems = "MIN";
-  set.fills = [paint("background")];
-  set.strokes = [paint("border")]; set.strokeWeight = 1; set.cornerRadius = 12;
+  setP(set, "fills", [paint("background")]);
+  setP(set, "strokes", [paint("border")]); set.strokeWeight = 1; set.cornerRadius = 12;
   set.x = 48; set.y = setY + 44;
-  const label = T(name, "title", "foreground", { name: `Label / ${name}`, size: 20 });
+  const label = T(name, "title", "foreground", { name: `Label / ${name}`, size: 20, literal: "#1D1D1F" });
   label.x = 48; label.y = setY; compPage.appendChild(label);
-  const src = T(`${source}${o.note ? "  ·  " + o.note : ""}`, "footnote", "mutedForeground", { name: `Source / ${name}`, size: 12 });
+  const src = T(`${source}${o.note ? "  ·  " + o.note : ""}`, "footnote", "mutedForeground", { name: `Source / ${name}`, size: 12, literal: "#6E6E73" });
   src.x = 48; src.y = setY + 24; compPage.appendChild(src);
   setY = set.y + set.height + 56;
   const vmap = {};
@@ -271,7 +299,7 @@ function inst(name, props = {}, o = {}) {
   const key = Object.entries(full).map(([k, v]) => `${k}=${v}`).join(", ");
   const c = s.variants[key];
   if (!c) throw new Error(`no variant ${key} in ${name}`);
-  const i = c.createInstance();
+  const i = instanceOf(c);
   i.name = o.name || name;
   if (o.text) for (const [layer, val] of Object.entries(o.text)) {
     const t = i.findOne(n => n.type === "TEXT" && n.name === layer);
@@ -283,15 +311,15 @@ function inst(name, props = {}, o = {}) {
 const states = (arr, build) => arr.map(s => [{ State: s }, c => build(c, s)]);
 
 // ================================================================ COMPONENTS
-const hdr = T("Components", "title", "foreground", { name: "Title", size: 32 }); hdr.x = 48; hdr.y = 48; compPage.appendChild(hdr);
+const hdr = T("Components", "title", "foreground", { name: "Title", size: 32, literal: "#1D1D1F" }); hdr.x = 48; hdr.y = 48; compPage.appendChild(hdr);
 const sub = T("Every reusable SwiftUI piece in Lively as a component set: one variant per variant and state the code supports. " +
   "Fills, strokes, radii, paddings, gaps and font sizes are bound to the Lively variables. Each set's description names its source. " +
   "Icons are Lucide stand-ins named after the SF Symbol the code uses (Icon / <sf symbol>); type is Inter standing in for SF Pro.",
-  "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1400 });
+  "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1400, literal: "#6E6E73" });
 sub.x = 48; sub.y = 100; compPage.appendChild(sub);
 
 // focus ring: LivelyFocusRing draws a 2 pt primary stroke at 55 % (FocusChrome.swift:13-20)
-const focusRing = n => { n.strokes = [paint("primary", 0.55)]; n.strokeWeight = 2; n.strokeAlign = "OUTSIDE"; };
+const focusRing = n => { setP(n, "strokes", [paint("primary", 0.55)]); n.strokeWeight = 2; n.strokeAlign = "OUTSIDE"; };
 // PressScaleButtonStyle: scale 0.97 + opacity 0.92 on press (PillTabBar.swift:63-71)
 const pressed = n => { n.opacity = 0.92; };
 
@@ -425,7 +453,7 @@ variants("Control / Switch", `${UI}PreferencesView.swift:470 (Toggle .switch, ti
 variants("Control / Popup", `${UI}PreferencesView.swift:500, ScreenCardView.swift:431, LibraryView.swift:75 (Picker .menu)`, states(["Default", "Pressed"], (c, s) => {
   const b = F("Popup", { dir: "H", pad: [3, 6, 3, 9], gap: 6, h: 22, r: 5, fill: ["card"], stroke: ["border", 1], align: "CENTER", effects: [shadow("System/black", 0.08, 1, 0.5)] },
     [T("System", "body"), I("chevron.up.chevron.down", 12, "mutedForeground")]);
-  if (s === "Pressed") b.fills = [paint("foreground", 0.1)]; asHug(c).appendChild(b);
+  if (s === "Pressed") setP(b, "fills", [paint("foreground", 0.1)]); asHug(c).appendChild(b);
 }));
 variants("Control / Slider", `${UI}PreferencesView.swift:323, ScreenCardView.swift:484 (Slider, tint primary)`, [["Wide", 404, 0.3], ["Compact", 100, 0.6]].map(([k, w, v]) => [{ Size: k }, c => {
   const s = F("Slider", { w, h: 20 });
@@ -857,14 +885,14 @@ compPage.setPluginData("bottom", String(setY));
 // ================================================================ STATES
 const statesPage = page("States");
 {
-  const t = T("States", "title", "foreground", { name: "Title", size: 32 }); t.x = 48; t.y = 48; statesPage.appendChild(t);
+  const t = T("States", "title", "foreground", { name: "Title", size: 32, literal: "#1D1D1F" }); t.x = 48; t.y = 48; statesPage.appendChild(t);
   const s = T("One row per component set: every variant and state as an instance, light on the left half of each row and dark on the right. " +
-    "Instances follow the Components page and the colour variables.", "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1400 });
+    "Instances follow the Components page and the colour variables.", "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1400, literal: "#6E6E73" });
   s.x = 48; s.y = 100; statesPage.appendChild(s);
   let y = 170;
   for (const [name, entry] of Object.entries(SETS)) {
     const row = F(`States / ${name}`, { dir: "V", gap: 12 });
-    row.appendChild(T(`${name}  ·  ${entry.source}`, "section", "foreground", { size: 14, name: "Row label" }));
+    row.appendChild(T(`${name}  ·  ${entry.source}`, "section", "foreground", { size: 14, name: "Row label", literal: "#1D1D1F" }));
     const modes = F("Modes", { dir: "H", gap: 32 });
     for (const mode of ["light", "dark"]) {
       const box = F(`${name} / ${mode}`, { dir: "H", gap: 20, pad: 20, r: 12, fill: ["background"], stroke: ["border"], align: "MIN" });
@@ -1084,18 +1112,18 @@ scr("Screen / Library / Apply to all", (m, n) => libraryScreen(n, m, { multi: tr
 scr("Screen / Desktop / Wallpaper playing", (m, n) => desktopScreen(n, m), null, "Sources/Lively/Core/WallpaperWindow.swift", "the product itself: video behind the desktop; fixture clip frame");
 
 {
-  const t = T("Screens", "title", "foreground", { name: "Title", size: 32 }); t.x = 48; t.y = 48; screensPage.appendChild(t);
+  const t = T("Screens", "title", "foreground", { name: "Title", size: 32, literal: "#1D1D1F" }); t.x = 48; t.y = 48; screensPage.appendChild(t);
   const s = T("Every screen, light then dark, rebuilt from component instances. Beside each frame is the offscreen render of the real SwiftUI view " +
     "(design/renders, from Tests/LivelyTests/RenderHarness) where the state can be reached with fixtures; frames without one are drawn from code and say why.",
-    "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1800 });
+    "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1800, literal: "#6E6E73" });
   s.x = 48; s.y = 100; screensPage.appendChild(s);
 }
 let sy = 180;
 for (const spec of S) {
   const x0 = 48;
-  const label = T(spec.name, "title", "foreground", { size: 18, name: `Label / ${spec.name}` }); label.x = x0; label.y = sy; screensPage.appendChild(label);
+  const label = T(spec.name, "title", "foreground", { size: 18, name: `Label / ${spec.name}`, literal: "#1D1D1F" }); label.x = x0; label.y = sy; screensPage.appendChild(label);
   const meta = T(`source ${spec.source}${spec.note ? "  ·  " + spec.note : ""}${spec.render ? "  ·  render design/renders/" + spec.render + ".{light,dark}.png" : "  ·  no render"}`,
-    "footnote", "mutedForeground", { size: 12, name: `Source / ${spec.name}` });
+    "footnote", "mutedForeground", { size: 12, name: `Source / ${spec.name}`, literal: "#6E6E73" });
   meta.x = x0; meta.y = sy + 26; screensPage.appendChild(meta);
   let x = x0, rowH = 0;
   for (const mode of ["light", "dark"]) {
@@ -1112,7 +1140,7 @@ for (const spec of S) {
       const meta2 = DATA.renderSize[spec.render];
       if (meta2 && DATA.images[key]) {
         const r = imageRect(`Render / ${spec.render}.${mode}`, key, meta2.w, meta2.h, 0, "FIT");
-        r.strokes = [paint("border")]; r.strokeWeight = 1;
+        setP(r, "strokes", [paint("border")]); r.strokeWeight = 1;
         screensPage.appendChild(r); r.x = x; r.y = sy + 52; x += meta2.w + 56; rowH = Math.max(rowH, meta2.h);
       }
     } else x += 32;
@@ -1124,9 +1152,9 @@ for (const spec of S) {
 const flowsPage = page("Flows");
 const FLOWS = DATA.flows;
 {
-  const t = T("Flows", "title", "foreground", { name: "Title", size: 32 }); t.x = 48; t.y = 48; flowsPage.appendChild(t);
+  const t = T("Flows", "title", "foreground", { name: "Title", size: 32, literal: "#1D1D1F" }); t.x = 48; t.y = 48; flowsPage.appendChild(t);
   const s = T("One row per user flow: instances of the Screens page frames (light), left to right, joined by connectors labelled with the user's action. " +
-    "The same journeys are clickable in design/prototype (flows.json).", "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1600 });
+    "The same journeys are clickable in design/prototype (flows.json).", "body", "mutedForeground", { name: "Subtitle", size: 14, w: 1600, literal: "#6E6E73" });
   s.x = 48; s.y = 100; flowsPage.appendChild(s);
 }
 const LINKS = {}; for (const l of DATA.links) LINKS[`${l.from}→${l.to}`] = l;
@@ -1134,12 +1162,12 @@ let fy = 180;
 const SCALE = 0.42;
 for (const flow of FLOWS) {
   const row = F(`Flow / ${flow.name}`, {}); row.fills = []; flowsPage.appendChild(row); row.x = 48; row.y = fy;
-  const title = T(flow.name, "title", "foreground", { size: 18, name: "Flow name" }); row.appendChild(title); title.x = 0; title.y = 0;
-  if (flow.note) { const n = T(flow.note, "footnote", "mutedForeground", { size: 12, name: "Flow note", w: 1600 }); row.appendChild(n); n.x = 0; n.y = 26; }
+  const title = T(flow.name, "title", "foreground", { size: 18, name: "Flow name", literal: "#1D1D1F" }); row.appendChild(title); title.x = 0; title.y = 0;
+  if (flow.note) { const n = T(flow.note, "footnote", "mutedForeground", { size: 12, name: "Flow note", w: 1600, literal: "#6E6E73" }); row.appendChild(n); n.x = 0; n.y = 26; }
   let x = 0, h = 0; const nodes = [];
   for (const sname of flow.screens) {
     const comp = SCREEN[sname];
-    const i = comp.createInstance(); i.name = sname; i.rescale(SCALE);
+    const i = instanceOf(comp); i.name = sname; i.rescale(SCALE);
     row.appendChild(i); i.x = x; i.y = 56; nodes.push(i);
     x += i.width + 150; h = Math.max(h, i.height);
   }
@@ -1152,8 +1180,8 @@ for (const flow of FLOWS) {
     cn.name = `Connector / ${link ? link.label : "next"}`;
     try { cn.connectorStart = { endpointNodeId: a.id, magnet: "RIGHT" }; cn.connectorEnd = { endpointNodeId: b.id, magnet: "LEFT" }; }
     catch (e) { cn.remove(); }
-    cn.strokes = [paint("primary")]; cn.strokeWeight = 2; cn.connectorEndStrokeCap = "ARROW_LINES";
-    const lab = T(link ? link.label : "", "caption", "primary", { size: 12, weight: "Semi Bold", name: "Action", w: 136, align: "CENTER" });
+    setP(cn, "strokes", [paint("primary")]); cn.strokeWeight = 2; cn.connectorEndStrokeCap = "ARROW_LINES";
+    const lab = T(link ? link.label : "", "caption", "primary", { size: 12, weight: "Semi Bold", name: "Action", w: 136, align: "CENTER", literal: "#007078" });
     row.appendChild(lab); lab.x = a.x + a.width + 7; lab.y = 56 + h / 2 - 30;
   }
   fy += 56 + h + 90;
