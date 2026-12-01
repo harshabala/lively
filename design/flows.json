@@ -1,0 +1,577 @@
+{
+ "page": "Screens",
+ "start": "Screen / Menu bar / Status item",
+ "links": [
+  {
+   "from": "Screen / Menu bar / Status item",
+   "hotspot": "Status Item / Lively",
+   "to": "Screen / Popover / Welcome",
+   "label": "Click Lively in the menu bar"
+  },
+  {
+   "from": "Screen / Popover / Welcome",
+   "hotspot": "Button / Choose a Video…",
+   "to": "Screen / Displays / Choose a video",
+   "label": "Choose a Video…"
+  },
+  {
+   "from": "Screen / Displays / Choose a video",
+   "hotspot": "Button / Select",
+   "to": "Screen / Displays / Validating",
+   "label": "Select a clip"
+  },
+  {
+   "from": "Screen / Displays / Validating",
+   "hotspot": "Drop Zone / Wallpaper",
+   "to": "Screen / Displays / Playing",
+   "label": "Video passes validation"
+  },
+  {
+   "from": "Screen / Displays / Playing",
+   "hotspot": "Banner / Playing",
+   "to": "Screen / Desktop / Wallpaper playing",
+   "label": "Look at the desktop"
+  },
+  {
+   "from": "Screen / Popover / Welcome",
+   "hotspot": "Button / Not now",
+   "to": "Screen / Displays / First run tip",
+   "label": "Not now"
+  },
+  {
+   "from": "Screen / Displays / First run tip",
+   "hotspot": "Button / Dismiss tip",
+   "to": "Screen / Displays / Empty",
+   "label": "Dismiss tip"
+  },
+  {
+   "from": "Screen / Displays / Empty",
+   "hotspot": "Drop Zone / Wallpaper",
+   "to": "Screen / Displays / Drop target",
+   "label": "Drag a video from Finder"
+  },
+  {
+   "from": "Screen / Displays / Drop target",
+   "hotspot": "Drop Zone / Wallpaper",
+   "to": "Screen / Displays / Validating",
+   "label": "Drop"
+  },
+  {
+   "from": "Screen / Displays / Playing",
+   "hotspot": "Button / Dismiss playing status",
+   "to": "Screen / Displays / Assigned",
+   "label": "Dismiss"
+  },
+  {
+   "from": "Screen / Displays / Playing",
+   "hotspot": "Banner / Spaces Coach",
+   "to": "Screen / Displays / Another Space",
+   "label": "Switch Space (Control + →)"
+  },
+  {
+   "from": "Screen / Displays / Another Space",
+   "hotspot": "Drop Zone / Wallpaper",
+   "to": "Screen / Displays / Choose a video",
+   "label": "Click the drop zone"
+  },
+  {
+   "from": "Screen / Displays / Multiple displays",
+   "hotspot": "Screen Card / Display 1",
+   "to": "Screen / Displays / Playing on 2 displays",
+   "label": "Assign on Display 1"
+  },
+  {
+   "from": "Screen / Displays / Playing on 2 displays",
+   "hotspot": "Button / Apply to All",
+   "to": "Screen / Displays / Apply to all",
+   "label": "Apply to All"
+  },
+  {
+   "from": "Screen / Displays / Apply to all",
+   "hotspot": "Button / Apply to All Displays",
+   "to": "Screen / Displays / All displays assigned",
+   "label": "Apply to All Displays"
+  },
+  {
+   "from": "Screen / Displays / Assigned",
+   "hotspot": "Tab / Light & Dark",
+   "to": "Screen / Displays / Light & Dark · One video",
+   "label": "Light & Dark"
+  },
+  {
+   "from": "Screen / Displays / Light & Dark · One video",
+   "hotspot": "Drop Zone / Dark mode",
+   "to": "Screen / Displays / Light & Dark",
+   "label": "Add a dark-mode video"
+  },
+  {
+   "from": "Screen / Displays / Assigned",
+   "hotspot": "Button / Remove wallpaper",
+   "to": "Screen / Displays / Remove wallpaper",
+   "label": "Trash"
+  },
+  {
+   "from": "Screen / Displays / Remove wallpaper",
+   "hotspot": "Button / Remove",
+   "to": "Screen / Displays / Empty",
+   "label": "Remove"
+  },
+  {
+   "from": "Screen / Displays / Assigned",
+   "hotspot": "Button / Pause",
+   "to": "Screen / Displays / Paused",
+   "label": "Pause (⌘P)"
+  },
+  {
+   "from": "Screen / Displays / Paused",
+   "hotspot": "Button / Resume",
+   "to": "Screen / Displays / Assigned",
+   "label": "Resume (⌘P)"
+  },
+  {
+   "from": "Screen / Displays / Assigned",
+   "hotspot": "Button / Wallpaper Library",
+   "to": "Screen / Library / Empty",
+   "label": "Wallpaper Library"
+  },
+  {
+   "from": "Screen / Library / Empty",
+   "hotspot": "Button / Add Your First Wallpaper",
+   "to": "Screen / Library / Add panel",
+   "label": "Add Your First Wallpaper"
+  },
+  {
+   "from": "Screen / Library / Add panel",
+   "hotspot": "Button / Add",
+   "to": "Screen / Library / Grid · One display",
+   "label": "Add"
+  },
+  {
+   "from": "Screen / Library / Grid · One display",
+   "hotspot": "Button / Apply",
+   "to": "Screen / Displays / Assigned",
+   "label": "Apply"
+  },
+  {
+   "from": "Screen / Library / Grid",
+   "hotspot": "Button / All displays",
+   "to": "Screen / Library / Apply to all",
+   "label": "All displays"
+  },
+  {
+   "from": "Screen / Library / Apply to all",
+   "hotspot": "Button / Apply to All Displays",
+   "to": "Screen / Displays / All displays assigned",
+   "label": "Apply to All Displays"
+  },
+  {
+   "from": "Screen / Library / Grid",
+   "hotspot": "Button / Remove",
+   "to": "Screen / Library / Remove from library",
+   "label": "Remove"
+  },
+  {
+   "from": "Screen / Library / Remove from library",
+   "hotspot": "Button / Remove",
+   "to": "Screen / Library / Grid · One display",
+   "label": "Remove"
+  },
+  {
+   "from": "Screen / Library / Add panel",
+   "hotspot": "Button / Add",
+   "to": "Screen / Library / Add error",
+   "label": "Add an unsupported file"
+  },
+  {
+   "from": "Screen / Library / Add error",
+   "hotspot": "Button / Dismiss error",
+   "to": "Screen / Library / Empty",
+   "label": "Dismiss"
+  },
+  {
+   "from": "Screen / Displays / Empty",
+   "hotspot": "Tab / Settings",
+   "to": "Screen / Settings / General",
+   "label": "Settings"
+  },
+  {
+   "from": "Screen / Settings / General",
+   "hotspot": "Toggle / Pause on Battery",
+   "to": "Screen / Settings / General · Pause on Battery",
+   "label": "Turn on Pause on Battery"
+  },
+  {
+   "from": "Screen / Settings / General · Pause on Battery",
+   "hotspot": "Sidebar / Playback",
+   "to": "Screen / Settings / Playback",
+   "label": "Playback"
+  },
+  {
+   "from": "Screen / Settings / General · Pause on Battery",
+   "hotspot": "Tab / Displays",
+   "to": "Screen / Displays / Battery pause",
+   "label": "Displays (on battery, below 35%)"
+  },
+  {
+   "from": "Screen / Displays / Battery pause",
+   "hotspot": "Banner / Battery",
+   "to": "Screen / Displays / Assigned",
+   "label": "Plug in"
+  },
+  {
+   "from": "Screen / Settings / General",
+   "hotspot": "Toggle / Check for Updates",
+   "to": "Screen / Settings / General · Updates on",
+   "label": "Turn on Check for Updates"
+  },
+  {
+   "from": "Screen / Settings / General · Updates on",
+   "hotspot": "Tab / Displays",
+   "to": "Screen / Displays / Update available",
+   "label": "Displays (newer release found)"
+  },
+  {
+   "from": "Screen / Settings / General",
+   "hotspot": "Sidebar / Logs",
+   "to": "Screen / Settings / Logs",
+   "label": "Logs"
+  },
+  {
+   "from": "Screen / Settings / Logs",
+   "hotspot": "Button / Copy Logs",
+   "to": "Screen / Settings / Logs · Copied",
+   "label": "Copy Logs"
+  },
+  {
+   "from": "Screen / Settings / Logs · Copied",
+   "hotspot": "Button / Download Logs",
+   "to": "Screen / Settings / Logs · Save panel",
+   "label": "Download Logs"
+  },
+  {
+   "from": "Screen / Settings / Logs · Save panel",
+   "hotspot": "Button / Save",
+   "to": "Screen / Settings / Logs",
+   "label": "Save"
+  },
+  {
+   "from": "Screen / Settings / General",
+   "hotspot": "Button / Reset…",
+   "to": "Screen / Settings / Reset Data",
+   "label": "Reset…"
+  },
+  {
+   "from": "Screen / Settings / Reset Data",
+   "hotspot": "Button / Reset Data",
+   "to": "Screen / Settings / General",
+   "label": "Reset Data"
+  },
+  {
+   "from": "Screen / Settings / General",
+   "hotspot": "Sidebar / Screen Setup",
+   "to": "Screen / Settings / Screen Setup",
+   "label": "Screen Setup"
+  },
+  {
+   "from": "Screen / Settings / Screen Setup",
+   "hotspot": "Button / Open Displays to assign wallpapers",
+   "to": "Screen / Displays / Multiple displays",
+   "label": "Open Displays"
+  },
+  {
+   "from": "Screen / Displays / No displays",
+   "hotspot": "Button / Open Screen Recording Settings",
+   "to": "Screen / Displays / Detecting",
+   "label": "Grant Screen Recording, come back"
+  },
+  {
+   "from": "Screen / Displays / Detecting",
+   "hotspot": "Empty State / Detecting",
+   "to": "Screen / Displays / Empty",
+   "label": "Displays found"
+  },
+  {
+   "from": "Screen / Displays / Drop target",
+   "hotspot": "Drop Zone / Wallpaper",
+   "to": "Screen / Displays / Invalid video",
+   "label": "Drop an unsupported file"
+  },
+  {
+   "from": "Screen / Displays / Invalid video",
+   "hotspot": "Drop Zone / Wallpaper",
+   "to": "Screen / Displays / Choose a video",
+   "label": "Click to choose another"
+  },
+  {
+   "from": "Screen / Displays / File missing",
+   "hotspot": "Button / Reselect…",
+   "to": "Screen / Displays / Choose a video",
+   "label": "Reselect…"
+  },
+  {
+   "from": "Screen / Displays / Assigned",
+   "hotspot": "Screen Card / Display 1",
+   "to": "Screen / Displays / Mac running hot",
+   "label": "Thermal state serious (system)"
+  },
+  {
+   "from": "Screen / Displays / Mac running hot",
+   "hotspot": "Banner / Thermal",
+   "to": "Screen / Displays / Assigned",
+   "label": "Mac cools down"
+  },
+  {
+   "from": "Screen / Displays / Assigned",
+   "hotspot": "Screen Card / Display 1",
+   "to": "Screen / Displays / Battery forced pause",
+   "label": "Battery at 25% or below (system)"
+  },
+  {
+   "from": "Screen / Displays / Battery forced pause",
+   "hotspot": "Banner / Battery forced",
+   "to": "Screen / Displays / Assigned",
+   "label": "Plug in"
+  },
+  {
+   "from": "Screen / Desktop / Wallpaper playing",
+   "hotspot": "Status Item / Lively",
+   "to": "Screen / Displays / Assigned",
+   "label": "Open Lively"
+  },
+  {
+   "from": "Screen / Displays / Assigned",
+   "hotspot": "Tab / Settings",
+   "to": "Screen / Settings / General",
+   "label": "Settings"
+  },
+  {
+   "from": "Screen / Settings / General",
+   "hotspot": "Sidebar / About",
+   "to": "Screen / Settings / About",
+   "label": "About"
+  },
+  {
+   "from": "Screen / Settings / About",
+   "hotspot": "Tab / Displays",
+   "to": "Screen / Displays / Assigned",
+   "label": "Displays"
+  },
+  {
+   "from": "Screen / Settings / Screen Setup",
+   "hotspot": "Sidebar / Logs",
+   "to": "Screen / Settings / Logs · Empty",
+   "label": "Logs (nothing logged yet)"
+  },
+  {
+   "from": "Screen / Menu bar / Popover open",
+   "hotspot": "Status Item / Lively",
+   "to": "Screen / Displays / Assigned",
+   "label": "Popover shows the Displays tab"
+  }
+ ],
+ "flows": [
+  {
+   "name": "First run: choose a video",
+   "screens": [
+    "Screen / Menu bar / Status item",
+    "Screen / Popover / Welcome",
+    "Screen / Displays / Choose a video",
+    "Screen / Displays / Validating",
+    "Screen / Displays / Playing",
+    "Screen / Desktop / Wallpaper playing"
+   ],
+   "note": "WelcomeSheet → .livelyRequestFirstVideoPick opens the picker for Display 1 (SettingsContainerView.swift:68, ScreenCardView.swift:201)"
+  },
+  {
+   "name": "First run: not now",
+   "screens": [
+    "Screen / Popover / Welcome",
+    "Screen / Displays / First run tip",
+    "Screen / Displays / Empty"
+   ]
+  },
+  {
+   "name": "Drag a video onto a display",
+   "screens": [
+    "Screen / Displays / Empty",
+    "Screen / Displays / Drop target",
+    "Screen / Displays / Validating",
+    "Screen / Displays / Playing",
+    "Screen / Displays / Assigned"
+   ]
+  },
+  {
+   "name": "A different wallpaper per Space",
+   "screens": [
+    "Screen / Displays / Playing",
+    "Screen / Displays / Another Space",
+    "Screen / Displays / Choose a video",
+    "Screen / Displays / Validating"
+   ],
+   "note": "space key = display ID + desktop picture URL (SpaceMonitor.swift:22)"
+  },
+  {
+   "name": "Same wallpaper on every display",
+   "screens": [
+    "Screen / Displays / Multiple displays",
+    "Screen / Displays / Playing on 2 displays",
+    "Screen / Displays / Apply to all",
+    "Screen / Displays / All displays assigned"
+   ]
+  },
+  {
+   "name": "Light and dark wallpapers",
+   "screens": [
+    "Screen / Displays / Assigned",
+    "Screen / Displays / Light & Dark · One video",
+    "Screen / Displays / Light & Dark"
+   ]
+  },
+  {
+   "name": "Remove a wallpaper",
+   "screens": [
+    "Screen / Displays / Assigned",
+    "Screen / Displays / Remove wallpaper",
+    "Screen / Displays / Empty"
+   ]
+  },
+  {
+   "name": "Pause and resume",
+   "screens": [
+    "Screen / Displays / Assigned",
+    "Screen / Displays / Paused",
+    "Screen / Displays / Assigned"
+   ]
+  },
+  {
+   "name": "Library: add and apply",
+   "screens": [
+    "Screen / Displays / Assigned",
+    "Screen / Library / Empty",
+    "Screen / Library / Add panel",
+    "Screen / Library / Grid · One display",
+    "Screen / Displays / Assigned"
+   ],
+   "note": "Apply targets the picked display (LibraryView.swift:234)"
+  },
+  {
+   "name": "Library: apply to all displays",
+   "screens": [
+    "Screen / Library / Grid",
+    "Screen / Library / Apply to all",
+    "Screen / Displays / All displays assigned"
+   ]
+  },
+  {
+   "name": "Library: remove",
+   "screens": [
+    "Screen / Library / Grid",
+    "Screen / Library / Remove from library",
+    "Screen / Library / Grid · One display"
+   ]
+  },
+  {
+   "name": "Library: add error",
+   "screens": [
+    "Screen / Library / Empty",
+    "Screen / Library / Add panel",
+    "Screen / Library / Add error",
+    "Screen / Library / Empty"
+   ]
+  },
+  {
+   "name": "Change settings",
+   "screens": [
+    "Screen / Displays / Empty",
+    "Screen / Settings / General",
+    "Screen / Settings / General · Pause on Battery",
+    "Screen / Settings / Playback"
+   ]
+  },
+  {
+   "name": "Battery pause",
+   "screens": [
+    "Screen / Settings / General · Pause on Battery",
+    "Screen / Displays / Battery pause",
+    "Screen / Displays / Assigned"
+   ]
+  },
+  {
+   "name": "Check for updates",
+   "screens": [
+    "Screen / Settings / General",
+    "Screen / Settings / General · Updates on",
+    "Screen / Displays / Update available"
+   ],
+   "note": "View opens the GitHub release page in the browser (UpdateChecker.openReleasePage)"
+  },
+  {
+   "name": "Export logs",
+   "screens": [
+    "Screen / Settings / General",
+    "Screen / Settings / Logs",
+    "Screen / Settings / Logs · Copied",
+    "Screen / Settings / Logs · Save panel",
+    "Screen / Settings / Logs"
+   ]
+  },
+  {
+   "name": "Reset data",
+   "screens": [
+    "Screen / Settings / General",
+    "Screen / Settings / Reset Data",
+    "Screen / Settings / General"
+   ]
+  },
+  {
+   "name": "Screen Setup to Displays",
+   "screens": [
+    "Screen / Settings / General",
+    "Screen / Settings / Screen Setup",
+    "Screen / Displays / Multiple displays"
+   ]
+  },
+  {
+   "name": "Recover: no displays detected",
+   "screens": [
+    "Screen / Displays / No displays",
+    "Screen / Displays / Detecting",
+    "Screen / Displays / Empty"
+   ]
+  },
+  {
+   "name": "Recover: invalid video",
+   "screens": [
+    "Screen / Displays / Drop target",
+    "Screen / Displays / Invalid video",
+    "Screen / Displays / Choose a video",
+    "Screen / Displays / Validating"
+   ]
+  },
+  {
+   "name": "Recover: file missing",
+   "screens": [
+    "Screen / Displays / File missing",
+    "Screen / Displays / Choose a video",
+    "Screen / Displays / Validating",
+    "Screen / Displays / Playing"
+   ]
+  },
+  {
+   "name": "Mac running hot",
+   "screens": [
+    "Screen / Displays / Assigned",
+    "Screen / Displays / Mac running hot",
+    "Screen / Displays / Assigned"
+   ]
+  },
+  {
+   "name": "Forced battery pause",
+   "screens": [
+    "Screen / Displays / Assigned",
+    "Screen / Displays / Battery forced pause",
+    "Screen / Displays / Assigned"
+   ]
+  }
+ ]
+}
