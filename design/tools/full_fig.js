@@ -115,8 +115,10 @@ function F(name, o = {}, kids = []) {
 // Call after the node is in an auto-layout parent.
 // grow() and wrapFill() may be called before the node has a parent; they are then applied by settle() once it does.
 function grow(n, w = true, h = false) {
-  if (!n.parent) { n.setPluginData("grow", `${w ? "w" : ""}${h ? "h" : ""}`); return n; }
-  if (w) n.layoutSizingHorizontal = "FILL"; if (h) n.layoutSizingVertical = "FILL"; return n;
+  if (!n.parent || n.parent.type === "PAGE") { n.setPluginData("grow", `${w ? "w" : ""}${h ? "h" : ""}`); return n; }
+  try { if (w) n.layoutSizingHorizontal = "FILL"; if (h) n.layoutSizingVertical = "FILL"; }
+  catch (e) { MISSING.layout.push(`grow ${n.name} in ${n.parent && n.parent.name}: ${new Error().stack.split("\n").slice(2, 4).join(" | ")}`); }
+  return n;
 }
 function settle(root) {
   const todo = root.findAll ? root.findAll(n => n.getPluginData("grow") || n.getPluginData("wrap")) : [];

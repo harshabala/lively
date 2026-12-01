@@ -1,7 +1,25 @@
-{"product": "Lively", "slug": "lively",
- "roles": {"accent": "LivelyBrand.primary", "onAccent": "LivelyBrand.onPrimary", "bg": "LivelyBrand.background",
-           "surface": "LivelyBrand.card", "ink": "LivelyBrand.foreground", "muted": "LivelyBrand.mutedForeground",
-           "border": "LivelyBrand.border", "danger": "LivelyBrand.destructive"},
- "screens": [{"title": "Settings (design reference)", "path": "assets/lively-setting-design.png"},
-             {"title": "Wallpaper", "path": "assets/lively-wallpaper.png"}],
- "states": []}
+{
+ "product": "Lively",
+ "slug": "lively",
+ "roles": {
+  "accent": "LivelyBrand.primary",
+  "onAccent": "LivelyBrand.onPrimary",
+  "bg": "LivelyBrand.background",
+  "surface": "LivelyBrand.card",
+  "ink": "LivelyBrand.foreground",
+  "muted": "LivelyBrand.mutedForeground",
+  "border": "LivelyBrand.border",
+  "danger": "LivelyBrand.destructive"
+ },
+ "screens": [],
+ "states": [],
+ "pages": [
+  "Tokens",
+  "Motion",
+  "Components",
+  "States",
+  "Screens",
+  "Flows"
+ ],
+ "build": "python3 -I design/tools/build_full_fig.py ."
+}
