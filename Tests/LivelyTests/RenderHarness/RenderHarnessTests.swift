@@ -21,6 +21,7 @@
 // snapshot is the settled end state.
 
 import AppKit
+import AVFoundation
 import SwiftUI
 import Testing
 @testable import LivelyCore
@@ -90,6 +91,14 @@ final class Renderer {
         UserDefaults.standard.set(12, forKey: "days_with_wallpaper_active")
         UserDefaults.standard.set(day.string(from: Date()), forKey: "last_wallpaper_active_date")
         videos = try await FixtureVideos.make(in: tmp.appendingPathComponent("videos"))
+        // Poster frames of the fixture clips, used as image fills in the .fig (video stills).
+        for (name, url) in videos {
+            let gen = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+            let (cg, _) = try await gen.image(at: CMTime(seconds: 1, preferredTimescale: 600))
+            let slug = name.lowercased().replacingOccurrences(of: " ", with: "-")
+            try NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])!
+                .write(to: outDir.appendingPathComponent("fixture-clip-\(slug).png"))
+        }
         // Controllers get their own empty store, so they never open a wallpaper window.
         let ctlStore = ConfigStore(configFileURL: tmp.appendingPathComponent("controller.json"))
         let ctlMonitor = fixtureSpaceMonitor([FixtureDisplays.builtIn])

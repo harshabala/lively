@@ -1,0 +1,156 @@
+[
+ {
+  "name": "contentTransition",
+  "trigger": "Every content swap (tabs, panes, banners, cards, welcome)",
+  "spec": "opacity + offset(y: 6) in and out (symmetric)",
+  "reduceMotion": "kept (animation is nil, so the swap is instant)",
+  "source": "Sources/Lively/UI/LivelyBrand.swift:98"
+ },
+ {
+  "name": "Press scale",
+  "trigger": "Every custom button (PressScaleButtonStyle)",
+  "spec": "scale 0.97, opacity 0.92 on press-down; Motion.press (spring 0.15 s, bounce 0)",
+  "reduceMotion": "no animation",
+  "source": "Sources/Lively/UI/PillTabBar.swift:63"
+ },
+ {
+  "name": "Tab switch",
+  "trigger": "Displays / Settings tabs",
+  "spec": "Motion.normal (spring 0.3 s) + contentTransition",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/SettingsContainerView.swift:46"
+ },
+ {
+  "name": "Pill slide and glow",
+  "trigger": "Wallpaper / Light & Dark pill",
+  "spec": "matchedGeometryEffect slide, Motion.normal; teal glow shadow primary 35 %, radius 8, y 2",
+  "reduceMotion": "instant, no glow",
+  "source": "Sources/Lively/UI/PillTabBar.swift:43"
+ },
+ {
+  "name": "Sidebar section",
+  "trigger": "Settings sidebar",
+  "spec": "selection Motion.fast; pane swap Motion.normal + contentTransition",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/PreferencesView.swift:116"
+ },
+ {
+  "name": "Status banners",
+  "trigger": "Update / thermal / battery / paused banners",
+  "spec": "insert and remove with contentTransition, Motion.fast",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/SettingsContainerView.swift:238"
+ },
+ {
+  "name": "Welcome sheet",
+  "trigger": "First run",
+  "spec": "scrim fades in (opacity), sheet uses contentTransition, Motion.normal",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/SettingsContainerView.swift:61"
+ },
+ {
+  "name": "Display cards stagger",
+  "trigger": "Displays appear or change count",
+  "spec": "Motion.normal delayed min(index, 2) × 40 ms",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/DisplaysView.swift:99"
+ },
+ {
+  "name": "Breathing dots",
+  "trigger": "Detecting displays",
+  "spec": "easeInOut 0.45 s, repeat forever, autoreverse; stagger 0 / 40 / 80 ms; scale 0.92 → 1, opacity 0.35 → 0.9",
+  "reduceMotion": "static dots at 55 %",
+  "source": "Sources/Lively/UI/BreathingDotsView.swift:19"
+ },
+ {
+  "name": "Days count-up",
+  "trigger": "Metrics footer appears",
+  "spec": "steps every 40 ms (max 20 steps), Motion.fast, .numericText content transition",
+  "reduceMotion": "shows the final number",
+  "source": "Sources/Lively/UI/DisplaysView.swift:273"
+ },
+ {
+  "name": "Drop target",
+  "trigger": "Dragging a file over a drop zone",
+  "spec": "fill primary 12 %, scale 1.03 with Motion.dropTarget (spring 0.2 s); icon swaps to arrow.down.circle.fill with .pulse and .replace",
+  "reduceMotion": "no scale, no symbol effect",
+  "source": "Sources/Lively/UI/ScreenCardView.swift:729"
+ },
+ {
+  "name": "Aurora stroke",
+  "trigger": "Drop zone while targeted",
+  "spec": "AngularGradient primary / primarySoft stroke, rotation 0 → 360°, linear 1.8 s, repeat forever",
+  "reduceMotion": "dashed primary stroke at 68 %, no rotation",
+  "source": "Sources/Lively/UI/ScreenCardView.swift:891"
+ },
+ {
+  "name": "Error toast",
+  "trigger": "Validation or playback error on a card",
+  "spec": "move from top edge + opacity, Motion.fast; hides after 5 s",
+  "reduceMotion": "appears without motion; still hides after 5 s",
+  "source": "Sources/Lively/UI/ScreenCardView.swift:175"
+ },
+ {
+  "name": "Remove button",
+  "trigger": "Trash appears when a wallpaper is assigned",
+  "spec": "opacity + scale 0.97",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/ScreenCardView.swift:410"
+ },
+ {
+  "name": "Mode switch",
+  "trigger": "Wallpaper ↔ Light & Dark",
+  "spec": "dark drop zone inserts with contentTransition, Motion.normal",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/ScreenCardView.swift:129"
+ },
+ {
+  "name": "Mute symbol",
+  "trigger": "Mute / unmute",
+  "spec": "speaker symbol .contentTransition(.symbolEffect(.replace)); volume slider fades, Motion.fast",
+  "reduceMotion": "plain swap",
+  "source": "Sources/Lively/UI/ScreenCardView.swift:464"
+ },
+ {
+  "name": "Thumbnail in",
+  "trigger": "Video thumbnail loaded",
+  "spec": "opacity + offset(y: 4) in, opacity out; Motion.normal (image) and Motion.fast (loading)",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/VideoThumbnailView.swift:73"
+ },
+ {
+  "name": "Library card hover",
+  "trigger": "Pointer over a library card",
+  "spec": "scrim 22 % → 38 %, action buttons scale 0.97 → 1, Motion.fast",
+  "reduceMotion": "scrim only, no scale",
+  "source": "Sources/Lively/UI/LibraryView.swift:319"
+ },
+ {
+  "name": "Library empty ↔ grid",
+  "trigger": "First item added / last removed",
+  "spec": "contentTransition, Motion.normal",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/LibraryView.swift:40"
+ },
+ {
+  "name": "Logs copied",
+  "trigger": "Copy Logs",
+  "spec": "label to Copied with checkmark, Motion.fast; back after 2 s",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/LoggerView.swift:137"
+ },
+ {
+  "name": "Logs expand",
+  "trigger": "Compact logs View / Hide",
+  "spec": "Motion.normal",
+  "reduceMotion": "instant",
+  "source": "Sources/Lively/UI/LoggerView.swift:226"
+ },
+ {
+  "name": "Wallpaper window",
+  "trigger": "Wallpaper window shows or hides",
+  "spec": "animationBehavior = .none: no window animation; the clip swaps in place",
+  "reduceMotion": "same",
+  "source": "Sources/Lively/Core/WallpaperWindow.swift:49"
+ }
+]
