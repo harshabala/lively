@@ -7,12 +7,30 @@ public struct LoggerView: View {
     public var embeddedInSettings: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @ObservedObject private var logStore = LogStore.shared
     @ViewState private var isExpanded = false
     @ViewState private var isCopied = false
+    @ViewState private var filter: LogFilter = .all
 
     public init(embeddedInSettings: Bool = false) {
         self.embeddedInSettings = embeddedInSettings
+    }
+
+    private enum LogFilter: String, CaseIterable, Identifiable {
+        case all = "All"
+        case warnings = "Warnings"
+        case errors = "Errors"
+
+        var id: String { rawValue }
+
+        func includes(_ level: LogLevel) -> Bool {
+            switch self {
+            case .all: return true
+            case .warnings: return level == .warning
+            case .errors: return level == .error
+            }
+        }
     }
 
     public var body: some View {
@@ -23,173 +41,258 @@ public struct LoggerView: View {
         }
     }
 
+    private var visibleEntries: [LogEntry] {
+        logStore.entries.filter { filter.includes($0.level) }
+    }
+
     // MARK: - Settings pane
 
     private var settingsLogs: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Text("Level")
-                    .frame(width: 72, alignment: .leading)
-                Text("Message")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text("Time")
-                    .frame(width: 148, alignment: .trailing)
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: LivelyBrand.Spacing.md) {
+                    titleAndFilter
+                    Spacer(minLength: LivelyBrand.Spacing.sm)
+                    actionButtons
+                }
+                VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+                    titleAndFilter
+                    actionButtons
+                }
             }
-            .font(LivelyBrand.Typography.footnote.weight(.semibold))
-            .foregroundStyle(LivelyBrand.mutedForeground)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color(nsColor: .controlBackgroundColor).opacity(0.6))
 
-            Divider().background(LivelyBrand.border)
+            logStream
+        }
+        .padding(LivelyBrand.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LivelyBrand.surfaceContainerLowest)
+        .clipShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+        )
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: isCopied)
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: filter)
+    }
 
-            // Internal scroll only — does not grow the window.
+    private var titleAndFilter: some View {
+        HStack(spacing: LivelyBrand.Spacing.md) {
+            Text("Engine & Playback Logs")
+                .font(LivelyBrand.Typography.title)
+                .foregroundStyle(LivelyBrand.onSurface)
+                .lineLimit(1)
+            filterControl
+        }
+    }
+
+    private var filterControl: some View {
+        HStack(spacing: 0) {
+            ForEach(LogFilter.allCases) { item in
+                let isSelected = filter == item
+                Button {
+                    filter = item
+                } label: {
+                    Text(item.rawValue)
+                        .font(LivelyBrand.Typography.labelSm)
+                        .foregroundStyle(isSelected ? LivelyBrand.onSurface : LivelyBrand.onSurfaceVariant)
+                        .padding(.horizontal, LivelyBrand.Spacing.md)
+                        .frame(minHeight: LivelyBrand.Spacing.controlMin)
+                        .background(
+                            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                                .fill(isSelected ? segmentSelectedFill : Color.clear)
+                        )
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .focusEffectDisabled()
+                .accessibilityLabel(item.rawValue)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                .fill(LivelyBrand.surfaceContainer)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Log severity")
+    }
+
+    private var segmentSelectedFill: Color {
+        colorScheme == .dark ? LivelyBrand.surfaceContainerHighest : LivelyBrand.surfaceContainerLowest
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: LivelyBrand.Spacing.sm) {
+            quietButton(isCopied ? "Copied" : "Copy Logs", systemImage: isCopied ? "checkmark" : "doc.on.doc") {
+                copyLogs()
+            }
+            .disabled(logStore.entries.isEmpty)
+            .accessibilityLabel(isCopied ? "Logs copied" : "Copy logs")
+
+            quietButton("Save Logs...", systemImage: "arrow.down.to.line") {
+                downloadLogs()
+            }
+            .disabled(logStore.entries.isEmpty)
+            .accessibilityLabel("Save logs")
+
+            Button {
+                logStore.clear()
+            } label: {
+                Text("Clear")
+                    .font(LivelyBrand.Typography.labelSm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .padding(.horizontal, LivelyBrand.Spacing.md)
+                    .frame(height: LivelyBrand.Spacing.controlMin)
+            }
+            .buttonStyle(PressScaleButtonStyle())
+            .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
+            .disabled(logStore.entries.isEmpty)
+            .accessibilityLabel("Clear logs")
+        }
+    }
+
+    @ViewBuilder
+    private var logStream: some View {
+        if logStore.entries.isEmpty {
+            emptyState
+        } else {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        if logStore.entries.isEmpty {
-                            emptyState
+                    VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                        if visibleEntries.isEmpty {
+                            Text(emptyFilterMessage)
+                                .font(LivelyBrand.Typography.bodySm)
+                                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(LivelyBrand.Spacing.sm)
                         } else {
-                            ForEach(logStore.entries) { entry in
+                            ForEach(visibleEntries) { entry in
                                 logRow(entry)
                                     .id(entry.id)
-                                Divider().background(LivelyBrand.border.opacity(0.5))
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(LivelyBrand.Spacing.md)
+                .background(
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                        .fill(LivelyBrand.surfaceContainerLow)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                        .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                )
                 .onChange(of: logStore.entries.count) { _, _ in
-                    if let last = logStore.entries.last {
+                    if let last = visibleEntries.last {
                         proxy.scrollTo(last.id, anchor: .bottom)
                     }
                 }
                 .onAppear {
-                    if let last = logStore.entries.last {
+                    if let last = visibleEntries.last {
                         proxy.scrollTo(last.id, anchor: .bottom)
                     }
                 }
             }
-
-            Divider().background(LivelyBrand.border)
-
-            HStack(spacing: LivelyBrand.Spacing.sm) {
-                Button {
-                    copyLogs()
-                } label: {
-                    HStack(spacing: 5) {
-                        if isCopied {
-                            Image(systemName: "checkmark")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(LivelyBrand.foreground)
-                        }
-                        Text(isCopied ? "Copied" : "Copy Logs")
-                    }
-                    .font(LivelyBrand.Typography.caption.weight(.medium))
-                    .foregroundStyle(LivelyBrand.foreground)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(
-                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                            .strokeBorder(LivelyBrand.border.opacity(0.55), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(PressScaleButtonStyle())
-                .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
-                .disabled(logStore.entries.isEmpty)
-                .accessibilityLabel(isCopied ? "Logs copied" : "Copy logs")
-
-                Spacer()
-
-                Button {
-                    downloadLogs()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.down.to.line")
-                            .font(.caption.weight(.semibold))
-                        Text("Download Logs")
-                            .font(LivelyBrand.Typography.caption.weight(.semibold))
-                    }
-                    .foregroundStyle(LivelyBrand.onPrimary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(
-                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                            .fill(LivelyBrand.primary)
-                    )
-                }
-                .buttonStyle(PressScaleButtonStyle())
-                .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
-                .disabled(logStore.entries.isEmpty)
-                .accessibilityLabel("Download logs")
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
         }
-        .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .fill(Color(nsColor: .controlBackgroundColor))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .strokeBorder(LivelyBrand.border.opacity(0.55), lineWidth: 1)
-        )
-        .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: isCopied)
+    }
+
+    private var emptyFilterMessage: String {
+        switch filter {
+        case .all: return "No diagnostic logs recorded yet."
+        case .warnings: return "No warnings in the current log."
+        case .errors: return "No errors in the current log."
+        }
     }
 
     private var emptyState: some View {
-        VStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "text.alignleft")
-                .font(.largeTitle.weight(.light))
-                .foregroundStyle(LivelyBrand.mutedForeground)
-            Text("No activity yet")
-                .font(LivelyBrand.Typography.body.weight(.semibold))
-                .foregroundStyle(LivelyBrand.foreground)
-            Text("Logs will appear here as Lively runs.")
-                .font(LivelyBrand.Typography.caption)
-                .foregroundStyle(LivelyBrand.mutedForeground)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
-        .padding(.horizontal, 16)
-        .accessibilityElement(children: .combine)
+        Text("No diagnostic logs recorded yet. Playback events appear here automatically.")
+            .font(LivelyBrand.Typography.bodySm)
+            .foregroundStyle(LivelyBrand.onSurfaceVariant)
+            .frame(maxWidth: .infinity, minHeight: LivelyBrand.Spacing.controlMin, alignment: .leading)
+            .padding(LivelyBrand.Spacing.lg)
+            .background(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                    .fill(LivelyBrand.surfaceContainerLow)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                    .strokeBorder(LivelyBrand.outline, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            )
+            .accessibilityElement(children: .combine)
     }
 
     private func logRow(_ entry: LogEntry) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            Text(entry.level.rawValue)
-                .font(LivelyBrand.Typography.footnote.weight(.semibold))
+        HStack(alignment: .firstTextBaseline, spacing: LivelyBrand.Spacing.sm) {
+            Text("[\(Self.clock.string(from: entry.timestamp))]")
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .frame(width: 78, alignment: .leading)
+            Text(levelLabel(entry.level))
                 .foregroundStyle(levelColor(entry.level))
-                .frame(width: 72, alignment: .leading)
-
+                .frame(width: 44, alignment: .leading)
             Text(entry.message)
-                .font(LivelyBrand.Typography.footnote)
-                .foregroundStyle(LivelyBrand.foreground)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-
-            Text(entry.timeString)
-                .font(LivelyBrand.Typography.footnote)
-                .foregroundStyle(LivelyBrand.mutedForeground)
-                .frame(width: 148, alignment: .trailing)
-                .lineLimit(2)
-                .multilineTextAlignment(.trailing)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .font(LivelyBrand.Typography.mono)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(entry.level.rawValue): \(entry.message), \(entry.timeString)")
+        .accessibilityLabel("\(levelLabel(entry.level)): \(entry.message), \(Self.clock.string(from: entry.timestamp))")
+    }
+
+    private func levelLabel(_ level: LogLevel) -> String {
+        switch level {
+        case .info: return "INFO"
+        case .warning: return "WARN"
+        case .error: return "ERR"
+        case .debug: return "DBG"
+        }
     }
 
     private func levelColor(_ level: LogLevel) -> Color {
         switch level {
-        case .error: return LivelyBrand.destructive
-        case .warning: return Color(nsColor: .systemOrange)
-        case .info: return LivelyBrand.foreground
-        case .debug: return LivelyBrand.mutedForeground
+        case .error: return LivelyBrand.error
+        case .warning: return LivelyBrand.tertiary
+        case .info: return LivelyBrand.onSurface
+        case .debug: return LivelyBrand.onSurfaceVariant
         }
+    }
+
+    private static let clock: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter
+    }()
+
+    private func quietButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: LivelyBrand.Spacing.xs) {
+                PhIcon(systemName: systemImage, size: 16)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(LivelyBrand.Typography.labelSm)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(LivelyBrand.onSurface)
+            .padding(.horizontal, LivelyBrand.Spacing.md)
+            .frame(height: LivelyBrand.Spacing.controlMin)
+            .background(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                    .fill(LivelyBrand.surfaceContainerLow)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                    .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+            )
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
     }
 
     // MARK: - Compact
@@ -198,20 +301,29 @@ public struct LoggerView: View {
         VStack(spacing: 0) {
             HStack {
                 Text("View and copy application logs for troubleshooting.")
-                    .font(LivelyBrand.Typography.caption)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
-                Spacer()
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                Spacer(minLength: LivelyBrand.Spacing.sm)
                 Button {
                     isExpanded.toggle()
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: LivelyBrand.Spacing.xs) {
                         Text(isExpanded ? "Hide Logs" : "View Logs")
-                            .font(LivelyBrand.Typography.caption)
-                        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                            .font(.caption2.weight(.bold))
+                            .font(LivelyBrand.Typography.labelSm)
+                        PhIcon(systemName: isExpanded ? "chevron.up" : "chevron.down", size: 16)
+                            .accessibilityHidden(true)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                    .padding(.horizontal, LivelyBrand.Spacing.md)
+                    .frame(height: LivelyBrand.Spacing.controlMin)
+                    .background(
+                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                            .fill(LivelyBrand.surfaceContainerLow)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                            .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                    )
                 }
                 .buttonStyle(PressScaleButtonStyle())
                 .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
@@ -219,7 +331,7 @@ public struct LoggerView: View {
 
             if isExpanded {
                 settingsLogs
-                    .padding(.top, 8)
+                    .padding(.top, LivelyBrand.Spacing.sm)
                     .frame(height: 280)
             }
         }
@@ -234,7 +346,7 @@ public struct LoggerView: View {
         pasteboard.setString(diagnosticsText(), forType: .string)
         isCopied = true
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(1.5))
             isCopied = false
         }
     }
@@ -273,8 +385,8 @@ public struct LoggerView: View {
     }
 
     private func dateStamp() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyyMMdd-HHmmss"
-        return f.string(from: Date())
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return formatter.string(from: Date())
     }
 }

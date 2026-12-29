@@ -7,8 +7,20 @@ public enum DynamicMode: String, Codable, CaseIterable, Sendable {
 }
 
 public enum VideoGravity: String, Codable, CaseIterable, Sendable {
-    case fill = "fill"    // resizeAspectFill — crops to fill screen
-    case fit = "fit"      // resizeAspect — letterboxes to fit screen
+    /// Crops to fill the display (`AVLayerVideoGravity.resizeAspectFill`).
+    case fill = "fill"
+    /// Letterboxes to fit the display (`AVLayerVideoGravity.resizeAspect`).
+    case fit = "fit"
+    /// Stretches to the display, ignoring aspect ratio (`AVLayerVideoGravity.resize`).
+    case stretch = "stretch"
+
+    public var title: String {
+        switch self {
+        case .fill: return "Fill"
+        case .fit: return "Fit"
+        case .stretch: return "Stretch"
+        }
+    }
 }
 
 public struct DynamicWallpaper: Codable, Equatable, Sendable {

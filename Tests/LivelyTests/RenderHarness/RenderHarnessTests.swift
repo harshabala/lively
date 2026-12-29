@@ -198,7 +198,7 @@ final class Renderer {
             resetPrefs(welcome: welcome, tip: tip)
             let m = monitor(screens), s = store()
             setup(s, m.screenSpaces)
-            return AnyView(SettingsContainerView(spaceMonitor: m, configStore: s)
+            return AnyView(SettingsContainerView(spaceMonitor: m, configStore: s, workspace: WorkspaceModel())
                 .environmentObject(paused ? pausedController : controller))
         }
     }

@@ -29,6 +29,21 @@ struct ColdPausePolicyTests {
         #expect(reason(paused: true, lowPower: true) == .userPause)
     }
 
+    @Test func energyOverrideSkipsBatteryAndLowPowerOnly() {
+        #expect(PlaybackHaltPolicy.reason(
+            isPaused: false, isThrottled: false, isBatteryPaused: true,
+            isLowPowerMode: true, isSystemSuspended: false, ignoresEnergyPolicy: true
+        ) == nil)
+        #expect(PlaybackHaltPolicy.reason(
+            isPaused: true, isThrottled: false, isBatteryPaused: true,
+            isLowPowerMode: false, isSystemSuspended: false, ignoresEnergyPolicy: true
+        ) == .userPause)
+        #expect(PlaybackHaltPolicy.reason(
+            isPaused: false, isThrottled: true, isBatteryPaused: true,
+            isLowPowerMode: false, isSystemSuspended: false, ignoresEnergyPolicy: true
+        ) == .thermal)
+    }
+
     @Test func everyReasonHasAGracePeriodUnderTheOcclusionGrace() {
         for r in PlaybackHaltReason.allCases {
             #expect(ColdPausePolicy.grace(for: r) > .zero)

@@ -79,10 +79,11 @@ private final class WallpaperSession {
         playerLayer.frame = localFrame
         posterLayer.frame = localFrame
         
-        // Apply display settings
-        let gravity: AVLayerVideoGravity = wallpaper.videoGravity == .fit ? .resizeAspect : .resizeAspectFill
-        playerLayer.videoGravity = gravity
-        posterLayer.contentsGravity = gravity == .resizeAspect ? .resizeAspect : .resizeAspectFill
+        // Apply display settings. Stretch uses `.resize` so the frame fills the
+        // display even when the aspect ratio does not match.
+        let (videoGravity, contentsGravity) = WallpaperController.layerGravity(for: wallpaper.videoGravity)
+        playerLayer.videoGravity = videoGravity
+        posterLayer.contentsGravity = contentsGravity
         
         audioSettings = (wallpaper.isMuted, wallpaper.volume)
         if url == currentURL, player == nil, hasPoster {
@@ -549,6 +550,14 @@ public final class WallpaperController: ObservableObject {
     @Published public private(set) var isSystemSuspended = false
     /// True while macOS Low Power Mode is on; wallpapers pause to save energy.
     @Published public private(set) var isLowPowerMode = false
+    /// User chose Resume Anyway. Battery and Low Power Mode stay reported, but
+    /// they do not halt playback until the energy condition clears.
+    @Published public private(set) var isBatterySaverOverridden = false
+
+    /// True when battery policy or Low Power Mode is actually holding playback.
+    public var isEnergyPauseActive: Bool {
+        !isBatterySaverOverridden && (isBatteryPaused || isLowPowerMode)
+    }
     
     /// Bubbles up playback errors (spaceKey, Error message) to the UI
     public let playbackErrors = PassthroughSubject<(String, String), Never>()
@@ -561,6 +570,7 @@ public final class WallpaperController: ObservableObject {
     private let bookmarkManager: BookmarkManager
     private let sessionManager: WallpaperSessionManager
     private var cancellables = Set<AnyCancellable>()
+    private var shuffleTimer: Timer?
     
     private var appearanceObserver: AnyCancellable?
     private var thermalStateObserver: AnyCancellable?
@@ -601,6 +611,7 @@ public final class WallpaperController: ObservableObject {
         setupBatteryMonitor()
         setupSystemStateObservers()
         observePreferences()
+        startShuffleTimer()
     }
 
     // MARK: - Public Controls
@@ -608,6 +619,8 @@ public final class WallpaperController: ObservableObject {
     /// Tears down all sessions and releases security-scoped resources.
     /// Call from `applicationWillTerminate` before flushing config.
     public func tearDown() {
+        shuffleTimer?.invalidate()
+        shuffleTimer = nil
         sessionManager.tearDownAll(bookmarkManager: bookmarkManager)
         appearanceObserver?.cancel()
         appearanceObserver = nil
@@ -618,8 +631,63 @@ public final class WallpaperController: ObservableObject {
         cancellables.removeAll()
     }
 
+    private func startShuffleTimer() {
+        let timer = Timer(timeInterval: 30, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.shuffleIfNeeded(woke: false)
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        shuffleTimer = timer
+    }
+
+    /// Rotates assigned displays to another library wallpaper when Shuffle is due.
+    private func shuffleIfNeeded(woke: Bool) {
+        guard WallpaperShuffle.isDue(
+            enabled: preferences.shuffleEnabled,
+            cadence: preferences.shuffleCadence,
+            lastShuffle: preferences.lastShuffleAt,
+            now: Date(),
+            woke: woke
+        ) else { return }
+
+        let library = WallpaperLibraryManager.shared
+        let spaces = spaceMonitor.screenSpaces
+        var currentIDs = Set<String>()
+        for space in spaces {
+            guard let url = configStore.resolvedURL(for: space.spaceKey, appearance: nil) else { continue }
+            if let match = library.items.first(where: { library.fileURL(for: $0).path == url.path }) {
+                currentIDs.insert(match.id)
+            }
+        }
+        guard let next = WallpaperShuffle.pick(from: library.items, avoiding: currentIDs),
+              let url = library.resolvedURL(for: next) else { return }
+
+        let assigned = spaces.filter { configStore.configs[$0.spaceKey] != nil }
+        let keys = (assigned.isEmpty ? spaces : assigned).map(\.spaceKey)
+        guard !keys.isEmpty else { return }
+
+        for key in keys {
+            var wallpaper = configStore.configs[key]?.dynamicWallpaper ?? DynamicWallpaper()
+            wallpaper.mode = .staticVideo
+            wallpaper.staticURL = url
+            configStore.assign(dynamicWallpaper: wallpaper, toSpaceKey: key)
+        }
+        preferences.noteShuffle(at: Date())
+        LivelyLogger.wallpaper.info("Shuffled wallpaper across \(keys.count) display(s)")
+    }
+
     public func togglePause() {
         isPaused.toggle()
+        applyPlaybackState()
+    }
+
+    /// Play through the current battery or Low Power Mode pause. The override
+    /// drops once the Mac is back on power and Low Power Mode is off, so the
+    /// next energy pause can take effect again.
+    public func resumeFromBatterySaver() {
+        if isPaused { isPaused = false }
+        isBatterySaverOverridden = true
         applyPlaybackState()
     }
 
@@ -629,8 +697,21 @@ public final class WallpaperController: ObservableObject {
             isThrottled: isThrottled,
             isBatteryPaused: isBatteryPaused,
             isLowPowerMode: isLowPowerMode,
-            isSystemSuspended: isSystemSuspended
+            isSystemSuspended: isSystemSuspended,
+            ignoresEnergyPolicy: isBatterySaverOverridden
         )
+    }
+
+    /// Maps a wallpaper scale onto the player layer and the still-frame poster.
+    nonisolated static func layerGravity(for gravity: VideoGravity) -> (AVLayerVideoGravity, CALayerContentsGravity) {
+        switch gravity {
+        case .fill:
+            return (.resizeAspectFill, .resizeAspectFill)
+        case .fit:
+            return (.resizeAspect, .resizeAspect)
+        case .stretch:
+            return (.resize, .resize)
+        }
     }
 
     private var shouldHaltPlayback: Bool { haltReason != nil }
@@ -713,14 +794,25 @@ public final class WallpaperController: ObservableObject {
             threshold: preferences.batteryPauseThreshold
         )
 
+        // The Resume Anyway override lasts only for this energy episode.
+        if isBatterySaverOverridden && !decision.shouldPause && !lowPower {
+            isBatterySaverOverridden = false
+        }
+
         let levelChanged = batteryLevelPercent != snap.levelPercent
         let onBatteryChanged = isOnBattery != snap.isOnBattery
         let pauseChanged = isBatteryPaused != decision.shouldPause
             || isForcedBatteryPause != decision.isForcedFloor
 
-        isOnBattery = snap.isOnBattery
-        batteryLevelPercent = snap.levelPercent
-        isForcedBatteryPause = decision.isForcedFloor
+        if onBatteryChanged {
+            isOnBattery = snap.isOnBattery
+        }
+        if levelChanged {
+            batteryLevelPercent = snap.levelPercent
+        }
+        if isForcedBatteryPause != decision.isForcedFloor {
+            isForcedBatteryPause = decision.isForcedFloor
+        }
 
         guard pauseChanged || levelChanged || onBatteryChanged else { return }
 
@@ -817,6 +909,7 @@ public final class WallpaperController: ObservableObject {
             // A screen saver can't still be running once the user unlocked;
             // clearing it guards against a missed "didstop".
             self?.setSystemSuspension([.screenLocked: false, .screenSaver: false])
+            self?.shuffleIfNeeded(woke: true)
         }
         observe(distributed, Notification.Name("com.apple.screensaver.didstart")) { [weak self] in
             self?.setSystemSuspension(.screenSaver, active: true)
@@ -869,6 +962,7 @@ public final class WallpaperController: ObservableObject {
         } else if !shouldHaltPlayback {
             synchronize(to: spaceMonitor.screenSpaces)
         }
+        shuffleIfNeeded(woke: true)
     }
 
     private func applySystemSuspension(trigger: String) {

@@ -16,7 +16,8 @@ let package = Package(
         // Core Logic (Testable)
         .target(
             name: "LivelyCore",
-            path: "Sources/Lively"
+            path: "Sources/Lively",
+            resources: [.process("Resources")]
         ),
         // Executable (Entry Point)
         .executableTarget(

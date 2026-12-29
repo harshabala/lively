@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6b. Add Video — Preview &amp; Mode — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a, [role="switch"], [role="radio"], [role="tab"] {
+      transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  opacity 220ms ease;
+    }
+    button:active, a:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <!-- Compact macOS App Window (matches DisplaysWorkspace shell) -->
+  <div class="w-full max-w-[1060px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col relative">
+
+    <!-- Unified macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-md relative z-20">
+      <!-- Left: Traffic Lights + Brand -->
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_light_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <!-- Center: Primary Window Pill Navigation -->
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+        <a href="../displays-workspace/DisplaysWorkspace.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library/WallpaperLibrary.html" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-details/SettingsDetails.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <!-- Right: Uniform 32px Window Actions -->
+      <div class="flex items-center justify-end gap-sm min-w-[180px] relative">
+        <a href="../menu-bar-popover/MenuBarPopover.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to Menu Bar" title="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleGlobalPlayback()" aria-label="Pause all displays" title="Pause all displays" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface">
+          <i id="global-play-icon" class="ph ph-pause text-[16px]" aria-hidden="true"></i>
+        </button>
+
+        <button data-component-id="button-active" data-component-type="button" data-component-variant="active" type="button" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-surface-container-high border border-light-outline-variant text-light-on-surface font-label text-label-md">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Single-Column Workspace: Add Video Preview & Mode -->
+    <main class="p-lg flex flex-col gap-md bg-light-surface-container-lowest">
+      <div class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-md">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Add Video Wallpaper</h1>
+        </div>
+
+        <!-- Underline Tabs for 3-Step User Journey -->
+        <div role="tablist" aria-label="Import steps" class="flex items-center gap-lg border-b border-light-outline-variant">
+          <a role="tab" aria-selected="false" href="../add-video/AddVideoFlow.html" class="pb-sm -mb-px border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface">
+            <span data-design-text-token="label-md">1. Choose Video</span>
+          </a>
+          <a role="tab" aria-selected="true" href="#preview" class="pb-sm -mb-px border-b-2 border-light-on-surface text-light-on-surface font-label text-label-md">
+            <span data-design-text-token="label-md">2. Preview &amp; Mode</span>
+          </a>
+          <a role="tab" aria-selected="false" href="../add-video-confirm/AddVideoConfirm.html" class="pb-sm -mb-px border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface">
+            <span data-design-text-token="label-md">3. Confirm</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 16:9 Video Preview -->
+      <div class="relative aspect-video w-full rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-high">
+        <img src="../../images/wallpaper_alpine_dawn.jpg" alt="Preview of Mountain_Stream_4K.mp4" class="w-full h-full object-cover" />
+        <div class="absolute inset-x-0 bottom-0 px-md py-sm bg-gradient-to-t from-black/70 via-black/35 to-transparent flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="w-2 h-2 rounded-full bg-light-primary shrink-0"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-white">Mountain_Stream_4K.mp4</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-white/80 tabular-nums">3840 × 2160 · 60fps · HEVC</span>
+        </div>
+      </div>
+
+      <!-- Appearance, Display & Scale Controls -->
+      <div class="p-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-sm">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Appearance</span>
+          <div role="radiogroup" aria-label="Appearance mode" class="inline-flex items-center p-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">
+            <button type="button" role="radio" aria-checked="true" onclick="selectSeg(this, 'mode-seg')" class="mode-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+              <span data-design-text-token="label-sm">Both Light &amp; Dark</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="selectSeg(this, 'mode-seg')" class="mode-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Light Mode</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="selectSeg(this, 'mode-seg')" class="mode-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Dark Mode</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-md pt-sm border-t border-light-outline-variant">
+          <div class="flex items-center gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Assign to</span>
+            <div role="radiogroup" aria-label="Target display" class="inline-flex items-center p-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">
+              <button type="button" role="radio" aria-checked="true" onclick="selectSeg(this, 'assign-seg')" class="assign-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+                <span data-design-text-token="label-sm">Built-in Retina</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="selectSeg(this, 'assign-seg')" class="assign-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+                <span data-design-text-token="label-sm">Studio Display</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="selectSeg(this, 'assign-seg')" class="assign-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+                <span data-design-text-token="label-sm">Library Only</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Scale</span>
+            <div role="radiogroup" aria-label="Scaling mode" class="inline-flex items-center p-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">
+              <button type="button" role="radio" aria-checked="true" onclick="selectSeg(this, 'scale-seg')" class="scale-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+                <span data-design-text-token="label-sm">Fill</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="selectSeg(this, 'scale-seg')" class="scale-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+                <span data-design-text-token="label-sm">Fit</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="selectSeg(this, 'scale-seg')" class="scale-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+                <span data-design-text-token="label-sm">Stretch</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <footer class="pt-md border-t border-light-outline-variant flex items-center justify-end gap-sm">
+        <a href="../add-video/AddVideoFlow.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-md">Back</span>
+        </a>
+        <a href="../displays-workspace/DisplaysWorkspace.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-md">Cancel</span>
+        </a>
+        <a href="../add-video-confirm/AddVideoConfirm.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <span data-design-text-token="label-md">Continue</span>
+        </a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function selectSeg(btn, cls) {
+      document.querySelectorAll('.' + cls).forEach(el => {
+        el.setAttribute('aria-checked', 'false');
+        el.className = cls + ' px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface';
+      });
+      btn.setAttribute('aria-checked', 'true');
+      btn.className = cls + ' px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm';
+    }
+
+    function toggleGlobalPlayback(btn) {
+      const paused = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!paused));
+      btn.innerHTML = paused
+        ? '<i class="ph ph-pause text-[16px]" aria-hidden="true"></i>'
+        : '<i class="ph ph-play text-[16px]" aria-hidden="true"></i>';
+      btn.setAttribute('aria-label', paused ? 'Pause all wallpapers' : 'Resume all wallpapers');
+      btn.title = paused ? 'Pause All Wallpapers' : 'Resume All Wallpapers';
+    }
+  </script>
+</body>
+</html>

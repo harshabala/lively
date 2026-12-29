@@ -81,11 +81,14 @@ enum PlaybackHaltPolicy {
         isThrottled: Bool,
         isBatteryPaused: Bool,
         isLowPowerMode: Bool,
-        isSystemSuspended: Bool
+        isSystemSuspended: Bool,
+        ignoresEnergyPolicy: Bool = false
     ) -> PlaybackHaltReason? {
         if isSystemSuspended { return .system }
         if isPaused { return .userPause }
         if isThrottled { return .thermal }
+        // Resume Anyway keeps playing through battery and Low Power Mode only.
+        if ignoresEnergyPolicy { return nil }
         if isBatteryPaused { return .battery }
         if isLowPowerMode { return .lowPowerMode }
         return nil

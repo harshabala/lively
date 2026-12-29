@@ -15,8 +15,12 @@ struct PillTabBar<Selection: Hashable>: View {
         }
         .padding(LivelyBrand.Spacing.tiny)
         .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .fill(LivelyBrand.foreground.opacity(0.05))
+            Capsule(style: .continuous)
+                .fill(LivelyBrand.surfaceContainerLow)
+        )
+        .overlay(
+            Capsule(style: .continuous)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
     }
 
@@ -34,24 +38,14 @@ struct PillTabBar<Selection: Hashable>: View {
                 .frame(minHeight: 32)
                 .background {
                     if isSelected {
-                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                            .fill(LivelyBrand.card)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                                    .strokeBorder(LivelyBrand.border.opacity(0.45))
-                            )
+                        Capsule(style: .continuous)
+                            .fill(LivelyBrand.surfaceContainerLowest)
                             .matchedGeometryEffect(id: "pill", in: tabIndicator)
-                            // Spell: soft teal glow bloom under the active pill
-                            .shadow(
-                                color: LivelyBrand.primary.opacity(reduceMotion ? 0 : 0.35),
-                                radius: 8,
-                                x: 0,
-                                y: 2
-                            )
                     }
                 }
         }
         .buttonStyle(PressScaleButtonStyle())
+        .focusEffectDisabled()
         .accessibilityLabel(label)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint("Tab \(index + 1) of \(total)")
@@ -65,7 +59,7 @@ struct PressScaleButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .opacity(configuration.isPressed ? 0.92 : 1.0)
             .animation(reduceMotion ? nil : LivelyBrand.Motion.press, value: configuration.isPressed)
     }

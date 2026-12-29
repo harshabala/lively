@@ -87,8 +87,7 @@ struct VideoThumbnailView: View {
                     .fill(Color(nsColor: .controlBackgroundColor))
                     .overlay {
                         VStack(spacing: 4) {
-                            Image(systemName: "film")
-                                .font(showLabels ? .title3 : .caption)
+                            PhIcon(systemName: "film", size: 16)
                                 .foregroundStyle(LivelyBrand.mutedForeground)
                             if showLabels {
                                 Text("No preview")

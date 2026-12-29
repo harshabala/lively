@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dropdown Menu — Lively 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body p-2xl max-w-5xl mx-auto">
+
+  <header class="mb-2xl">
+    <h1 class="font-headline text-headline-lg text-light-on-surface mb-sm">Dropdown Menu</h1>
+    <p class="text-body-md text-light-on-surface-variant">
+      Structured macOS selection and non-selection action menus with uniform row height, keyboard shortcuts, dividers, and isolated destructive actions.
+    </p>
+  </header>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">standard</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Selection and contextual action menus for display scaling, target screen selection, and wallpaper card actions.
+    </p>
+    <div class="flex flex-wrap items-start gap-xl">
+      <!-- COMPONENT: dropdown-menu-standard -->
+      <div
+        data-component-id="dropdown-menu-standard"
+        data-component-type="dropdown-menu"
+        data-component-variant="standard"
+        class="inline-flex flex-col items-start gap-sm"
+      >
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded="true"
+          aria-controls="menu-actions"
+          class="inline-flex items-center justify-between gap-md min-h-[32px] px-md py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high"
+        >
+          <span data-design-text-token="label-md">Display Actions</span>
+          <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+
+        <ul role="menu" id="menu-actions" class="w-[240px] p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-xs">
+          <li role="menuitem" class="flex items-center justify-between px-md py-sm rounded-sm bg-light-secondary-container text-light-on-secondary-container cursor-pointer">
+            <span data-design-text-token="label-lg">Fill Screen (Selected)</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+          </li>
+          <li role="menuitem" class="flex items-center justify-between px-md py-sm rounded-sm text-light-on-surface hover:bg-light-surface-container-high cursor-pointer">
+            <span data-design-text-token="body-md">Fit to Screen</span>
+            <span data-design-text-token="label-sm" aria-hidden="true" class="text-light-on-surface-variant">⌘F</span>
+          </li>
+          <li role="menuitem" aria-disabled="true" class="flex items-center justify-between px-md py-sm rounded-sm text-light-outline opacity-50 cursor-not-allowed">
+            <span data-design-text-token="body-md">Apply to All Displays</span>
+          </li>
+          <li role="separator" class="my-xs border-t border-light-outline-variant"></li>
+          <li role="presentation" class="flex flex-col gap-xs">
+            <span id="group-label-1" data-design-text-token="label-sm" class="px-md pt-xs text-light-on-surface-variant">Wallpaper</span>
+            <ul role="group" aria-labelledby="group-label-1" class="flex flex-col gap-xs">
+              <li role="menuitem" data-component-variant="destructive" class="flex items-center justify-between px-md py-sm rounded-sm text-light-error hover:bg-light-error-container hover:text-light-on-error-container cursor-pointer">
+                <span data-design-text-token="label-lg">Remove Wallpaper</span>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">with-icon</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Menu bar overflow and library item menus where leading icons clarify each action.
+    </p>
+    <div class="flex flex-wrap items-start gap-xl">
+      <!-- COMPONENT: dropdown-menu-with-icon -->
+      <div
+        data-component-id="dropdown-menu-with-icon"
+        data-component-type="dropdown-menu"
+        data-component-variant="with-icon"
+        class="inline-flex flex-col items-start gap-sm"
+      >
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded="true"
+          aria-controls="menu-file"
+          class="inline-flex items-center gap-sm min-h-[32px] px-md py-xs rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md"
+        >
+          <span data-design-text-token="label-md">Wallpaper Options</span>
+          <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">more_horiz</span>
+        </button>
+
+        <ul role="menu" id="menu-file" class="w-[220px] p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-xs">
+          <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-on-surface hover:bg-light-surface-container-high cursor-pointer">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="body-md">Reveal in Finder</span>
+          </li>
+          <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-on-surface hover:bg-light-surface-container-high cursor-pointer">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">desktop_windows</span>
+            <span data-design-text-token="body-md">Apply to All Displays</span>
+          </li>
+          <li role="separator" class="my-xs border-t border-light-outline-variant"></li>
+          <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-error hover:bg-light-error-container hover:text-light-on-error-container cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-lg">Delete from Library</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

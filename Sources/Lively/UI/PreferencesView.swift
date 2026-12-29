@@ -54,6 +54,7 @@ public struct PreferencesView: View {
 
     @ObservedObject private var preferences = AppPreferences.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     @ViewState private var showResetConfirm = false
     @ViewState private var configErrorMessage: String?
@@ -72,17 +73,24 @@ public struct PreferencesView: View {
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
-            sidebar
-                .frame(width: 152)
+        VStack(spacing: 0) {
+            settingsHeader
 
-            Divider()
-                .background(LivelyBrand.border)
-
-            contentPane
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ScrollView {
+                VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+                    if let configErrorMessage {
+                        errorBanner(configErrorMessage)
+                    }
+                    pane
+                }
+                .padding(LivelyBrand.Spacing.lg)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .scrollIndicators(.hidden)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .foregroundStyle(LivelyBrand.foreground)
+        .background(LivelyBrand.surfaceContainerLow)
+        .foregroundStyle(LivelyBrand.onSurface)
         .onReceive(configStore.errors) { error in
             configErrorMessage = message(for: error)
             if let configErrorMessage {
@@ -96,440 +104,538 @@ public struct PreferencesView: View {
         }
     }
 
-    // MARK: - Sidebar (filled-pill selection language)
+    // MARK: - Header and category tabs
 
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ForEach(SettingsSection.allCases) { item in
-                sidebarRow(item)
+    /// Category shown by the underline tabs. Screen Setup stays reachable from General
+    /// and still renders on its own when `section` is `.screenSetup`.
+    private enum SettingsTab: Hashable {
+        case general
+        case playback
+        case logsAbout
+
+        var title: String {
+            switch self {
+            case .general: return "General"
+            case .playback: return "Playback"
+            case .logsAbout: return "Logs & About"
             }
-            Spacer(minLength: 0)
         }
-        .padding(.vertical, LivelyBrand.Spacing.md)
-        .padding(.horizontal, LivelyBrand.Spacing.sm)
-        .background(Color(nsColor: .controlBackgroundColor).opacity(0.55))
     }
 
-    private func sidebarRow(_ item: SettingsSection) -> some View {
-        let isSelected = section == item
-        return Button {
-            withAnimation(reduceMotion ? nil : LivelyBrand.Motion.fast) {
-                section = item
+    private var selectedTab: SettingsTab? {
+        switch section {
+        case .general: return .general
+        case .playback: return .playback
+        case .logs, .about: return .logsAbout
+        case .screenSetup: return nil
+        }
+    }
+
+    private var settingsHeader: some View {
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Settings & Details")
+                    .font(LivelyBrand.Typography.headlineMd)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                Text("Manage startup, battery-friendly playback, and app details.")
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-        } label: {
-            HStack(spacing: LivelyBrand.Spacing.sm) {
-                Image(systemName: item.systemImage)
-                    .font(.callout.weight(.semibold))
-                    .frame(width: 16)
-                    .foregroundStyle(isSelected ? LivelyBrand.primary : LivelyBrand.mutedForeground)
 
-                Text(item.title)
-                    .font(LivelyBrand.Typography.caption.weight(isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? LivelyBrand.primary : LivelyBrand.mutedForeground)
-
+            HStack(spacing: LivelyBrand.Spacing.lg) {
+                categoryTab(.general) { section = .general }
+                categoryTab(.playback) { section = .playback }
+                categoryTab(.logsAbout) { section = .logs }
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, LivelyBrand.Spacing.sm)
-            .padding(.horizontal, LivelyBrand.Spacing.md)
-            .frame(minHeight: LivelyBrand.Spacing.controlMin)
-            // Active: filled rounded rect only (no left accent bar).
-            .background(
-                RoundedRectangle(cornerRadius: LivelyBrand.Radius.navItem)
-                    .fill(isSelected ? LivelyBrand.selectionFill : Color.clear)
-            )
-            .contentShape(Rectangle())
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Settings categories")
+        }
+        .padding(.horizontal, LivelyBrand.Spacing.lg)
+        .padding(.top, LivelyBrand.Spacing.md)
+        .padding(.bottom, LivelyBrand.Spacing.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LivelyBrand.surfaceContainerLowest)
+        .background(alignment: .bottom) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(height: 1)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func categoryTab(_ tab: SettingsTab, select: @escaping () -> Void) -> some View {
+        let isSelected = selectedTab == tab
+        return Button {
+            withAnimation(reduceMotion ? nil : LivelyBrand.Motion.fast) {
+                select()
+            }
+        } label: {
+            Text(tab.title)
+                .font(LivelyBrand.Typography.labelMd)
+                .foregroundStyle(isSelected ? LivelyBrand.onSurface : LivelyBrand.onSurfaceVariant)
+                .frame(minHeight: LivelyBrand.Spacing.controlMin, alignment: .bottom)
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle())
-        .accessibilityLabel(item.title)
+        .focusEffectDisabled()
+        .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    // MARK: - Content pane (fixed height region)
-
     @ViewBuilder
-    private var contentPane: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let configErrorMessage {
-                errorBanner(configErrorMessage)
-                    .padding(.horizontal, LivelyBrand.Spacing.lg)
-                    .padding(.top, LivelyBrand.Spacing.md)
-                    .transition(.opacity)
-            }
-
-            ZStack(alignment: .topLeading) {
-                switch section {
-                case .general:
-                    generalPane
-                        .transition(LivelyBrand.contentTransition)
-                case .playback:
-                    playbackPane
-                        .transition(LivelyBrand.contentTransition)
-                case .screenSetup:
-                    screenSetupPane
-                        .transition(LivelyBrand.contentTransition)
-                case .logs:
-                    logsPane
-                        .transition(LivelyBrand.contentTransition)
-                case .about:
-                    aboutPane
-                        .transition(LivelyBrand.contentTransition)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: section)
+    private var pane: some View {
+        switch section {
+        case .general:
+            generalPane
+                .transition(.opacity)
+        case .playback:
+            playbackPane
+                .transition(.opacity)
+        case .screenSetup:
+            screenSetupPane
+                .transition(.opacity)
+        case .logs, .about:
+            logsAndAboutPane
+                .transition(.opacity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private func paneHeader(title: String, subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
-            Text(title)
-                .font(LivelyBrand.Typography.title)
-                .foregroundStyle(LivelyBrand.foreground)
-            Text(subtitle)
-                .font(LivelyBrand.Typography.caption)
-                .foregroundStyle(LivelyBrand.mutedForeground)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, LivelyBrand.Spacing.lg)
-        .padding(.top, LivelyBrand.Spacing.lg)
-        .padding(.bottom, LivelyBrand.Spacing.md)
     }
 
     // MARK: General
 
     private var generalPane: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.lg) {
-                paneHeader(title: "General", subtitle: SettingsSection.general.subtitle)
-
-                settingsCard {
-                    toggleRow(
-                        title: "Launch at Login",
-                        subtitle: "Start Lively automatically when you log in.",
-                        isOn: launchAtLoginBinding
-                    )
-                    cardDivider()
-                    toggleRow(
-                        title: "Start Minimized",
-                        subtitle: "Launch Lively in the background.",
-                        isOn: $preferences.startMinimized
-                    )
-                    cardDivider()
-                    toggleRow(
-                        title: "Pause on Battery",
-                        subtitle: "Pause wallpapers when battery is at or below your threshold.",
-                        isOn: $preferences.pauseOnBattery
-                    )
-                    if preferences.pauseOnBattery {
-                        cardDivider()
-                        batteryThresholdRow
-                    }
-                    cardDivider()
-                    Text("Always pauses at \(Int(AppPreferences.forcedBatteryPausePercent))% or below on battery, even if Pause on Battery is off.")
-                        .font(LivelyBrand.Typography.footnote)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                        .padding(.vertical, 6)
-                    cardDivider()
-                    pickerRow(
-                        title: "Appearance",
-                        subtitle: "Light, Dark, or match your Mac’s system setting.",
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            tonalSection {
+                toggleRow(
+                    title: "Launch at Login",
+                    subtitle: "Start Lively automatically when you sign in to macOS.",
+                    isOn: launchAtLoginBinding
+                )
+                rowDivider()
+                toggleRow(
+                    title: "Start Minimized",
+                    subtitle: "Open in the menu bar without showing this window.",
+                    isOn: $preferences.startMinimized
+                )
+                rowDivider()
+                labeledControl(
+                    title: "Appearance",
+                    subtitle: "Match macOS system appearance or force Light or Dark."
+                ) {
+                    segmentedControl(
                         selection: $preferences.appearance,
-                        options: AppPreferences.AppAppearance.allCases.map { ($0, $0.displayName) }
-                    )
-                    cardDivider()
-                    toggleRow(
-                        title: "Check for Updates",
-                        subtitle: "Check GitHub Releases in the background and show a banner when a newer version is available.",
-                        isOn: $preferences.checkForUpdates
+                        options: AppPreferences.AppAppearance.allCases.map { ($0, $0.displayName) },
+                        label: "Appearance"
                     )
                 }
+                rowDivider()
+                toggleRow(
+                    title: "Check for Updates",
+                    subtitle: "Look for a newer GitHub release when Lively launches.",
+                    isOn: $preferences.checkForUpdates
+                )
+            }
 
-                if let launchAtLoginError {
-                    Text(launchAtLoginError)
-                        .font(LivelyBrand.Typography.footnote)
-                        .foregroundStyle(LivelyBrand.destructive)
-                        .padding(.horizontal, LivelyBrand.Spacing.lg)
-                }
+            if let launchAtLoginError {
+                Text(launchAtLoginError)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.error)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
-                // Destructive action as its own card (same density as other General groups).
-                // "Reset Data" = clear wallpapers + preferences, not uninstall the app.
-                settingsCard {
-                    HStack(alignment: .center, spacing: LivelyBrand.Spacing.md) {
-                        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.tiny) {
-                            Text("Reset Data")
-                                .font(LivelyBrand.Typography.body.weight(.semibold))
-                                .foregroundStyle(LivelyBrand.foreground)
-                            Text("Remove all wallpapers and preferences. This cannot be undone.")
-                                .font(LivelyBrand.Typography.footnote)
-                                .foregroundStyle(LivelyBrand.mutedForeground)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: LivelyBrand.Spacing.sm)
-                        Button(role: .destructive) {
-                            showResetConfirm = true
-                        } label: {
-                            Text("Reset…")
-                                .font(LivelyBrand.Typography.caption.weight(.semibold))
-                                .foregroundStyle(LivelyBrand.destructive)
-                                .padding(.horizontal, LivelyBrand.Spacing.md)
-                                .frame(minHeight: LivelyBrand.Spacing.controlMin)
-                                .background(
-                                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                                        .fill(LivelyBrand.destructive.opacity(0.1))
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                                        .strokeBorder(LivelyBrand.destructive.opacity(0.35), lineWidth: 1)
-                                )
-                                .contentShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
-                        }
-                        .buttonStyle(PressScaleButtonStyle())
-                        .accessibilityLabel("Reset data")
-                        .accessibilityHint("Removes all wallpapers and preferences")
+            tonalSection {
+                HStack(alignment: .center, spacing: LivelyBrand.Spacing.lg) {
+                    VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                        Text("Reset Application Data")
+                            .font(LivelyBrand.Typography.label)
+                            .foregroundStyle(LivelyBrand.onSurface)
+                        Text("Clear display assignments, Library copies, and preferences. Original video files stay where they are.")
+                            .font(LivelyBrand.Typography.bodySm)
+                            .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.vertical, LivelyBrand.Spacing.xs)
-                }
-                .alert("Reset Data?", isPresented: $showResetConfirm) {
-                    Button("Cancel", role: .cancel) {}
-                    Button("Reset Data", role: .destructive) {
-                        // Match the promise in the alert: assignments, library
-                        // files, and preferences all go back to a clean slate.
-                        configStore.clearAllData()
-                        WallpaperLibraryManager.shared.reload()
-                        preferences.resetToDefaults()
+                    Spacer(minLength: LivelyBrand.Spacing.sm)
+                    quietButton("Reset Data", isDestructive: true) {
+                        showResetConfirm = true
                     }
-                } message: {
-                    Text("This removes every wallpaper assignment and the videos saved in your Library, and restores preferences to defaults. Your original video files are not touched. This cannot be undone.")
+                    .accessibilityLabel("Reset data")
+                    .accessibilityHint("Removes wallpaper assignments, Library copies, and preferences")
                 }
-                .padding(.bottom, LivelyBrand.Spacing.lg)
+                .padding(.horizontal, LivelyBrand.Spacing.lg)
+                .padding(.vertical, LivelyBrand.Spacing.md)
+            }
+            .alert("Reset Data?", isPresented: $showResetConfirm) {
+                Button("Cancel", role: .cancel) {}
+                Button("Reset Data", role: .destructive) {
+                    configStore.clearAllData()
+                    WallpaperLibraryManager.shared.reload()
+                    preferences.resetToDefaults()
+                }
+            } message: {
+                Text("This removes every wallpaper assignment and the videos saved in your Library, and restores preferences to defaults. Your original video files are not touched. This cannot be undone.")
+            }
+
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+                Text("Screen Setup")
+                    .font(LivelyBrand.Typography.title)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                Text(SettingsSection.screenSetup.subtitle)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+                screenSetupBlock
             }
         }
-        .scrollIndicators(.hidden)
     }
 
-    private var batteryThresholdRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Pause below")
-                    .font(LivelyBrand.Typography.body.weight(.semibold))
-                    .foregroundStyle(LivelyBrand.foreground)
-                Spacer()
-                Text("\(Int(preferences.batteryPauseThreshold.rounded()))%")
-                    .font(LivelyBrand.Typography.body.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(LivelyBrand.primary)
-                    .accessibilityLabel("Pause below \(Int(preferences.batteryPauseThreshold.rounded())) percent")
-            }
-            Slider(
-                value: $preferences.batteryPauseThreshold,
-                in: AppPreferences.batteryThresholdRange,
-                step: 5
-            )
-            .tint(LivelyBrand.primary)
-            .accessibilityLabel("Battery pause threshold")
-            .accessibilityValue("\(Int(preferences.batteryPauseThreshold.rounded())) percent")
-
-            Text("Wallpapers pause on battery when charge is at or below this level. Minimum is \(Int(AppPreferences.forcedBatteryPausePercent))%.")
-                .font(LivelyBrand.Typography.footnote)
-                .foregroundStyle(LivelyBrand.mutedForeground)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.vertical, 8)
-    }
-
-    // MARK: Playback (expanded controls)
+    // MARK: Playback
 
     private var playbackPane: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.lg) {
-                paneHeader(title: "Playback", subtitle: SettingsSection.playback.subtitle)
-
-                settingsCard {
-                    pickerRow(
-                        title: "Playback Quality",
-                        subtitle: "Choose the balance between quality and performance.",
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            tonalSection {
+                batterySaverBlock
+                rowDivider()
+                labeledControl(
+                    title: "Playback Quality",
+                    subtitle: "Choose the balance between quality and performance."
+                ) {
+                    segmentedControl(
                         selection: $preferences.playbackQuality,
-                        options: AppPreferences.PlaybackQuality.allCases.map { ($0, $0.displayName) }
-                    )
-                    cardDivider()
-                    pickerRow(
-                        title: "Loop Behavior",
-                        subtitle: "Loop continuously, or play once and freeze on the last frame.",
-                        selection: $preferences.loopBehavior,
-                        options: AppPreferences.LoopBehavior.allCases.map { ($0, $0.displayName) }
-                    )
-                    cardDivider()
-                    toggleRow(
-                        title: "Hardware Decoding",
-                        subtitle: "Use the GPU when available. Turn off to reduce GPU load.",
-                        isOn: $preferences.hardwareDecoding
-                    )
-                    cardDivider()
-                    pickerRow(
-                        title: "Max Resolution",
-                        subtitle: "Cap decode resolution for cooler, quieter playback.",
-                        selection: $preferences.maxResolution,
-                        options: AppPreferences.MaxResolution.allCases.map { ($0, $0.displayName) }
+                        options: AppPreferences.PlaybackQuality.allCases.map { ($0, $0.displayName) },
+                        label: "Playback Quality"
                     )
                 }
-
-                Text(preferences.playbackQuality.detail)
-                    .font(LivelyBrand.Typography.footnote)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
-                    .padding(.horizontal, LivelyBrand.Spacing.lg)
-                    .padding(.bottom, LivelyBrand.Spacing.lg)
+                rowDivider()
+                labeledControl(
+                    title: "Loop",
+                    subtitle: "Loop continuously, or play once and freeze on the last frame."
+                ) {
+                    segmentedControl(
+                        selection: $preferences.loopBehavior,
+                        options: AppPreferences.LoopBehavior.allCases.map { ($0, $0.displayName) },
+                        label: "Loop"
+                    )
+                }
+                rowDivider()
+                toggleRow(
+                    title: "Hardware Decoding",
+                    subtitle: "Use the GPU when available. Turn off to reduce GPU load.",
+                    isOn: $preferences.hardwareDecoding
+                )
+                rowDivider()
+                labeledControl(
+                    title: "Max Resolution",
+                    subtitle: "Cap decode resolution for cooler, quieter playback."
+                ) {
+                    segmentedControl(
+                        selection: $preferences.maxResolution,
+                        options: AppPreferences.MaxResolution.allCases.map { ($0, $0.displayName) },
+                        label: "Max Resolution"
+                    )
+                }
             }
+
+            Text(preferences.playbackQuality.detail)
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .scrollIndicators(.hidden)
     }
 
-    // MARK: Screen Setup (live display map)
+    private var batteryPercent: Int {
+        Int(preferences.batteryPauseThreshold.rounded())
+    }
+
+    private var batterySaverBlock: some View {
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            HStack(alignment: .center, spacing: LivelyBrand.Spacing.lg) {
+                VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                    Text("Pause on Low Battery")
+                        .font(LivelyBrand.Typography.label)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                        .accessibilityHidden(true)
+                    Text("Automatically pause video loops when battery drops below \(batteryPercent)%.")
+                        .font(LivelyBrand.Typography.bodySm)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
+                }
+                Spacer(minLength: LivelyBrand.Spacing.sm)
+                Toggle("Pause on Low Battery", isOn: $preferences.pauseOnBattery)
+                    .toggleStyle(LivelySwitchStyle())
+                    .labelsHidden()
+                    .accessibilityHint("Automatically pause video loops when battery drops below \(batteryPercent) percent.")
+            }
+
+            HStack(spacing: LivelyBrand.Spacing.lg) {
+                HStack(spacing: LivelyBrand.Spacing.sm) {
+                    PhIcon(systemName: "battery-low", size: 16)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                        .accessibilityHidden(true)
+                    Text("Pause below")
+                        .font(LivelyBrand.Typography.labelMd)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                }
+                .layoutPriority(1)
+
+                HStack(spacing: LivelyBrand.Spacing.md) {
+                    thresholdBound(AppPreferences.batteryThresholdRange.lowerBound)
+                    Slider(
+                        value: $preferences.batteryPauseThreshold,
+                        in: AppPreferences.batteryThresholdRange,
+                        step: 5
+                    )
+                    .tint(LivelyBrand.primary)
+                    .disabled(!preferences.pauseOnBattery)
+                    .accessibilityLabel("Battery pause threshold")
+                    .accessibilityValue("\(batteryPercent) percent")
+                    thresholdBound(AppPreferences.batteryThresholdRange.upperBound)
+                }
+                .frame(maxWidth: 360)
+
+                Text("\(batteryPercent)%")
+                    .font(LivelyBrand.Typography.mono)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                    .monospacedDigit()
+                    .padding(.horizontal, LivelyBrand.Spacing.sm)
+                    .padding(.vertical, 2)
+                    .background(
+                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                            .fill(LivelyBrand.surfaceContainer)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                            .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                    )
+                    .accessibilityLabel("Pause below \(batteryPercent) percent")
+            }
+            .padding(.leading, LivelyBrand.Spacing.md)
+            .overlay(alignment: .leading) {
+                Rectangle()
+                    .fill(LivelyBrand.outlineVariant)
+                    .frame(width: 2)
+                    .accessibilityHidden(true)
+            }
+            .opacity(preferences.pauseOnBattery ? 1 : 0.5)
+            .accessibilityHidden(!preferences.pauseOnBattery)
+
+            Text("Lively also pauses at \(Int(AppPreferences.forcedBatteryPausePercent))% or below on battery, even when this is off.")
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, LivelyBrand.Spacing.lg)
+        .padding(.vertical, LivelyBrand.Spacing.md)
+    }
+
+    private func thresholdBound(_ value: Double) -> some View {
+        Text("\(Int(value))%")
+            .font(LivelyBrand.Typography.mono)
+            .foregroundStyle(LivelyBrand.onSurfaceVariant)
+            .monospacedDigit()
+            .accessibilityHidden(true)
+    }
+
+    // MARK: Screen Setup
 
     private var screenSetupPane: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.lg) {
-                paneHeader(title: "Screen Setup", subtitle: SettingsSection.screenSetup.subtitle)
-
-                ScreenSetupPreviewView(
-                    spaceMonitor: spaceMonitor,
-                    configStore: configStore,
-                    onManageDisplay: onOpenDisplays
-                )
-                .padding(.horizontal, LivelyBrand.Spacing.lg)
-                .padding(.bottom, LivelyBrand.Spacing.lg)
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                Text("Screen Setup")
+                    .font(LivelyBrand.Typography.title)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                Text(SettingsSection.screenSetup.subtitle)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            screenSetupBlock
         }
-        .scrollIndicators(.hidden)
     }
 
-    // MARK: Logs
+    private var screenSetupBlock: some View {
+        ScreenSetupPreviewView(
+            spaceMonitor: spaceMonitor,
+            configStore: configStore,
+            onManageDisplay: onOpenDisplays
+        )
+    }
 
-    private var logsPane: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            paneHeader(title: "Logs", subtitle: SettingsSection.logs.subtitle)
+    // MARK: Logs & About
+
+    private var logsAndAboutPane: some View {
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            AboutView()
             LoggerView(embeddedInSettings: true)
-                .padding(.horizontal, LivelyBrand.Spacing.lg)
-                .padding(.bottom, LivelyBrand.Spacing.lg)
-                .frame(maxHeight: .infinity)
+                .frame(minHeight: 220)
         }
     }
 
-    // MARK: About
+    // MARK: - Rows
 
-    private var aboutPane: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.lg) {
-                paneHeader(title: "About", subtitle: SettingsSection.about.subtitle)
-                AboutView()
-                    .padding(.horizontal, LivelyBrand.Spacing.lg)
-                    .padding(.bottom, LivelyBrand.Spacing.lg)
-            }
-        }
-        .scrollIndicators(.hidden)
-    }
-
-    // MARK: - Shared building blocks
-
-    private func settingsCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func tonalSection<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             content()
         }
-        .padding(.horizontal, LivelyBrand.Spacing.lg)
-        .padding(.vertical, LivelyBrand.Spacing.sm)
-        .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .fill(Color(nsColor: .controlBackgroundColor))
-        )
+        .background(LivelyBrand.surfaceContainerLowest)
+        .clipShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
         .overlay(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .strokeBorder(LivelyBrand.border.opacity(0.55), lineWidth: 1)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
-        .padding(.horizontal, LivelyBrand.Spacing.lg)
     }
 
-    private func cardDivider() -> some View {
-        Divider()
-            .background(LivelyBrand.border)
-            .padding(.vertical, 2)
+    private func rowDivider() -> some View {
+        Rectangle()
+            .fill(LivelyBrand.outlineVariant)
+            .frame(height: 1)
+            .accessibilityHidden(true)
     }
 
     private func toggleRow(title: String, subtitle: String, isOn: Binding<Bool>) -> some View {
-        HStack(alignment: .center, spacing: LivelyBrand.Spacing.md) {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(alignment: .center, spacing: LivelyBrand.Spacing.lg) {
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
                 Text(title)
-                    .font(LivelyBrand.Typography.body.weight(.semibold))
-                    .foregroundStyle(LivelyBrand.foreground)
+                    .font(LivelyBrand.Typography.label)
+                    .foregroundStyle(LivelyBrand.onSurface)
                     .accessibilityHidden(true)
                 Text(subtitle)
-                    .font(LivelyBrand.Typography.caption)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
             }
-            Spacer(minLength: 8)
-            Toggle("", isOn: isOn)
-                .toggleStyle(.switch)
-                .tint(LivelyBrand.primary)
+            Spacer(minLength: LivelyBrand.Spacing.sm)
+            Toggle(title, isOn: isOn)
+                .toggleStyle(LivelySwitchStyle())
                 .labelsHidden()
                 .accessibilityLabel(title)
                 .accessibilityHint(subtitle)
         }
-        .padding(.vertical, 10)
+        .padding(.horizontal, LivelyBrand.Spacing.lg)
+        .padding(.vertical, LivelyBrand.Spacing.md)
         .accessibilityElement(children: .contain)
     }
 
-    private func pickerRow<T: Hashable>(
+    private func labeledControl<Control: View>(
         title: String,
         subtitle: String,
-        selection: Binding<T>,
-        options: [(T, String)]
+        @ViewBuilder control: () -> Control
     ) -> some View {
-        HStack(alignment: .center, spacing: LivelyBrand.Spacing.md) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(LivelyBrand.Typography.body.weight(.semibold))
-                    .foregroundStyle(LivelyBrand.foreground)
-                    .accessibilityHidden(true)
-                Text(subtitle)
-                    .font(LivelyBrand.Typography.caption)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityHidden(true)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: LivelyBrand.Spacing.lg) {
+                rowCopy(title: title, subtitle: subtitle)
+                Spacer(minLength: LivelyBrand.Spacing.sm)
+                control()
             }
-            Spacer(minLength: 8)
-            Picker("", selection: selection) {
-                ForEach(options, id: \.0) { value, label in
-                    Text(label).tag(value)
-                }
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+                rowCopy(title: title, subtitle: subtitle)
+                control()
             }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .frame(minWidth: 128)
-            .accessibilityLabel(title)
-            .accessibilityHint(subtitle)
         }
-        .padding(.vertical, 10)
+        .padding(.horizontal, LivelyBrand.Spacing.lg)
+        .padding(.vertical, LivelyBrand.Spacing.md)
+    }
+
+    private func rowCopy(title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+            Text(title)
+                .font(LivelyBrand.Typography.label)
+                .foregroundStyle(LivelyBrand.onSurface)
+            Text(subtitle)
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func segmentedControl<T: Hashable>(
+        selection: Binding<T>,
+        options: [(T, String)],
+        label: String
+    ) -> some View {
+        HStack(spacing: 0) {
+            ForEach(options, id: \.0) { value, name in
+                let isSelected = selection.wrappedValue == value
+                Button {
+                    selection.wrappedValue = value
+                } label: {
+                    Text(name)
+                        .font(LivelyBrand.Typography.labelSm)
+                        .foregroundStyle(isSelected ? LivelyBrand.onSurface : LivelyBrand.onSurfaceVariant)
+                        .lineLimit(1)
+                        .padding(.horizontal, LivelyBrand.Spacing.md)
+                        .frame(minHeight: LivelyBrand.Spacing.controlMin)
+                        .background(
+                            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                                .fill(isSelected ? segmentSelectedFill : Color.clear)
+                        )
+                }
+                .buttonStyle(PressScaleButtonStyle())
+                .focusEffectDisabled()
+                .accessibilityLabel(name)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                .fill(LivelyBrand.surfaceContainer)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+        )
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+
+    private var segmentSelectedFill: Color {
+        colorScheme == .dark ? LivelyBrand.surfaceContainerHighest : LivelyBrand.surfaceContainerLowest
+    }
+
+    private func quietButton(
+        _ title: String,
+        isDestructive: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(LivelyBrand.Typography.labelSm)
+                .foregroundStyle(isDestructive ? LivelyBrand.error : LivelyBrand.onSurface)
+                .padding(.horizontal, LivelyBrand.Spacing.md)
+                .frame(height: LivelyBrand.Spacing.controlMin)
+                .background(
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                        .fill(isDestructive ? LivelyBrand.surfaceContainerLowest : LivelyBrand.surfaceContainerLow)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                        .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                )
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
     }
 
     private func errorBanner(_ message: String) -> some View {
         HStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(LivelyBrand.destructive)
+            PhIcon(systemName: "exclamationmark.triangle.fill", size: 16)
+                .foregroundStyle(LivelyBrand.error)
+                .accessibilityHidden(true)
             Text(message)
-                .font(LivelyBrand.Typography.caption)
-                .foregroundStyle(LivelyBrand.foreground)
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onErrorContainer)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(LivelyBrand.Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: LivelyBrand.Spacing.controlMin, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .fill(LivelyBrand.destructive.opacity(0.1))
+                .fill(LivelyBrand.errorContainer)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .strokeBorder(LivelyBrand.destructive.opacity(0.3))
-        )
+        .accessibilityElement(children: .combine)
     }
 
     private var launchAtLoginBinding: Binding<Bool> {
@@ -562,5 +668,35 @@ public struct PreferencesView: View {
         case .directoryCreationFailed:
             return "Could not create the Lively data folder."
         }
+    }
+}
+
+/// 40×24 switch. On track is primary with a white knob; off track is surfaceContainerHighest.
+private struct LivelySwitchStyle: ToggleStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        let on = configuration.isOn
+        Capsule()
+            .fill(on ? LivelyBrand.primary : LivelyBrand.surfaceContainerHighest)
+            .overlay(
+                Capsule()
+                    .strokeBorder(on ? Color.clear : LivelyBrand.outlineVariant, lineWidth: 1)
+            )
+            .frame(width: 40, height: 24)
+            .overlay(alignment: .leading) {
+                Circle()
+                    .fill(LivelyBrand.onPrimary)
+                    .frame(width: 16, height: 16)
+                    .padding(4)
+                    .offset(x: on ? 16 : 0)
+            }
+            .frame(minWidth: 40, minHeight: LivelyBrand.Spacing.controlMin)
+            .contentShape(Rectangle())
+            .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: on)
+            .onTapGesture {
+                configuration.isOn.toggle()
+            }
+            .accessibilityAddTraits(.isButton)
     }
 }

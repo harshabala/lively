@@ -18,55 +18,42 @@ struct ScreenSetupPreviewView: View {
                     .padding(LivelyBrand.Spacing.md)
                     .background(
                         RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                            .fill(Color(nsColor: .textBackgroundColor))
+                            .fill(LivelyBrand.surfaceContainerLow)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                            .strokeBorder(LivelyBrand.border.opacity(0.5), lineWidth: 1)
+                            .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
                     )
 
-                Button(action: onManageDisplay) {
-                    HStack {
-                        Text("Open Displays to assign wallpapers")
-                            .font(LivelyBrand.Typography.caption.weight(.semibold))
-                            .foregroundStyle(LivelyBrand.onPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(LivelyBrand.onPrimary)
-                    }
-                    .padding(.horizontal, LivelyBrand.Spacing.lg)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                            .fill(LivelyBrand.primary)
-                    )
-                }
-                .buttonStyle(PressScaleButtonStyle())
-                .livelyFocusRing(cornerRadius: LivelyBrand.Radius.md)
-                .accessibilityLabel("Open Displays to assign wallpapers")
-                .accessibilityHint("Switches to the Displays tab")
+                LivelyPrimaryButton(title: "Open Displays", systemImage: "display", action: onManageDisplay)
+                    .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
+                    .accessibilityLabel("Open Displays to assign wallpapers")
+                    .accessibilityHint("Switches to the Displays tab")
             }
         }
     }
 
     private var emptyState: some View {
         VStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "display.2")
-                .font(.largeTitle.weight(.light))
-                .foregroundStyle(LivelyBrand.mutedForeground)
+            PhIcon(systemName: "display.2", size: 16)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
             Text("No displays detected")
-                .font(LivelyBrand.Typography.body.weight(.semibold))
+                .font(LivelyBrand.Typography.title)
+                .foregroundStyle(LivelyBrand.onSurface)
             Text("Connect a monitor or enable Screen Recording for Lively.")
-                .font(LivelyBrand.Typography.caption)
-                .foregroundStyle(LivelyBrand.mutedForeground)
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(LivelyBrand.Spacing.xl)
         .background(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .fill(Color(nsColor: .controlBackgroundColor))
+                .fill(LivelyBrand.surfaceContainerLow)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
     }
 
@@ -160,15 +147,14 @@ private struct DisplayPreviewCard: View {
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                            .fill(LivelyBrand.controlFill)
-                        VStack(spacing: 4) {
-                            Image(systemName: "photo")
-                                .font(.headline.weight(.light))
-                                .foregroundStyle(LivelyBrand.mutedForeground)
+                            .fill(LivelyBrand.surfaceContainer)
+                        VStack(spacing: LivelyBrand.Spacing.xs) {
+                            PhIcon(systemName: "display", size: 16)
+                                .foregroundStyle(LivelyBrand.onSurfaceVariant)
                             if frame.height > 56 {
                                 Text("No wallpaper")
-                                    .font(.caption.weight(.medium))
-                                    .foregroundStyle(LivelyBrand.mutedForeground)
+                                    .font(LivelyBrand.Typography.labelSm)
+                                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
                             }
                         }
                     }
@@ -177,22 +163,17 @@ private struct DisplayPreviewCard: View {
             .clipShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
 
             Text(space.displayName)
-                .font(LivelyBrand.Typography.badge)
-                .foregroundStyle(.white)
+                .font(LivelyBrand.Typography.labelSm)
+                .foregroundStyle(LivelyBrand.onSurface)
+                .lineLimit(1)
                 .padding(.horizontal, LivelyBrand.Spacing.xs)
-                .padding(.vertical, 2)
-                .background(Color(nsColor: .labelColor).opacity(0.55), in: RoundedRectangle(cornerRadius: 3))
+                .frame(minHeight: 16)
+                .background(LivelyBrand.surfaceContainerLowest.opacity(0.92), in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.xs))
                 .padding(LivelyBrand.Spacing.xs)
         }
         .overlay(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                .strokeBorder(LivelyBrand.border.opacity(0.6), lineWidth: 1)
-        )
-        .shadow(
-            color: LivelyBrand.Shadow.color,
-            radius: 3,
-            x: LivelyBrand.Shadow.x,
-            y: 1
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(space.displayName), \(wallpaperURL == nil ? "no wallpaper assigned" : "wallpaper assigned")")

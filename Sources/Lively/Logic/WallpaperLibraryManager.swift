@@ -40,6 +40,7 @@ public final class WallpaperLibraryManager: ObservableObject {
 
         loadIndex()
         reconcileMissingFiles()
+        Task { await probeMissingMedia() }
     }
 
     // MARK: - Paths
@@ -98,6 +99,13 @@ public final class WallpaperLibraryManager: ObservableObject {
         LivelyLogger.wallpaper.info("Removed library wallpaper")
     }
 
+    public func updateMedia(id: String, media: VideoMediaFacts) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        guard items[index].media != media else { return }
+        items[index].media = media
+        saveIndex()
+    }
+
     public func rename(_ item: LibraryWallpaper, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -126,6 +134,16 @@ public final class WallpaperLibraryManager: ObservableObject {
         } catch {
             LivelyLogger.wallpaper.error("Failed to load library index: \(error.localizedDescription)")
             items = []
+        }
+    }
+
+    private func probeMissingMedia() async {
+        let pending = items.filter { $0.media == nil }
+        for item in pending {
+            let url = fileURL(for: item)
+            guard fileManager.fileExists(atPath: url.path) else { continue }
+            guard let facts = await VideoMediaProbe.facts(for: url) else { continue }
+            updateMedia(id: item.id, media: facts)
         }
     }
 

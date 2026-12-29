@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3d. Displays — Battery Saver Paused — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a, [role="switch"] {
+      transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                  opacity 220ms ease;
+    }
+    button:active, a:active { transform: scale(0.98); }
+    @keyframes batteryCellBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.22; }
+    }
+    .battery-cell-low {
+      animation: batteryCellBlink 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    #stage-preview-img { transition: filter 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    #paused-overlay-pill { transition: opacity 260ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <!-- Compact macOS App Window (tightly sized to content) -->
+  <div class="w-full max-w-[1060px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+
+    <!-- Unified macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-md">
+      <!-- Left: Traffic Lights + Brand -->
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_light_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <!-- Center: Primary Window Pill Navigation (only pill bar in the app) -->
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+        <a href="#displays" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library/WallpaperLibrary.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-details/SettingsDetails.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <!-- Right: Uniform 32px Window Actions -->
+      <div class="flex items-center justify-end gap-sm min-w-[180px]">
+        <a href="../menu-bar-popover/MenuBarPopover.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to Menu Bar" title="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="resumeFromBatterySaver()" aria-label="Resume all displays" title="Resume all displays" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface">
+          <i id="global-play-icon" class="ph ph-play text-[16px]" aria-hidden="true"></i>
+        </button>
+
+        <a href="../add-video/AddVideoFlow.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Unified Split-Canvas Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left / Primary Stage (8 cols) -->
+      <section aria-label="Active Display Stage" class="lg:col-span-8 p-lg flex flex-col gap-md bg-light-surface-container-lowest">
+
+        <!-- Stage Header + Underline Mode Tabs -->
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-md">
+                <h1 id="stage-display-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Display 1 · Built-in Retina</h1>
+                <span id="stage-status-pill" class="inline-flex items-center gap-xs text-amber-700 font-label text-label-sm">
+                  <span id="stage-status-icon" class="inline-flex items-center">
+                    <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+                      <rect x="0.75" y="1.25" width="18" height="9.5" rx="2.25" stroke="#B45309" stroke-width="1.25"/>
+                      <rect x="2.5" y="3" width="4.5" height="6" rx="1" fill="#F59E0B" class="battery-cell-low"/>
+                      <path d="M20 4.25C20.69 4.25 21.25 4.81 21.25 5.5V6.5C21.25 7.19 20.69 7.75 20 7.75V4.25Z" fill="#B45309"/>
+                    </svg>
+                  </span>
+                  <span id="stage-status-text" data-design-text-token="label-sm" class="tabular-nums">18% · Low Power Mode</span>
+                </span>
+              </div>
+              <span id="stage-display-spec" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3024 × 1964 · Space 1</span>
+            </div>
+
+            <!-- Non-Selection Action Menu -->
+            <div class="relative">
+              <button type="button" onclick="toggleDisplayMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Display actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface">
+                <i class="ph ph-dots-three text-[18px]" aria-hidden="true"></i>
+              </button>
+              <ul id="display-1-menu" role="menu" hidden class="absolute right-0 top-[36px] z-20 w-[210px] p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-md flex flex-col gap-xs">
+                <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-on-surface hover:bg-light-surface-container-high cursor-pointer">
+                  <i class="ph ph-monitor text-[16px] text-light-on-surface-variant" aria-hidden="true"></i>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Apply to All Displays</span>
+                </li>
+                <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-on-surface hover:bg-light-surface-container-high cursor-pointer">
+                  <i class="ph ph-folder-open text-[16px] text-light-on-surface-variant" aria-hidden="true"></i>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Reveal in Finder</span>
+                </li>
+                <li role="separator" class="my-xs border-t border-light-outline-variant"></li>
+                <li role="menuitem" data-component-variant="destructive" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-error hover:bg-light-error-container hover:text-light-on-error-container cursor-pointer">
+                  <i class="ph ph-trash text-[16px]" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Remove Wallpaper</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Underline Tabs -->
+          <div role="tablist" aria-label="Playback Mode" class="flex items-center gap-lg border-b border-light-outline-variant">
+            <button role="tab" aria-selected="true" onclick="switchMode(this)" class="mode-tab pb-sm -mb-px border-b-2 border-light-on-surface text-light-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Single Video</span>
+            </button>
+            <button role="tab" aria-selected="false" onclick="switchMode(this)" class="mode-tab pb-sm -mb-px border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface">
+              <span data-design-text-token="label-md">Light &amp; Dark</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Widescreen Display Preview (dimmed with single Apple-style Low Power card) -->
+        <div id="stage-preview-assigned" class="relative rounded-lg overflow-hidden border border-light-outline-variant aspect-video bg-light-surface-container">
+          <img id="stage-preview-img" src="../../images/wallpaper_ocean_drift.jpg" alt="Ocean Drift paused on Display 1" class="w-full h-full object-cover brightness-75">
+          <div id="paused-overlay-pill" class="absolute inset-0 flex items-center justify-center p-lg">
+            <div class="w-full max-w-[360px] rounded-xl bg-light-surface-container-lowest/95 backdrop-blur-md border border-light-outline-variant shadow-lg p-lg flex flex-col items-center text-center gap-md">
+              <div class="w-12 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
+                <svg width="28" height="15" viewBox="0 0 28 15" fill="none" aria-hidden="true">
+                  <rect x="0.75" y="1.25" width="23.5" height="12.5" rx="3" stroke="#B45309" stroke-width="1.5"/>
+                  <rect x="3" y="3.5" width="5.5" height="8" rx="1.25" fill="#F59E0B" class="battery-cell-low"/>
+                  <path d="M25.5 5.25C26.4665 5.25 27.25 6.0335 27.25 7V8C27.25 8.9665 26.4665 9.75 25.5 9.75V5.25Z" fill="#B45309"/>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Paused to save battery</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Battery is at 18%, below your 25% limit. Resumes automatically when plugged in.</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <a href="../settings-playback/SettingsPlayback.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-high">
+                  <span data-design-text-token="label-sm">Adjust Limit</span>
+                </a>
+                <button type="button" onclick="resumeFromBatterySaver()" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container">
+                  <i class="ph ph-play text-[14px]" aria-hidden="true"></i>
+                  <span data-design-text-token="label-sm">Resume Anyway</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty / Unassigned State for Display 2 (hidden by default) -->
+        <div id="stage-preview-empty" hidden class="rounded-lg border border-dashed border-light-outline bg-light-surface-container-low aspect-video p-xl flex flex-col items-center justify-center text-center gap-md">
+          <i class="ph ph-video-camera text-[32px] text-light-on-surface-variant" aria-hidden="true"></i>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">No wallpaper assigned</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Pick a loop from Quick Assign on the right, or mirror Display 1.</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <button type="button" onclick="mirrorDisplayOne()" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+              <i class="ph ph-copy text-[16px]" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Mirror Display 1</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Inspector Bar -->
+        <footer class="pt-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col">
+            <span id="stage-video-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Ocean Drift</span>
+            <span id="stage-video-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Ocean_Drift_4K.mp4 · 60fps</span>
+          </div>
+
+          <div class="flex items-center gap-lg">
+            <!-- Flat macOS Segmented Control for Scale -->
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Scale</span>
+              <div role="radiogroup" aria-label="Scaling mode" class="inline-flex items-center p-0.5 rounded-md bg-light-surface-container border border-light-outline-variant">
+                <button type="button" role="radio" aria-checked="true" onclick="setScaleMode(this, 'Fill')" class="scale-pill px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+                  <span data-design-text-token="label-sm">Fill</span>
+                </button>
+                <button type="button" role="radio" aria-checked="false" onclick="setScaleMode(this, 'Fit')" class="scale-pill px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+                  <span data-design-text-token="label-sm">Fit</span>
+                </button>
+                <button type="button" role="radio" aria-checked="false" onclick="setScaleMode(this, 'Stretch')" class="scale-pill px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+                  <span data-design-text-token="label-sm">Stretch</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mute Audio Toggle with Intuitive Iconography -->
+            <label class="inline-flex items-center gap-sm cursor-pointer">
+              <span class="inline-flex items-center gap-xs text-light-on-surface-variant">
+                <i id="mute-icon" class="ph ph-speaker-slash text-[16px]" aria-hidden="true"></i>
+                <span id="mute-label" data-design-text-token="label-sm" class="font-label text-label-sm">Muted</span>
+              </span>
+              <button type="button" role="switch" aria-checked="true" onclick="toggleMute(this)" class="relative inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary">
+                <span class="w-4 h-4 rounded-full bg-light-on-primary translate-x-4"></span>
+              </button>
+            </label>
+          </div>
+        </footer>
+      </section>
+
+      <!-- Right Rail: Connected Displays + Quick Assign (4 cols) -->
+      <aside aria-label="Displays and Quick Assign" class="lg:col-span-4 border-l border-light-outline-variant bg-light-surface-container-low p-lg flex flex-col justify-between gap-lg">
+
+        <!-- Connected Displays List -->
+        <section class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Connected Displays</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">2 active</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <!-- Display 1 Selector Item -->
+            <button id="display-btn-1" type="button" onclick="selectDisplay(1)" class="w-full text-left p-sm rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface flex items-center gap-md">
+              <img id="thumb-display-1" src="../../images/wallpaper_ocean_drift.jpg" alt="Display 1 preview" class="w-[64px] h-[40px] rounded-sm object-cover shrink-0 bg-light-surface-container">
+              <div class="flex-1 min-w-0 flex flex-col">
+                <div class="flex items-center justify-between gap-xs">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Built-in Retina</span>
+                  <span id="dot-display-1" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                </div>
+                <span id="sub-display-1" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Ocean Drift · Paused (18%)</span>
+              </div>
+            </button>
+
+            <!-- Display 2 Selector Item -->
+            <button id="display-btn-2" type="button" onclick="selectDisplay(2)" class="w-full text-left p-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex items-center gap-md">
+              <div id="thumb-display-2-empty" class="w-[64px] h-[40px] rounded-sm bg-light-surface-container border border-dashed border-light-outline-variant flex items-center justify-center shrink-0">
+                <i class="ph ph-desktop text-[18px] text-light-on-surface-variant" aria-hidden="true"></i>
+              </div>
+              <img id="thumb-display-2-img" src="../../images/wallpaper_ocean_drift.jpg" alt="Display 2 preview" hidden class="w-[64px] h-[40px] rounded-sm object-cover shrink-0 bg-light-surface-container">
+              <div class="flex-1 min-w-0 flex flex-col">
+                <div class="flex items-center justify-between gap-xs">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Studio Display</span>
+                  <span id="dot-display-2" class="w-2 h-2 rounded-full bg-light-outline-variant shrink-0"></span>
+                </div>
+                <span id="sub-display-2" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Unassigned · 5120×2880</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick Assign Wallpapers (all 6 loops) -->
+        <section class="flex flex-col gap-sm pt-md border-t border-light-outline-variant">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Quick Assign</h2>
+            <a href="../wallpaper-library/WallpaperLibrary.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">Library</a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-sm">
+            <button type="button" onclick="assignWallpaper('Ocean Drift', 'Ocean_Drift_4K.mp4 · 60fps', '../../images/wallpaper_ocean_drift.jpg')" class="text-left p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs">
+              <img src="../../images/wallpaper_ocean_drift.jpg" alt="Ocean Drift" class="w-full h-[56px] object-cover rounded-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-xs truncate">Ocean Drift</span>
+            </button>
+
+            <button type="button" onclick="assignWallpaper('Aurora Borealis', 'Aurora_4K.mp4 · 60fps', '../../images/wallpaper_aurora_borealis.jpg')" class="text-left p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs">
+              <img src="../../images/wallpaper_aurora_borealis.jpg" alt="Aurora Borealis" class="w-full h-[56px] object-cover rounded-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-xs truncate">Aurora Borealis</span>
+            </button>
+
+            <button type="button" onclick="assignWallpaper('City Rain', 'City_Rain_Loop.mov · 30fps', '../../images/wallpaper_city_rain.jpg')" class="text-left p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs">
+              <img src="../../images/wallpaper_city_rain.jpg" alt="City Rain" class="w-full h-[56px] object-cover rounded-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-xs truncate">City Rain</span>
+            </button>
+
+            <button type="button" onclick="assignWallpaper('Dune Sunset', 'Dune_Sunset_4K.mp4 · 60fps', '../../images/wallpaper_dune_sunset.jpg')" class="text-left p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs">
+              <img src="../../images/wallpaper_dune_sunset.jpg" alt="Dune Sunset" class="w-full h-[56px] object-cover rounded-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-xs truncate">Dune Sunset</span>
+            </button>
+
+            <button type="button" onclick="assignWallpaper('Forest Mist', 'Forest_Mist_4K.mp4 · 60fps', '../../images/wallpaper_forest_mist.jpg')" class="text-left p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs">
+              <img src="../../images/wallpaper_forest_mist.jpg" alt="Forest Mist" class="w-full h-[56px] object-cover rounded-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-xs truncate">Forest Mist</span>
+            </button>
+
+            <button type="button" onclick="assignWallpaper('Alpine Dawn', 'Alpine_Dawn_4K.mp4 · 60fps', '../../images/wallpaper_alpine_dawn.jpg')" class="text-left p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs">
+              <img src="../../images/wallpaper_alpine_dawn.jpg" alt="Alpine Dawn" class="w-full h-[56px] object-cover rounded-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface px-xs truncate">Alpine Dawn</span>
+            </button>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    let activeDisplay = 1;
+    let globalPlaying = true;
+
+    const displays = {
+      1: {
+        name: 'Display 1 · Built-in Retina',
+        spec: '3024 × 1964 · Space 1',
+        assigned: true,
+        title: 'Ocean Drift',
+        meta: 'Ocean_Drift_4K.mp4 · 60fps',
+        src: '../../images/wallpaper_ocean_drift.jpg'
+      },
+      2: {
+        name: 'Display 2 · Studio Display',
+        spec: '5120 × 2880 · Space 1',
+        assigned: false,
+        title: 'Unassigned',
+        meta: 'Select a loop from Quick Assign',
+        src: ''
+      }
+    };
+
+    function renderStage() {
+      const d = displays[activeDisplay];
+      document.getElementById('stage-display-name').textContent = d.name;
+      document.getElementById('stage-display-spec').textContent = d.spec;
+
+      const assignedEl = document.getElementById('stage-preview-assigned');
+      const emptyEl = document.getElementById('stage-preview-empty');
+      const statusDot = document.getElementById('stage-status-dot');
+      const statusText = document.getElementById('stage-status-text');
+
+      if (d.assigned) {
+        assignedEl.hidden = false;
+        emptyEl.hidden = true;
+        document.getElementById('stage-preview-img').src = d.src;
+        statusDot.className = globalPlaying ? 'w-2 h-2 rounded-full bg-light-primary inline-block' : 'w-2 h-2 rounded-full bg-light-outline-variant inline-block';
+        statusText.textContent = globalPlaying ? 'Playing' : 'Paused';
+      } else {
+        assignedEl.hidden = true;
+        emptyEl.hidden = false;
+        statusDot.className = 'w-2 h-2 rounded-full bg-light-outline-variant inline-block';
+        statusText.textContent = 'Unassigned';
+      }
+
+      document.getElementById('stage-video-title').textContent = d.title;
+      document.getElementById('stage-video-meta').textContent = d.meta;
+
+      [1, 2].forEach(id => {
+        const btn = document.getElementById(`display-btn-${id}`);
+        btn.className = id === activeDisplay
+          ? 'w-full text-left p-sm rounded-lg bg-light-surface-container-low border-2 border-light-on-surface flex items-center gap-md'
+          : 'w-full text-left p-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex items-center gap-md';
+      });
+    }
+
+    function selectDisplay(id) {
+      activeDisplay = id;
+      renderStage();
+    }
+
+    function assignWallpaper(title, meta, src) {
+      const d = displays[activeDisplay];
+      d.assigned = true;
+      d.title = title;
+      d.meta = meta;
+      d.src = src;
+
+      if (activeDisplay === 1) {
+        document.getElementById('thumb-display-1').src = src;
+        document.getElementById('sub-display-1').textContent = `${title} · 3024×1964`;
+      } else {
+        document.getElementById('thumb-display-2-empty').hidden = true;
+        const img2 = document.getElementById('thumb-display-2-img');
+        img2.hidden = false;
+        img2.src = src;
+        document.getElementById('dot-display-2').className = 'w-2 h-2 rounded-full bg-light-primary shrink-0';
+        document.getElementById('sub-display-2').textContent = `${title} · 5120×2880`;
+      }
+      renderStage();
+    }
+
+    function mirrorDisplayOne() {
+      const d1 = displays[1];
+      if (d1.assigned) {
+        assignWallpaper(d1.title, d1.meta, d1.src);
+      }
+    }
+
+    function resumeFromBatterySaver() {
+      const overlay = document.getElementById('paused-overlay-pill');
+      overlay.style.opacity = '0';
+      overlay.style.transform = 'scale(0.96)';
+      setTimeout(() => { overlay.hidden = true; }, 220);
+      document.getElementById('stage-preview-img').classList.remove('brightness-75');
+      document.getElementById('stage-status-pill').className = 'inline-flex items-center gap-xs text-light-on-surface-variant font-label text-label-sm';
+      const statusIcon = document.getElementById('stage-status-icon');
+      statusIcon.innerHTML = '';
+      statusIcon.className = 'w-2 h-2 rounded-full bg-light-primary inline-block';
+      document.getElementById('stage-status-text').textContent = 'Playing';
+      document.getElementById('dot-display-1').className = 'w-2 h-2 rounded-full bg-light-primary shrink-0';
+      document.getElementById('sub-display-1').textContent = 'Ocean Drift · 3024×1964';
+      document.getElementById('global-play-icon').className = 'ph ph-pause text-[16px]';
+    }
+
+    function toggleGlobalPlayback() {
+      globalPlaying = !globalPlaying;
+      document.getElementById('global-play-icon').className = globalPlaying ? 'ph ph-pause text-[16px]' : 'ph ph-play text-[16px]';
+      renderStage();
+    }
+
+    function toggleDisplayMenu() {
+      const m = document.getElementById('display-1-menu');
+      m.hidden = !m.hidden;
+    }
+
+    function switchMode(btn) {
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        t.setAttribute('aria-selected', 'false');
+        t.className = 'mode-tab pb-sm -mb-px border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'mode-tab pb-sm -mb-px border-b-2 border-light-on-surface text-light-on-surface font-label text-label-md';
+    }
+
+    function setScaleMode(btn) {
+      document.querySelectorAll('.scale-pill').forEach(p => {
+        p.setAttribute('aria-checked', 'false');
+        p.className = 'scale-pill px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface';
+      });
+      btn.setAttribute('aria-checked', 'true');
+      btn.className = 'scale-pill px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm';
+    }
+
+    function toggleMute(btn) {
+      const checked = btn.getAttribute('aria-checked') === 'true';
+      const nextMuted = !checked;
+      btn.setAttribute('aria-checked', String(nextMuted));
+      const thumb = btn.querySelector('span');
+      const icon = document.getElementById('mute-icon');
+      const label = document.getElementById('mute-label');
+      if (nextMuted) {
+        btn.className = 'relative inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary';
+        thumb.className = 'w-4 h-4 rounded-full bg-light-on-primary translate-x-4';
+        if (icon) icon.className = 'ph ph-speaker-slash text-[16px]';
+        if (label) label.textContent = 'Muted';
+      } else {
+        btn.className = 'relative inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-surface-container-highest border border-light-outline-variant';
+        thumb.className = 'w-4 h-4 rounded-full bg-light-surface-container-lowest translate-x-0';
+        if (icon) icon.className = 'ph ph-speaker-high text-[16px]';
+        if (label) label.textContent = 'Sound On';
+      }
+    }
+  </script>
+</body>
+</html>

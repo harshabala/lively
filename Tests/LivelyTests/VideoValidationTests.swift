@@ -1,5 +1,7 @@
 import Testing
 @testable import LivelyCore
+import AppKit
+import AVFoundation
 import Foundation
 
 struct VideoValidationTests {
@@ -64,7 +66,14 @@ struct VideoValidationTests {
     @Test func videoGravityEnum() {
         #expect(VideoGravity.fill.rawValue == "fill")
         #expect(VideoGravity.fit.rawValue == "fit")
-        #expect(VideoGravity.allCases.count == 2)
+        #expect(VideoGravity.stretch.rawValue == "stretch")
+        #expect(VideoGravity.stretch.title == "Stretch")
+        #expect(VideoGravity.allCases.count == 3)
+        let stretch = WallpaperController.layerGravity(for: .stretch)
+        #expect(stretch.0 == .resize)
+        #expect(stretch.1 == .resize)
+        #expect(WallpaperController.layerGravity(for: .fit).0 == .resizeAspect)
+        #expect(WallpaperController.layerGravity(for: .fill).0 == .resizeAspectFill)
     }
 
     // MARK: - Backward Compatibility

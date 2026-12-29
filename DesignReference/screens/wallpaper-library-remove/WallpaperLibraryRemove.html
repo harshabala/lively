@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4b. Library — Actions &amp; Remove Video — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <!-- Compact macOS App Window -->
+  <div class="w-full max-w-[1060px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col relative">
+
+    <!-- Unified macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_light_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+        <a href="../displays-workspace/DisplaysWorkspace.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library/WallpaperLibrary.html" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-details/SettingsDetails.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center justify-end gap-sm min-w-[180px]">
+        <a href="../menu-bar-popover/MenuBarPopover.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to Menu Bar" title="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pause all displays" title="Pause all displays" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface">
+          <i class="ph ph-pause text-[16px]" aria-hidden="true"></i>
+        </button>
+
+        <a href="../add-video/AddVideoFlow.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Sub-header: Title + Shuffle/Autoplay + Flat Segmented Target Selector -->
+    <div class="px-lg py-md border-b border-light-outline-variant bg-light-surface-container-lowest flex flex-wrap items-center justify-between gap-md">
+      <div class="flex flex-col">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Wallpaper Library</h1>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">6 saved loops · Assign any video to a display or Space</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-lg">
+        <!-- Shuffle & Autoplay Frequency -->
+        <div class="flex items-center gap-sm relative">
+          <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+            <i class="ph ph-shuffle text-[16px] text-light-primary" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Shuffle</span>
+          </button>
+
+          <button type="button" class="inline-flex items-center gap-xs h-8 px-md rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+            <i class="ph ph-clock text-[14px] text-light-on-surface-variant" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Every 30 min</span>
+            <i class="ph ph-caret-down text-[14px] text-light-on-surface-variant" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Flat macOS Segmented Control for Target Display -->
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Assign to</span>
+          <div role="radiogroup" aria-label="Target display" class="inline-flex items-center p-0.5 rounded-md bg-light-surface-container border border-light-outline-variant">
+            <button type="button" role="radio" aria-checked="true" class="px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+              <span data-design-text-token="label-sm">Built-in Retina</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm">
+              <span data-design-text-token="label-sm">Studio Display</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm">
+              <span data-design-text-token="label-sm">All Displays</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-Column Library Grid -->
+    <main class="p-lg bg-light-surface-container-low grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md items-stretch">
+
+      <!-- Card 1: Ocean Drift (Active) -->
+      <article class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-lg p-md flex flex-col gap-sm">
+        <div class="rounded-md overflow-hidden aspect-video bg-light-surface-container border border-light-outline-variant">
+          <img src="../../images/wallpaper_ocean_drift.jpg" alt="Ocean Drift wallpaper" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Ocean Drift</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4K · 60 fps · 128 MB</span>
+        </div>
+        <footer class="mt-auto pt-sm border-t border-light-outline-variant flex items-center justify-between gap-sm">
+          <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface">
+            <span class="w-2 h-2 rounded-full bg-light-primary inline-block"></span>
+            <span data-design-text-token="label-sm">Playing on Display 1</span>
+          </span>
+          <button type="button" aria-label="Ocean Drift actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+            <i class="ph ph-dots-three text-[16px]" aria-hidden="true"></i>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Card 2: Aurora Borealis -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-col gap-sm">
+        <div class="rounded-md overflow-hidden aspect-video bg-light-surface-container border border-light-outline-variant">
+          <img src="../../images/wallpaper_aurora_borealis.jpg" alt="Aurora Borealis wallpaper" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Aurora Borealis</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4K · 60 fps · 142 MB</span>
+        </div>
+        <footer class="mt-auto pt-sm border-t border-light-outline-variant flex items-center justify-between gap-sm">
+          <button type="button" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Set Wallpaper</span>
+          </button>
+          <button type="button" aria-label="Aurora Borealis actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+            <i class="ph ph-dots-three text-[16px]" aria-hidden="true"></i>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Card 3: City Rain (Actions Menu Open) -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-col gap-sm">
+        <div class="rounded-md overflow-hidden aspect-video bg-light-surface-container border border-light-outline-variant">
+          <img src="../../images/wallpaper_city_rain.jpg" alt="City Rain wallpaper" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">City Rain</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4K · 30 fps · 94 MB</span>
+        </div>
+        <footer class="mt-auto pt-sm border-t border-light-outline-variant flex items-center justify-between gap-sm relative">
+          <button type="button" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Set Wallpaper</span>
+          </button>
+          <button type="button" aria-haspopup="true" aria-expanded="true" aria-label="City Rain actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-high border border-light-outline text-light-on-surface">
+            <i class="ph ph-dots-three text-[16px]" aria-hidden="true"></i>
+          </button>
+          <ul role="menu" class="absolute right-0 bottom-10 z-20 w-[200px] p-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-md flex flex-col gap-xs">
+            <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-on-surface hover:bg-light-surface-container-high cursor-pointer">
+              <i class="ph ph-monitor text-[16px] text-light-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Apply to All Displays</span>
+            </li>
+            <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm text-light-on-surface hover:bg-light-surface-container-high cursor-pointer">
+              <i class="ph ph-folder-open text-[16px] text-light-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Reveal in Finder</span>
+            </li>
+            <li role="separator" class="my-xs border-t border-light-outline-variant"></li>
+            <li role="menuitem" class="flex items-center gap-sm px-md py-sm rounded-sm bg-light-error-container text-light-on-error-container cursor-pointer">
+              <i class="ph ph-trash text-[16px]" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Remove from Library</span>
+            </li>
+          </ul>
+        </footer>
+      </article>
+
+      <!-- Card 4: Dune Sunset -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-col gap-sm">
+        <div class="rounded-md overflow-hidden aspect-video bg-light-surface-container border border-light-outline-variant">
+          <img src="../../images/wallpaper_dune_sunset.jpg" alt="Dune Sunset wallpaper" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Dune Sunset</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4K · 60 fps · 116 MB</span>
+        </div>
+        <footer class="mt-auto pt-sm border-t border-light-outline-variant flex items-center justify-between gap-sm">
+          <button type="button" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Set Wallpaper</span>
+          </button>
+          <button type="button" aria-label="Dune Sunset actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+            <i class="ph ph-dots-three text-[16px]" aria-hidden="true"></i>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Card 5: Forest Mist -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-col gap-sm">
+        <div class="rounded-md overflow-hidden aspect-video bg-light-surface-container border border-light-outline-variant">
+          <img src="../../images/wallpaper_forest_mist.jpg" alt="Forest Mist wallpaper" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Forest Mist</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4K · 60 fps · 108 MB</span>
+        </div>
+        <footer class="mt-auto pt-sm border-t border-light-outline-variant flex items-center justify-between gap-sm">
+          <button type="button" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Set Wallpaper</span>
+          </button>
+          <button type="button" aria-label="Forest Mist actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+            <i class="ph ph-dots-three text-[16px]" aria-hidden="true"></i>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Card 6: Alpine Dawn -->
+      <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-md flex flex-col gap-sm">
+        <div class="rounded-md overflow-hidden aspect-video bg-light-surface-container border border-light-outline-variant">
+          <img src="../../images/wallpaper_alpine_dawn.jpg" alt="Alpine Dawn wallpaper" class="w-full h-full object-cover">
+        </div>
+        <div class="flex flex-col">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Alpine Dawn</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">5K · 60 fps · 164 MB</span>
+        </div>
+        <footer class="mt-auto pt-sm border-t border-light-outline-variant flex items-center justify-between gap-sm">
+          <button type="button" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Set Wallpaper</span>
+          </button>
+          <button type="button" aria-label="Alpine Dawn actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+            <i class="ph ph-dots-three text-[16px]" aria-hidden="true"></i>
+          </button>
+        </footer>
+      </article>
+    </main>
+
+    <!-- Remove Video Confirmation Modal Overlay -->
+    <div role="dialog" aria-modal="true" aria-labelledby="remove-modal-title" class="absolute inset-0 z-30 bg-black/25 flex items-center justify-center p-lg">
+      <div class="w-full max-w-[400px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-lg p-lg flex flex-col gap-md">
+        <div class="flex items-start gap-md">
+          <div class="w-10 h-10 rounded-lg bg-light-error-container text-light-on-error-container flex items-center justify-center shrink-0">
+            <i class="ph ph-trash text-[20px]" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <h2 id="remove-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Remove "City Rain" from Lively?</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">This removes the video from your Lively library. Any displays currently using it will return to your macOS desktop wallpaper.</p>
+          </div>
+        </div>
+
+        <div class="pt-sm border-t border-light-outline-variant flex items-center justify-end gap-sm">
+          <a href="../wallpaper-library/WallpaperLibrary.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Cancel</span>
+          </a>
+          <a href="../wallpaper-library/WallpaperLibrary.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-error text-light-on-primary font-label text-label-md hover:opacity-90">
+            <span data-design-text-token="label-md">Remove</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toggle — Lively 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body p-2xl max-w-5xl mx-auto">
+
+  <header class="mb-2xl">
+    <h1 class="font-headline text-headline-lg text-light-on-surface mb-sm">Toggle</h1>
+    <p class="text-body-md text-light-on-surface-variant">
+      macOS-style binary switches with clear on/off track contrast and aligned setting descriptions.
+    </p>
+  </header>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">standard</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Standalone switch for compact toolbars or inline controls.
+    </p>
+    <div class="flex flex-wrap items-center gap-xl">
+      <!-- COMPONENT: toggle-standard -->
+      <button data-component-id="toggle-standard" data-component-type="toggle" data-component-variant="standard"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="Pause on battery"
+              class="relative inline-flex items-center w-[40px] h-[24px] p-[2px] rounded-full bg-light-surface-container-highest border border-light-outline-variant transition-colors duration-state-change ease-state-change">
+        <span class="w-[18px] h-[18px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant translate-x-0 transition-transform duration-state-change ease-state-change"></span>
+      </button>
+
+      <!-- COMPONENT: toggle-standard-on -->
+      <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              aria-label="Active switch"
+              class="relative inline-flex items-center w-[40px] h-[24px] p-[2px] rounded-full bg-light-primary transition-colors duration-state-change ease-state-change">
+        <span class="w-[18px] h-[18px] rounded-full bg-light-on-primary translate-x-[16px] transition-transform duration-state-change ease-state-change"></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">with-description</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Standard Settings row pairing a medium-weight label, secondary helper copy, and a right-aligned switch.
+    </p>
+    <div class="max-w-lg">
+      <!-- COMPONENT: toggle-description -->
+      <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description"
+             class="flex items-center justify-between gap-lg p-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant cursor-pointer">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Pause on Low Battery</span>
+          <span data-design-text-token="body-sm" id="toggle-desc-1" class="font-body text-body-sm text-light-on-surface-variant">Automatically pause video playback when battery drops below 25%.</span>
+        </div>
+        <button type="button"
+                role="switch"
+                aria-checked="true"
+                aria-describedby="toggle-desc-1"
+                class="relative shrink-0 inline-flex items-center w-[40px] h-[24px] p-[2px] rounded-full bg-light-primary">
+          <span class="w-[18px] h-[18px] rounded-full bg-light-on-primary translate-x-[16px]"></span>
+        </button>
+      </label>
+    </div>
+  </section>
+
+</body>
+</html>

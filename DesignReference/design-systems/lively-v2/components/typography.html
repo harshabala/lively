@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typography — Lively 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body p-2xl max-w-5xl mx-auto">
+
+  <header class="mb-2xl">
+    <h1 class="font-headline text-headline-lg text-light-on-surface mb-sm">Typography</h1>
+    <p class="text-body-md text-light-on-surface-variant">
+      Disciplined single-family weight hierarchy (400 / 500 / 600 / 700) paired with monospaced technical metadata.
+    </p>
+  </header>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">display</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Used for onboarding hero headers and welcome titles.
+    </p>
+    <div class="flex flex-col gap-md">
+      <!-- COMPONENT: typography-display -->
+      <h1
+        data-component-id="typography-display"
+        data-component-type="typography"
+        data-component-variant="display"
+        data-design-text-token="display-lg"
+        class="font-display text-display-lg text-light-on-surface"
+      >Living Wallpapers for macOS</h1>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">body</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Standard UI descriptions, setting explanations, and helper copy.
+    </p>
+    <div class="flex flex-col gap-md">
+      <!-- COMPONENT: typography-body -->
+      <p
+        data-component-id="typography-body"
+        data-component-type="typography"
+        data-component-variant="body"
+        data-design-text-token="body-md"
+        class="font-body text-body-md text-light-on-surface-variant max-w-prose"
+      >Assign crisp 4K video loops per display and Space, with automatic battery and thermal pause.</p>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">label</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Interactive controls, menu items, badges, and monospaced file metadata.
+    </p>
+    <div class="flex flex-wrap items-center gap-lg">
+      <!-- COMPONENT: typography-label -->
+      <span
+        data-component-id="typography-label"
+        data-component-type="typography"
+        data-component-variant="label"
+        data-design-text-token="label-md"
+        class="font-label text-label-md text-light-on-surface"
+      >Display 1 · Built-in Retina</span>
+
+      <span
+        data-design-text-token="mono-sm"
+        class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums"
+      >Ocean_Drift_4K.mp4 · 60fps</span>
+    </div>
+  </section>
+
+</body>
+</html>

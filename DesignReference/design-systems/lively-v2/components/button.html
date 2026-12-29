@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — Lively 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body p-2xl max-w-5xl mx-auto">
+
+  <header class="mb-2xl">
+    <h1 class="font-headline text-headline-lg text-light-on-surface mb-sm">Button</h1>
+    <p class="text-body-md text-light-on-surface-variant">
+      Interactive macOS-inspired action triggers with clear weight hierarchy, 32px+ hit targets, and crisp state feedback.
+    </p>
+  </header>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">primary</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Highest-emphasis action on a surface, such as applying a wallpaper, expanding to the full app, or advancing onboarding.
+    </p>
+    <div class="flex flex-wrap items-center gap-lg">
+      <!-- COMPONENT: button-primary -->
+      <button
+        data-component-id="button-primary"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        class="inline-flex items-center justify-center gap-sm min-h-[36px] px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-40 disabled:pointer-events-none"
+      >
+        <span data-design-text-token="label-lg">Apply Wallpaper</span>
+      </button>
+
+      <!-- COMPONENT: button-secondary -->
+      <button
+        data-component-id="button-secondary"
+        data-component-type="button"
+        data-component-variant="secondary"
+        type="button"
+        class="inline-flex items-center justify-center gap-sm min-h-[36px] px-lg py-sm rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-40 disabled:pointer-events-none"
+      >
+        <span data-design-text-token="label-lg">Pause Playback</span>
+      </button>
+
+      <!-- COMPONENT: button-tertiary -->
+      <button
+        data-component-id="button-tertiary"
+        data-component-type="button"
+        data-component-variant="tertiary"
+        type="button"
+        class="inline-flex items-center justify-center gap-sm min-h-[36px] px-md py-sm rounded-md bg-transparent text-light-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+      >
+        <span data-design-text-token="label-lg">Not Now</span>
+      </button>
+
+      <!-- COMPONENT: button-destructive -->
+      <button
+        data-component-id="button-destructive"
+        data-component-type="button"
+        data-component-variant="destructive"
+        type="button"
+        class="inline-flex items-center justify-center gap-sm min-h-[36px] px-lg py-sm rounded-md bg-light-error-container text-light-on-error-container font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-error hover:text-light-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error"
+      >
+        <span data-design-text-token="label-lg">Reset Data</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">icon</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Compact icon-only controls for menu bar toolbars, playback toggles, and window actions.
+    </p>
+    <div class="flex flex-wrap items-center gap-lg">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Open settings"
+        class="inline-flex items-center justify-center w-[32px] h-[32px] rounded-md bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">with-icon</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Primary or secondary action paired with a leading semantic icon for faster scanning.
+    </p>
+    <div class="flex flex-wrap items-center gap-lg">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center justify-center gap-sm min-h-[36px] px-lg py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg">Add Wallpaper</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>

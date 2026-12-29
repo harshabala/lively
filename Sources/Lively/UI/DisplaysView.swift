@@ -5,10 +5,11 @@ import AppKit
 
 public struct DisplaysView: View {
     @ObservedObject public var spaceMonitor: SpaceMonitor
-    public let configStore: ConfigStore
+    @ObservedObject public var configStore: ConfigStore
     @ObservedObject private var preferences = AppPreferences.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ViewState private var displayedDays: Int = 0
+    @ViewState private var selectedSpaceID: String?
 
     public init(spaceMonitor: SpaceMonitor, configStore: ConfigStore) {
         self.spaceMonitor = spaceMonitor
@@ -16,38 +17,37 @@ public struct DisplaysView: View {
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xl) {
-                if !preferences.hasDismissedDisplaysTip {
-                    displaysTipStrip
-                }
-
-                screensSection
-
-                Divider()
-                    .overlay(LivelyBrand.border.opacity(0.45))
-
-                metricsFooter
+        Group {
+            if spaceMonitor.isRefreshing && spaceMonitor.screenSpaces.isEmpty {
+                detectingView
+                    .padding(LivelyBrand.Spacing.lg)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else if spaceMonitor.screenSpaces.isEmpty {
+                emptyDisplaysView
+                    .padding(LivelyBrand.Spacing.lg)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else {
+                displayWorkspace
             }
-            .padding(.horizontal, LivelyBrand.Spacing.xl)
-            .padding(.vertical, LivelyBrand.Spacing.xl)
         }
-        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LivelyBrand.surfaceContainerLowest)
         .foregroundStyle(LivelyBrand.foreground)
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: spaceMonitor.screenSpaces.isEmpty)
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: spaceMonitor.isRefreshing)
     }
 
     // MARK: - First-run tip
 
     private var displaysTipStrip: some View {
         HStack(alignment: .top, spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "lightbulb.fill")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(LivelyBrand.primary)
-                .padding(.top, 2)
+            PhIcon(systemName: "lightbulb", size: 16)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
 
             Text("Drop a video on a display card, or click the zone to browse. H.264 / HEVC only.")
-                .font(LivelyBrand.Typography.caption)
-                .foregroundStyle(LivelyBrand.foreground)
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurface)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: LivelyBrand.Spacing.xs)
@@ -55,60 +55,274 @@ public struct DisplaysView: View {
             Button {
                 preferences.hasDismissedDisplaysTip = true
             } label: {
-                Image(systemName: "xmark")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(LivelyBrand.mutedForeground)
-                    .frame(width: 28, height: 28)
+                PhIcon(systemName: "xmark", size: 16)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressScaleButtonStyle())
-            .livelyFocusRing(cornerRadius: 6)
+            .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
             .accessibilityLabel("Dismiss tip")
         }
         .padding(LivelyBrand.Spacing.md)
         .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .fill(LivelyBrand.primary.opacity(0.1))
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .fill(LivelyBrand.surfaceContainerLow)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .strokeBorder(LivelyBrand.primary.opacity(0.22), lineWidth: 1)
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
     }
 
-    private var screensSection: some View {
-        // No redundant "Displays" subheading — the primary tab already names this surface.
-        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
-            if spaceMonitor.isRefreshing && spaceMonitor.screenSpaces.isEmpty {
-                detectingView
-                    .transition(LivelyBrand.contentTransition)
-            } else if spaceMonitor.screenSpaces.isEmpty {
-                emptyDisplaysView
-                    .transition(LivelyBrand.contentTransition)
-            } else {
-                VStack(spacing: LivelyBrand.Spacing.md) {
-                    ForEach(Array(spaceMonitor.screenSpaces.enumerated()), id: \.element.id) { index, space in
-                        ScreenCardView(
-                            space: space,
-                            configStore: configStore,
-                            spaceMonitor: spaceMonitor,
-                            displayIndex: index + 1,
-                            isPrimaryDisplay: index == 0
-                        )
-                        .transition(LivelyBrand.contentTransition)
-                        .animation(
-                            reduceMotion ? nil : LivelyBrand.Motion.normal.delay(Double(min(index, 2)) * 0.04),
-                            value: spaceMonitor.screenSpaces.count
-                        )
+    private var selectedSpaceIndex: Int {
+        let spaces = spaceMonitor.screenSpaces
+        if let selectedSpaceID, let index = spaces.firstIndex(where: { $0.id == selectedSpaceID }) {
+            return index
+        }
+        return 0
+    }
+
+    /// One selected-display stage (8) and the connected-displays rail (4).
+    private var displayWorkspace: some View {
+        let spaces = spaceMonitor.screenSpaces
+        let index = selectedSpaceIndex
+        let space = spaces[index]
+        let canMirror = index > 0
+            && configStore.configs[space.spaceKey] == nil
+            && configStore.configs[spaces[0].spaceKey] != nil
+        return HStack(alignment: .top, spacing: 0) {
+            stageColumn(space: space, index: index, canMirror: canMirror)
+            displayRail(spaces: spaces, selectedIndex: index)
+                .frame(width: 340)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func stageColumn(space: ScreenSpace, index: Int, canMirror: Bool) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+                if !preferences.hasDismissedDisplaysTip {
+                    displaysTipStrip
+                }
+                ScreenCardView(
+                    space: space,
+                    configStore: configStore,
+                    spaceMonitor: spaceMonitor,
+                    displayIndex: index + 1,
+                    isPrimaryDisplay: index == 0,
+                    canMirrorPrimary: canMirror,
+                    onMirrorPrimary: { mirrorFirstDisplay(onto: space) }
+                )
+                metricsFooter
+            }
+            .padding(LivelyBrand.Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LivelyBrand.surfaceContainerLowest)
+    }
+
+    private func displayRail(spaces: [ScreenSpace], selectedIndex: Int) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+                        HStack {
+                            Text("Connected Displays")
+                                .font(LivelyBrand.Typography.title)
+                                .foregroundStyle(LivelyBrand.onSurface)
+                            Spacer()
+                            Text("\(spaces.count) active")
+                                .font(LivelyBrand.Typography.labelSm)
+                                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                        }
+                        ForEach(Array(spaces.enumerated()), id: \.element.id) { index, space in
+                            displayRow(space: space, index: index, selected: index == selectedIndex)
+                        }
                     }
 
-                    libraryButton
+                    Spacer(minLength: LivelyBrand.Spacing.lg)
+
+                    quickAssign(to: spaces[selectedIndex])
                 }
-                .transition(LivelyBrand.contentTransition)
+                .padding(LivelyBrand.Spacing.lg)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .frame(maxHeight: .infinity)
+        .background(LivelyBrand.surfaceContainerLow)
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(width: 1)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Displays and Quick Assign")
+    }
+
+    private func displaySubtitle(for space: ScreenSpace) -> String {
+        let screen = space.screen
+        let scale = screen.backingScaleFactor
+        let width = Int((screen.frame.width * scale).rounded())
+        let height = Int((screen.frame.height * scale).rounded())
+        let pixels = "\(width)×\(height)"
+        guard let wallpaper = configStore.configs[space.spaceKey]?.dynamicWallpaper else {
+            return "Unassigned · \(pixels)"
+        }
+        let source = wallpaper.staticURL ?? wallpaper.lightURL ?? wallpaper.darkURL
+        let name = source?.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "_", with: " ") ?? "Assigned"
+        return "\(name) · \(pixels)"
+    }
+
+    @ViewBuilder
+    private func displayThumb(for space: ScreenSpace) -> some View {
+        if let url = configStore.resolvedURL(for: space.spaceKey, appearance: nil) {
+            VideoThumbnailView(url: url, height: 40, cornerRadius: LivelyBrand.Radius.sm, showLabels: false)
+                .frame(width: 64, height: 40)
+                .clipped()
+        } else {
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                .fill(LivelyBrand.surfaceContainer)
+                .overlay {
+                    PhIcon(systemName: "display", size: 18)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                        .strokeBorder(LivelyBrand.outlineVariant, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                }
+        }
+    }
+
+    private func displayRow(space: ScreenSpace, index: Int, selected: Bool) -> some View {
+        Button {
+            selectedSpaceID = space.id
+        } label: {
+            HStack(spacing: LivelyBrand.Spacing.md) {
+                displayThumb(for: space)
+                    .frame(width: 64, height: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(space.displayName)
+                        .font(LivelyBrand.Typography.label)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                        .lineLimit(1)
+                    Text(displaySubtitle(for: space))
+                        .font(LivelyBrand.Typography.bodySm)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: LivelyBrand.Spacing.xs)
+                Circle()
+                    .fill(configStore.configs[space.spaceKey] == nil ? LivelyBrand.outlineVariant : LivelyBrand.primary)
+                    .frame(width: 8, height: 8)
+            }
+            .padding(LivelyBrand.Spacing.sm)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                    .fill(LivelyBrand.surfaceContainerLowest)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                    .strokeBorder(selected ? LivelyBrand.onSurface : LivelyBrand.outlineVariant, lineWidth: selected ? 2 : 1)
+            )
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityLabel("Display \(index + 1), \(space.displayName)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func quickAssign(to space: ScreenSpace) -> some View {
+        let items = WallpaperLibraryManager.shared.items
+        return VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+            HStack {
+                Text("Quick Assign")
+                    .font(LivelyBrand.Typography.title)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                Spacer()
+                Button("Library") {
+                    NotificationCenter.default.post(
+                        name: .livelyOpenWorkspace,
+                        object: nil,
+                        userInfo: ["tab": LivelyTab.library.rawValue]
+                    )
+                }
+                .buttonStyle(.plain)
+                .font(LivelyBrand.Typography.labelSm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .frame(minHeight: LivelyBrand.Spacing.controlMin)
+                .accessibilityLabel("Library")
+            }
+            if !items.isEmpty {
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: LivelyBrand.Spacing.sm),
+                        GridItem(.flexible(), spacing: LivelyBrand.Spacing.sm)
+                    ],
+                    spacing: LivelyBrand.Spacing.sm
+                ) {
+                    ForEach(items) { item in
+                        Button {
+                            assignLibraryItem(item, to: space)
+                        } label: {
+                            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                                if let url = WallpaperLibraryManager.shared.resolvedURL(for: item) {
+                                    VideoThumbnailView(url: url, height: 56, cornerRadius: LivelyBrand.Radius.sm, showLabels: false)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 56)
+                                        .clipped()
+                                } else {
+                                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                                        .fill(LivelyBrand.surfaceContainer)
+                                        .frame(height: 56)
+                                }
+                                Text(item.name)
+                                    .font(LivelyBrand.Typography.labelSm)
+                                    .foregroundStyle(LivelyBrand.onSurface)
+                                    .lineLimit(1)
+                                    .padding(.horizontal, LivelyBrand.Spacing.xs)
+                            }
+                            .padding(LivelyBrand.Spacing.xs)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                                    .fill(LivelyBrand.surfaceContainerLowest)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                                    .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(PressScaleButtonStyle())
+                        .accessibilityLabel("Assign \(item.name)")
+                    }
+                }
             }
         }
-        .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: spaceMonitor.screenSpaces.isEmpty)
-        .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: spaceMonitor.isRefreshing)
+        .padding(.top, LivelyBrand.Spacing.md)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(height: 1)
+        }
+    }
+
+    private func assignLibraryItem(_ item: LibraryWallpaper, to space: ScreenSpace) {
+        let library = WallpaperLibraryManager.shared
+        guard let url = library.resolvedURL(for: item) else { return }
+        var wallpaper = configStore.configs[space.spaceKey]?.dynamicWallpaper ?? DynamicWallpaper()
+        wallpaper.mode = .staticVideo
+        wallpaper.staticURL = url
+        configStore.assign(dynamicWallpaper: wallpaper, toSpaceKey: space.spaceKey)
+    }
+
+    private func mirrorFirstDisplay(onto space: ScreenSpace) {
+        guard let source = spaceMonitor.screenSpaces.first,
+              let wallpaper = configStore.configs[source.spaceKey]?.dynamicWallpaper else { return }
+        configStore.assign(dynamicWallpaper: wallpaper, toSpaceKey: space.spaceKey)
     }
 
     private var emptyDisplaysView: some View {
@@ -127,11 +341,11 @@ public struct DisplaysView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .fill(LivelyBrand.card.opacity(0.88))
+                .fill(LivelyBrand.surfaceContainerLow)
         )
         .overlay(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .strokeBorder(LivelyBrand.border.opacity(0.42))
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
         .accessibilityElement(children: .contain)
     }
@@ -140,47 +354,32 @@ public struct DisplaysView: View {
         VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
             HStack(spacing: LivelyBrand.Spacing.md) {
                 BreathingDotsView()
-                Text("Detecting displays...")
+                Text("Detecting displays\u{2026}")
                     .font(LivelyBrand.Typography.body)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
             }
             Text("If this takes more than a few seconds, grant Screen Recording to Lively in System Settings.")
-                .font(LivelyBrand.Typography.footnote)
-                .foregroundStyle(LivelyBrand.mutedForeground)
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
             openScreenRecordingSettingsButton
         }
         .padding(LivelyBrand.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .fill(LivelyBrand.card.opacity(0.88))
+                .fill(LivelyBrand.surfaceContainerLow)
         )
         .overlay(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .strokeBorder(LivelyBrand.border.opacity(0.42))
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
     }
 
     private var openScreenRecordingSettingsButton: some View {
-        Button {
+        LivelySecondaryButton(title: "Open Screen Recording Settings") {
             openScreenRecordingPrivacySettings()
-        } label: {
-            Text("Open Screen Recording Settings")
-                .font(LivelyBrand.Typography.caption.weight(.semibold))
-                .foregroundStyle(LivelyBrand.primary)
-                .padding(.horizontal, LivelyBrand.Spacing.md)
-                .frame(minHeight: LivelyBrand.Spacing.controlMin)
-                .background(
-                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                        .fill(LivelyBrand.primary.opacity(0.12))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                        .strokeBorder(LivelyBrand.primary.opacity(0.28), lineWidth: 1)
-                )
-                .contentShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
         }
-        .buttonStyle(PressScaleButtonStyle())
         .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
         .accessibilityHint("Opens System Settings to the Screen Recording privacy pane")
     }
@@ -194,52 +393,6 @@ public struct DisplaysView: View {
         }
     }
 
-    private var libraryButton: some View {
-        Button {
-            LibraryWindowController.shared.openLibraryWindow(spaceMonitor: spaceMonitor, configStore: configStore)
-        } label: {
-            HStack(spacing: LivelyBrand.Spacing.md) {
-                Image(systemName: "sparkles.rectangle.stack")
-                    .font(LivelyBrand.Typography.iconSmall)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
-                    .frame(width: 24, height: 24)
-
-                VStack(alignment: .leading, spacing: LivelyBrand.Spacing.tiny) {
-                    Text("Wallpaper Library")
-                        .font(LivelyBrand.Typography.section)
-                        .foregroundStyle(LivelyBrand.foreground)
-                    Text("Save videos once and reuse them on any display.")
-                        .font(LivelyBrand.Typography.footnote)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(LivelyBrand.Typography.caption.weight(.semibold))
-                    .foregroundStyle(LivelyBrand.mutedForeground)
-            }
-            .padding(LivelyBrand.Spacing.md)
-            .frame(minHeight: LivelyBrand.Spacing.controlMin + LivelyBrand.Spacing.lg)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleButtonStyle())
-        .livelyFocusRing(cornerRadius: LivelyBrand.Radius.md)
-        .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .fill(LivelyBrand.card.opacity(0.88))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .strokeBorder(LivelyBrand.border.opacity(0.35), lineWidth: 1)
-        )
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Open Wallpaper Library")
-        .accessibilityHint("Open your reusable wallpaper library to add or apply videos.")
-    }
-
     @ViewBuilder
     private var metricsFooter: some View {
         let target = AppMetrics.shared.daysWithWallpaperActive
@@ -250,8 +403,8 @@ public struct DisplaysView: View {
                         .font(LivelyBrand.Typography.caption)
                         .foregroundStyle(LivelyBrand.mutedForeground)
                     Text("\(displayedDays)")
-                        .font(LivelyBrand.Typography.caption.weight(.semibold))
-                        .foregroundStyle(LivelyBrand.primary)
+                        .font(LivelyBrand.Typography.mono)
+                        .foregroundStyle(LivelyBrand.onSurface)
                         .contentTransition(.numericText(value: Double(displayedDays)))
                         .monospacedDigit()
                     Text("days.")

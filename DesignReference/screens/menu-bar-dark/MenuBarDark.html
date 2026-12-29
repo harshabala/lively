@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2d. Menu Bar — Dark Mode — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a, [role="menuitem"] { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes liveSlowPan {
+      0%, 100% { transform: scale(1.0); }
+      50% { transform: scale(1.03); }
+    }
+    .star-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+    .star-twinkle-1 { animation-delay: 0.5s; animation-duration: 3.1s; }
+    .star-twinkle-2 { animation-delay: 1.2s; animation-duration: 2.4s; }
+    .star-twinkle-3 { animation-delay: 1.9s; animation-duration: 3.4s; }
+    .star-dot-xs { width: 2px; height: 2px; }
+    .live-video-motion { animation: liveSlowPan 14s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-screen relative overflow-x-hidden">
+
+  <!-- Simulated macOS Desktop Wallpaper Backdrop -->
+  <div class="fixed inset-0 z-0 overflow-hidden">
+    <img id="desktop-backdrop" src="../../images/wallpaper_starship_catch.jpg" alt="Active macOS desktop wallpaper" class="w-full h-full object-cover live-video-motion">
+  </div>
+
+  <!-- macOS Top Menu Bar (Dark Mode) -->
+  <header class="relative z-20 w-full h-[32px] px-lg bg-dark-surface-container-lowest/90 border-b border-dark-outline-variant flex items-center justify-between">
+    <div class="flex items-center gap-lg">
+      <i class="ph ph-laptop text-[18px] text-dark-on-surface" aria-hidden="true"></i>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Finder</span>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">File</span>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Edit</span>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">View</span>
+    </div>
+
+    <div class="flex items-center gap-md">
+      <button type="button" aria-label="Lively menu bar popover" class="inline-flex items-center gap-xs px-sm py-xs rounded-xs bg-dark-surface-container-high text-dark-on-surface">
+        <i class="ph ph-film-strip text-[16px]" aria-hidden="true"></i>
+      </button>
+      <i class="ph ph-wifi-high text-[16px] text-dark-on-surface" aria-hidden="true"></i>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums">Sun 9:41 AM</span>
+    </div>
+  </header>
+
+  <!-- Anchored Transient Menu Bar Popover (400px, Dark Mode) -->
+  <main class="relative z-10 w-full flex justify-end px-lg pt-sm">
+    <section aria-label="Lively Quick Switcher" class="w-[400px] bg-dark-surface-container-lowest border border-dark-outline-variant rounded-xl shadow-lg p-lg flex flex-col gap-md">
+
+      <!-- Popover Status Header -->
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <!-- Mechazilla Dark App Icon with subtle twinkling stars -->
+          <div class="relative w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_dark_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+            <span class="star-twinkle star-dot-xs absolute top-1 left-2 rounded-full bg-white pointer-events-none"></span>
+            <span class="star-twinkle star-twinkle-1 star-dot-xs absolute top-1 right-2 rounded-full bg-white pointer-events-none"></span>
+            <span class="star-twinkle star-twinkle-2 star-dot-xs absolute top-2 right-1 rounded-full bg-white pointer-events-none"></span>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-dark-primary inline-block shrink-0"></span>
+          <span id="playback-status" data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface truncate">Playing on Built-in Retina</span>
+        </div>
+
+        <div class="flex items-center gap-xs relative shrink-0">
+          <button type="button" onclick="togglePlayState()" aria-label="Pause playback" title="Pause playback" class="inline-flex items-center justify-center w-[32px] h-[32px] rounded-sm bg-dark-surface-container-low text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+            <i id="play-icon" class="ph ph-pause text-[18px]" aria-hidden="true"></i>
+          </button>
+
+          <a href="../displays-dark/DisplaysDark.html" aria-label="Expand Full App" title="Expand Full App" class="inline-flex items-center justify-center w-[32px] h-[32px] rounded-sm bg-dark-surface-container-low text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+            <i class="ph ph-arrows-out-simple text-[18px]" aria-hidden="true"></i>
+          </a>
+
+          <a href="../settings-dark/SettingsDark.html" aria-label="Open Settings" title="Settings" class="inline-flex items-center justify-center w-[32px] h-[32px] rounded-sm bg-dark-surface-container-low text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+            <i class="ph ph-gear text-[18px]" aria-hidden="true"></i>
+          </a>
+
+          <button type="button" onclick="toggleMenu('popover-actions-menu')" aria-haspopup="true" aria-expanded="false" aria-label="More actions" title="More actions" class="inline-flex items-center justify-center w-[32px] h-[32px] rounded-sm bg-dark-surface-container-low text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+            <i class="ph ph-dots-three text-[18px]" aria-hidden="true"></i>
+          </button>
+
+          <ul id="popover-actions-menu" role="menu" hidden class="absolute right-0 top-[36px] z-30 w-[210px] p-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant shadow-md flex flex-col gap-xs">
+            <li role="menuitem" onclick="toggleMuteAll(this)" class="flex items-center gap-sm px-md py-sm rounded-sm text-dark-on-surface hover:bg-dark-surface-container-high cursor-pointer">
+              <i class="ph ph-speaker-slash text-[16px] text-dark-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Mute All Displays</span>
+            </li>
+            <li role="menuitem" onclick="toggleMenu('popover-actions-menu')" class="flex items-center gap-sm px-md py-sm rounded-sm text-dark-on-surface hover:bg-dark-surface-container-high cursor-pointer">
+              <i class="ph ph-folder-open text-[16px] text-dark-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Reveal Video in Finder</span>
+            </li>
+            <li role="separator" class="my-xs border-t border-dark-outline-variant"></li>
+            <li role="menuitem" onclick="quitLively()" data-component-variant="destructive" class="flex items-center gap-sm px-md py-sm rounded-sm text-dark-error hover:bg-dark-error-container hover:text-dark-on-error-container cursor-pointer">
+              <i class="ph ph-power text-[16px]" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Quit Lively</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Current Wallpaper Preview Card -->
+      <div class="p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-sm">
+        <div class="relative rounded-md overflow-hidden aspect-video bg-dark-surface-container">
+          <img id="current-preview" src="../../images/wallpaper_starship_catch.jpg" alt="Current wallpaper preview" class="w-full h-full object-cover live-video-motion">
+          <div class="absolute inset-0 pointer-events-none">
+            <span class="star-twinkle absolute top-4 left-8 w-1 h-1 rounded-full bg-white/90"></span>
+            <span class="star-twinkle star-twinkle-1 absolute top-7 left-24 w-1 h-1 rounded-full bg-white/80"></span>
+            <span class="star-twinkle star-twinkle-2 absolute top-5 right-16 w-1 h-1 rounded-full bg-white/90"></span>
+            <span class="star-twinkle star-twinkle-3 absolute top-10 right-8 w-1 h-1 rounded-full bg-white/80"></span>
+          </div>
+          <span id="live-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm absolute bottom-2 left-2 inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-black/60 text-white backdrop-blur-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-primary inline-block"></span>
+            <span>LIVE</span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex flex-col">
+            <span id="current-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Starship Catch</span>
+            <span id="current-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Starship_Catch_4K.mp4 · 60fps</span>
+          </div>
+
+          <div class="relative">
+            <button type="button" onclick="toggleMenu('scale-select-menu')" aria-haspopup="true" aria-expanded="false" class="inline-flex items-center gap-xs min-h-[32px] px-md py-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high">
+              <span id="scale-label" data-design-text-token="label-md">Fill</span>
+              <i class="ph ph-caret-down text-[14px] text-dark-on-surface-variant" aria-hidden="true"></i>
+            </button>
+            <ul id="scale-select-menu" role="menu" hidden class="absolute right-0 top-[36px] z-30 w-[140px] p-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant shadow-md flex flex-col gap-xs">
+              <li role="menuitem" onclick="setScale('Fill')" class="flex items-center justify-between px-md py-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface cursor-pointer">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Fill</span>
+                <i class="ph ph-check text-[14px]" aria-hidden="true"></i>
+              </li>
+              <li role="menuitem" onclick="setScale('Fit')" class="flex items-center justify-between px-md py-xs rounded-sm text-dark-on-surface hover:bg-dark-surface-container-high cursor-pointer">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Fit</span>
+              </li>
+              <li role="menuitem" onclick="setScale('Stretch')" class="flex items-center justify-between px-md py-xs rounded-sm text-dark-on-surface hover:bg-dark-surface-container-high cursor-pointer">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Stretch</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick-Swap Recent Wallpapers -->
+      <div class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Quick Switch</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">4 recent</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" onclick="switchWallpaper('Starship Catch', 'Starship_Catch_4K.mp4 · 60fps', '../../images/wallpaper_starship_catch.jpg', this)" class="quick-item text-left p-xs rounded-md bg-dark-surface-container border-2 border-dark-on-surface flex flex-col gap-xs">
+            <img src="../../images/wallpaper_starship_catch.jpg" alt="Starship Catch" class="w-full h-[64px] object-cover rounded-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface px-xs">Starship Catch</span>
+          </button>
+
+          <button type="button" onclick="switchWallpaper('Aurora Borealis', 'Aurora_4K.mp4 · 60fps', '../../images/wallpaper_aurora_borealis.jpg', this)" class="quick-item text-left p-xs rounded-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-outline flex flex-col gap-xs">
+            <img src="../../images/wallpaper_aurora_borealis.jpg" alt="Aurora Borealis" class="w-full h-[64px] object-cover rounded-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface px-xs">Aurora Borealis</span>
+          </button>
+
+          <button type="button" onclick="switchWallpaper('Ocean Drift', 'Ocean_Drift_4K.mp4 · 60fps', '../../images/wallpaper_ocean_drift.jpg', this)" class="quick-item text-left p-xs rounded-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-outline flex flex-col gap-xs">
+            <img src="../../images/wallpaper_ocean_drift.jpg" alt="Ocean Drift" class="w-full h-[64px] object-cover rounded-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface px-xs">Ocean Drift</span>
+          </button>
+
+          <button type="button" onclick="switchWallpaper('City Rain', 'City_Rain_Loop.mov · 30fps', '../../images/wallpaper_city_rain.jpg', this)" class="quick-item text-left p-xs rounded-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-outline flex flex-col gap-xs">
+            <img src="../../images/wallpaper_city_rain.jpg" alt="City Rain" class="w-full h-[64px] object-cover rounded-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface px-xs">City Rain</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let playing = true;
+    let allMuted = false;
+
+    function togglePlayState() {
+      playing = !playing;
+      document.getElementById('play-icon').className = playing ? 'ph ph-pause text-[18px]' : 'ph ph-play text-[18px]';
+      document.getElementById('playback-status').textContent = playing ? 'Playing on Built-in Retina' : 'Paused on Built-in Retina';
+      document.querySelectorAll('.live-video-motion, .star-twinkle').forEach(el => {
+        el.style.animationPlayState = playing ? 'running' : 'paused';
+      });
+    }
+    function toggleMenu(id) {
+      const el = document.getElementById(id);
+      el.hidden = !el.hidden;
+    }
+    function setScale(val) {
+      document.getElementById('scale-label').textContent = val;
+      const menu = document.getElementById('scale-select-menu');
+      menu.querySelectorAll('li[role="menuitem"]').forEach(li => {
+        const active = li.querySelector('span').textContent.trim() === val;
+        li.className = active
+          ? 'flex items-center justify-between px-md py-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface cursor-pointer'
+          : 'flex items-center justify-between px-md py-xs rounded-sm text-dark-on-surface hover:bg-dark-surface-container-high cursor-pointer';
+        const chk = li.querySelector('i');
+        if (active && !chk) li.insertAdjacentHTML('beforeend', '<i class="ph ph-check text-[14px]" aria-hidden="true"></i>');
+        else if (!active && chk) chk.remove();
+      });
+      menu.hidden = true;
+    }
+    function toggleMuteAll(item) {
+      allMuted = !allMuted;
+      item.querySelector('i').className = allMuted ? 'ph ph-speaker-high text-[16px] text-dark-primary' : 'ph ph-speaker-slash text-[16px] text-dark-on-surface-variant';
+      item.querySelector('span').textContent = allMuted ? 'Unmute All Displays' : 'Mute All Displays';
+      document.getElementById('popover-actions-menu').hidden = true;
+    }
+    function quitLively() {
+      playing = false;
+      document.getElementById('play-icon').className = 'ph ph-play text-[18px]';
+      document.getElementById('playback-status').textContent = 'Lively paused';
+      document.querySelectorAll('.live-video-motion, .star-twinkle').forEach(el => {
+        el.style.animationPlayState = 'paused';
+      });
+      document.getElementById('popover-actions-menu').hidden = true;
+    }
+    function switchWallpaper(title, meta, src, btn) {
+      document.getElementById('current-title').textContent = title;
+      document.getElementById('current-meta').textContent = meta;
+      document.getElementById('current-preview').src = src;
+      document.getElementById('desktop-backdrop').src = src;
+      document.querySelectorAll('.quick-item').forEach(el => {
+        el.className = 'quick-item text-left p-xs rounded-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-outline flex flex-col gap-xs';
+      });
+      btn.className = 'quick-item text-left p-xs rounded-md bg-dark-surface-container border-2 border-dark-on-surface flex flex-col gap-xs';
+    }
+  </script>
+</body>
+</html>

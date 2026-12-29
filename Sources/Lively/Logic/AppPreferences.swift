@@ -136,6 +136,9 @@ public final class AppPreferences: ObservableObject {
         static let hasCompletedWelcome = "prefs.hasCompletedWelcome"
         static let hasDismissedDisplaysTip = "prefs.hasDismissedDisplaysTip"
         static let hasSeenSpacesCoach = "prefs.hasSeenSpacesCoach"
+        static let shuffleEnabled = "prefs.shuffleEnabled"
+        static let shuffleCadence = "prefs.shuffleCadence"
+        static let lastShuffleAt = "prefs.lastShuffleAt"
     }
 
     /// Bump when a stored preference changes meaning; add a step to `migrate`.
@@ -208,6 +211,27 @@ public final class AppPreferences: ObservableObject {
         didSet { defaults.set(hasSeenSpacesCoach, forKey: Keys.hasSeenSpacesCoach) }
     }
 
+    /// When true, assigned displays rotate through the library on `shuffleCadence`.
+    @Published public var shuffleEnabled: Bool {
+        didSet { defaults.set(shuffleEnabled, forKey: Keys.shuffleEnabled) }
+    }
+
+    @Published public var shuffleCadence: ShuffleCadence {
+        didSet { defaults.set(shuffleCadence.rawValue, forKey: Keys.shuffleCadence) }
+    }
+
+    @Published public private(set) var lastShuffleAt: Date?
+
+    public func noteShuffle(at date: Date) {
+        lastShuffleAt = date
+        defaults.set(date.timeIntervalSince1970, forKey: Keys.lastShuffleAt)
+    }
+
+    /// Menu label. "Off" when shuffle is disabled; otherwise the cadence title.
+    public var shuffleMenuTitle: String {
+        shuffleEnabled ? shuffleCadence.title : "Off"
+    }
+
     public init(defaults: UserDefaults = AppSupportPaths.perfUserDefaults()) {
         self.defaults = defaults
 
@@ -218,6 +242,8 @@ public final class AppPreferences: ObservableObject {
         seedDefault(Keys.pauseOnBattery, true)
         seedDefault(Keys.hardwareDecoding, true)
         seedDefault(Keys.batteryPauseThreshold, 35.0)
+        seedDefault(Keys.shuffleEnabled, false)
+        seedDefault(Keys.shuffleCadence, ShuffleCadence.thirtyMinutes.rawValue)
         // The GitHub update check is opt-in (README privacy promise). Builds up
         // to 1.2.0 wrote `true` here as a default on first launch, which is
         // indistinguishable from an explicit opt-in, so reset it once.
@@ -255,6 +281,12 @@ public final class AppPreferences: ObservableObject {
         }()
         self.maxResolution = MaxResolution(rawValue: normalized) ?? .matchSource
 
+        let cadenceRaw = defaults.string(forKey: Keys.shuffleCadence) ?? ShuffleCadence.thirtyMinutes.rawValue
+        self.shuffleCadence = ShuffleCadence(rawValue: cadenceRaw) ?? .thirtyMinutes
+        self.shuffleEnabled = defaults.bool(forKey: Keys.shuffleEnabled)
+        let storedShuffle = defaults.double(forKey: Keys.lastShuffleAt)
+        self.lastShuffleAt = storedShuffle > 0 ? Date(timeIntervalSince1970: storedShuffle) : nil
+
         let appearanceRaw = defaults.string(forKey: Keys.appearance) ?? AppAppearance.system.rawValue
         self.appearance = AppAppearance(rawValue: appearanceRaw) ?? .system
         Self.applyAppAppearance(self.appearance)
@@ -273,6 +305,9 @@ public final class AppPreferences: ObservableObject {
         hardwareDecoding = true
         maxResolution = .matchSource
         appearance = .system
+        shuffleEnabled = false
+        shuffleCadence = .thirtyMinutes
+        lastShuffleAt = nil
         defaults.removeObject(forKey: Keys.frameRateCapLegacy)
     }
 

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Onboarding Wizard — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a, [role="switch"], [role="switch"] > span { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes liveSlowPan {
+      0%, 100% { transform: scale(1.0); }
+      50% { transform: scale(1.03); }
+    }
+    .star-twinkle { animation: twinkle 2.8s ease-in-out infinite; }
+    .star-twinkle-1 { animation-delay: 0.5s; animation-duration: 3.1s; }
+    .star-twinkle-2 { animation-delay: 1.2s; animation-duration: 2.4s; }
+    .star-twinkle-3 { animation-delay: 1.9s; animation-duration: 3.4s; }
+    .star-dot-xs { width: 2px; height: 2px; }
+    .live-video-motion { animation: liveSlowPan 14s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <main class="w-full max-w-[600px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+    <!-- Unified 52px macOS Top Window Bar & Step Pill Navigation -->
+    <header class="h-[52px] px-lg bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_light_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Onboarding steps" class="inline-flex items-center gap-xs p-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+        <button type="button" onclick="goToStep(1)" id="pill-step-1" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+          <span data-design-text-token="label-sm">1. Welcome</span>
+        </button>
+        <button type="button" onclick="goToStep(2)" id="pill-step-2" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">
+          <span data-design-text-token="label-sm">2. Menu Bar</span>
+        </button>
+        <button type="button" onclick="goToStep(3)" id="pill-step-3" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">
+          <span data-design-text-token="label-sm">3. Starter</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Step 1: Welcome -->
+    <section id="step-1" class="p-lg flex flex-col gap-lg">
+      <div class="rounded-lg overflow-hidden border border-light-outline-variant aspect-video bg-light-surface-container relative">
+        <img src="../../images/wallpaper_starship_catch.jpg" alt="Starship descending into Mechazilla chopsticks live video wallpaper preview" class="w-full h-full object-cover live-video-motion">
+        <!-- Subtle twinkling stars overlay -->
+        <div class="absolute inset-0 pointer-events-none">
+          <span class="star-twinkle absolute top-6 left-12 w-1 h-1 rounded-full bg-white/90"></span>
+          <span class="star-twinkle star-twinkle-1 absolute top-10 left-36 w-1 h-1 rounded-full bg-white/80"></span>
+          <span class="star-twinkle star-twinkle-2 absolute top-7 right-24 w-1 h-1 rounded-full bg-white/90"></span>
+          <span class="star-twinkle star-twinkle-3 absolute top-14 right-14 w-1 h-1 rounded-full bg-white/80"></span>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm absolute bottom-3 left-3 inline-flex items-center gap-xs px-sm py-0.5 rounded-sm bg-black/60 text-white backdrop-blur-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-primary inline-block"></span>
+          <span>LIVE · 4K 60fps</span>
+        </span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm absolute bottom-3 right-3 px-sm py-0.5 rounded-sm bg-black/60 text-white/90 backdrop-blur-sm">Starship_Catch_4K.mp4</span>
+      </div>
+
+      <div class="flex items-start gap-md">
+        <div class="relative w-11 h-11 rounded-md overflow-hidden border border-light-outline-variant shrink-0 bg-light-surface-container-low">
+          <img src="../../images/lively_icon_light_mark.png" alt="Lively Mechazilla app icon" class="w-full h-full object-contain">
+          <span class="star-twinkle star-dot-xs absolute top-2 left-3 rounded-full bg-white pointer-events-none"></span>
+          <span class="star-twinkle star-twinkle-1 star-dot-xs absolute top-1 right-3 rounded-full bg-white pointer-events-none"></span>
+          <span class="star-twinkle star-twinkle-2 star-dot-xs absolute top-3 right-2 rounded-full bg-white pointer-events-none"></span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">
+            Living Wallpapers for macOS
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty max-w-prose">
+            Turn any inspiring 4K video into a living desktop wallpaper across every display and Space. Lively stays quiet in your menu bar and pauses automatically on low battery.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-sm">
+        <div class="p-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-xs">
+          <i class="ph ph-video-camera text-[18px] text-light-on-surface-variant" aria-hidden="true"></i>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Native Playback</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">MP4, MOV, and M4V with hardware decode.</span>
+        </div>
+        <div class="p-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-xs">
+          <i class="ph ph-desktop text-[18px] text-light-on-surface-variant" aria-hidden="true"></i>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Per-Space Control</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Unique loops for each display and Space.</span>
+        </div>
+        <div class="p-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-xs">
+          <i class="ph ph-battery-charging text-[18px] text-light-on-surface-variant" aria-hidden="true"></i>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Thermal Aware</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Pauses below 25% battery or in fullscreen.</span>
+        </div>
+      </div>
+
+      <footer class="pt-md border-t border-light-outline-variant flex items-center justify-between gap-md">
+        <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" onclick="goToStep(3)" class="inline-flex items-center justify-center h-8 px-md rounded-sm text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-high hover:text-light-on-surface">
+          <span data-design-text-token="label-md">Skip Setup</span>
+        </button>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="goToStep(2)" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <span data-design-text-token="label-md">Continue</span>
+          <i class="ph ph-arrow-right text-[16px]" aria-hidden="true"></i>
+        </button>
+      </footer>
+    </section>
+
+    <!-- Step 2: Menu Bar & Permissions -->
+    <section id="step-2" hidden class="p-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+          Quick Access from Your Menu Bar
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant max-w-prose">
+          Lively lives in the top menu bar out of your Dock. Click its icon anytime to preview your active wallpaper, swap loops, or expand the full workspace.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-sm">
+        <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-lg p-md rounded-lg bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Launch Lively at Login</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Start quietly in the menu bar whenever you sign in to macOS.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" onclick="toggleSwitch(this)" class="relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary">
+            <span class="w-4 h-4 rounded-full bg-light-on-primary translate-x-4"></span>
+          </button>
+        </label>
+
+        <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-lg p-md rounded-lg bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Auto-Pause on Battery</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Save power automatically when unplugged and below 25%.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" onclick="toggleSwitch(this)" class="relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary">
+            <span class="w-4 h-4 rounded-full bg-light-on-primary translate-x-4"></span>
+          </button>
+        </label>
+      </div>
+
+      <footer class="pt-md border-t border-light-outline-variant flex items-center justify-between gap-md">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="goToStep(1)" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-md">Back</span>
+        </button>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="goToStep(3)" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <span data-design-text-token="label-md">Choose Starter Wallpaper</span>
+          <i class="ph ph-arrow-right text-[16px]" aria-hidden="true"></i>
+        </button>
+      </footer>
+    </section>
+
+    <!-- Step 3: Starter Wallpaper -->
+    <section id="step-3" hidden class="p-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+          Pick Your First Wallpaper
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant max-w-prose">
+          Select a bundled 4K loop to get started, or choose your own MP4 or MOV file from Finder.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-md">
+        <button type="button" onclick="selectStarter(this)" class="starter-card text-left p-sm rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface flex flex-col gap-xs">
+          <img src="../../images/wallpaper_ocean_drift.jpg" alt="Ocean Drift wallpaper" class="w-full aspect-video object-cover rounded-md">
+          <div class="flex items-center justify-between pt-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Ocean Drift</span>
+            <i class="starter-check ph-fill ph-check-circle text-[18px] text-light-primary" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">4K · 60 fps</span>
+        </button>
+
+        <button type="button" onclick="selectStarter(this)" class="starter-card text-left p-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs">
+          <img src="../../images/wallpaper_aurora_borealis.jpg" alt="Aurora Borealis wallpaper" class="w-full aspect-video object-cover rounded-md">
+          <div class="flex items-center justify-between pt-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Aurora Borealis</span>
+            <i class="starter-check hidden ph-fill ph-check-circle text-[18px] text-light-primary" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">4K · 60 fps</span>
+        </button>
+      </div>
+
+      <footer class="pt-md border-t border-light-outline-variant flex items-center justify-between gap-md">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="goToStep(2)" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+          <span data-design-text-token="label-md">Back</span>
+        </button>
+        <div class="flex items-center gap-sm">
+          <a href="../add-video/AddVideoFlow.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Choose Video...</span>
+          </a>
+          <a href="../displays-workspace/DisplaysWorkspace.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+            <span data-design-text-token="label-md">Finish &amp; Apply</span>
+          </a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    function goToStep(step) {
+      [1, 2, 3].forEach(i => {
+        document.getElementById('step-' + i).hidden = i !== step;
+        const pill = document.getElementById('pill-step-' + i);
+        if (i === step) {
+          pill.className = 'inline-flex items-center gap-xs px-md py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm';
+        } else {
+          pill.className = 'inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm';
+        }
+      });
+    }
+    function toggleSwitch(btn) {
+      const checked = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!checked));
+      const thumb = btn.querySelector('span');
+      if (!checked) {
+        btn.className = 'relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary';
+        thumb.className = 'w-4 h-4 rounded-full bg-light-on-primary translate-x-4';
+      } else {
+        btn.className = 'relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-surface-container-highest border border-light-outline-variant';
+        thumb.className = 'w-4 h-4 rounded-full bg-light-surface-container-lowest translate-x-0';
+      }
+    }
+    function selectStarter(card) {
+      document.querySelectorAll('.starter-card').forEach(el => {
+        el.className = 'starter-card text-left p-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-outline flex flex-col gap-xs';
+        const chk = el.querySelector('.starter-check');
+        if (chk) chk.classList.add('hidden');
+      });
+      card.className = 'starter-card text-left p-sm rounded-lg bg-light-surface-container-lowest border-2 border-light-on-surface flex flex-col gap-xs';
+      const activeChk = card.querySelector('.starter-check');
+      if (activeChk) activeChk.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

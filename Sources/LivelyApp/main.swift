@@ -65,31 +65,58 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
         if let button = statusItem.button {
-            // Template SF Symbol reads clearly in the menu bar (light/dark).
-            // Full app icon remains for Finder / About / .app bundle.
-            button.image = NSImage(
-                systemSymbolName: "play.tv.fill",
-                accessibilityDescription: "Lively"
-            )
+            LivelyFonts.register()
+            if let glyph = Ph.character(for: "film-strip"), let font = NSFont(name: "Phosphor", size: 15) {
+                let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
+                    let attrs: [NSAttributedString.Key: Any] = [
+                        .font: font,
+                        .foregroundColor: NSColor.black
+                    ]
+                    let text = glyph as NSString
+                    let textSize = text.size(withAttributes: attrs)
+                    let origin = NSPoint(
+                        x: (rect.width - textSize.width) / 2,
+                        y: (rect.height - textSize.height) / 2
+                    )
+                    text.draw(at: origin, withAttributes: attrs)
+                    return true
+                }
+                image.isTemplate = true
+                image.accessibilityDescription = "Lively"
+                button.image = image
+            } else {
+                button.image = NSImage(systemSymbolName: "play.tv.fill", accessibilityDescription: "Lively")
+            }
             button.toolTip = "Lively — video wallpapers"
             button.action = #selector(togglePopover(_:))
             button.target = self
         }
 
-        let view = SettingsContainerView(spaceMonitor: spaceMonitor, configStore: configStore)
+        LibraryWindowController.shared.attach(
+            spaceMonitor: spaceMonitor,
+            configStore: configStore,
+            wallpaperController: wallpaperController
+        )
+        LibraryWindowController.shared.onWorkspaceWillOpen = { [weak self] in
+            self?.closePopover(nil)
+        }
+
+        let view = MenuBarPopoverView(spaceMonitor: spaceMonitor, configStore: configStore)
             .environmentObject(wallpaperController)
         let hosting = NSHostingController(rootView: view)
+        hosting.sizingOptions = [.preferredContentSize]
 
         popover = NSPopover()
-        popover.contentSize = SettingsContainerView.windowSize
         popover.behavior = .transient
         popover.delegate = self
         popover.contentViewController = hosting
+        // Width matches LivelyBrand.popoverWidth. The brand enum is internal to LivelyCore.
+        popover.contentSize = NSSize(width: 400, height: 560)
 
-        // Start Minimized off → open settings once after launch.
+        // Start Minimized off → open the workspace, not the popover.
         if !AppPreferences.shared.startMinimized {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-                self?.showPopover(nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                LibraryWindowController.shared.open(tab: .displays)
             }
         }
 

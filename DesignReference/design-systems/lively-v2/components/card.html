@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card — Lively 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body p-2xl max-w-5xl mx-auto">
+
+  <header class="mb-2xl">
+    <h1 class="font-headline text-headline-lg text-light-on-surface mb-sm">Card</h1>
+    <p class="text-body-md text-light-on-surface-variant">
+      Tonal surface containers with concentric radii and crisp hairline borders for display assignments, wallpaper library items, and grouped settings.
+    </p>
+  </header>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">elevated</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Default container for active display status and settings groups.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+      <!-- COMPONENT: card-elevated -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-lg flex flex-col gap-md"
+      >
+        <header class="flex items-center justify-between gap-md">
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Built-in Retina Display</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Display 1 · 3024 × 1964</p>
+          </div>
+          <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Playing</span>
+        </header>
+        <div class="rounded-lg overflow-hidden bg-light-surface-container aspect-video flex items-center justify-center">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Ocean_Drift_4K.mp4</span>
+        </div>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Assigned to Space 1 and Space 2 with Fill scaling.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">action</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Wallpaper library card with dedicated per-item footer actions and no overlapping controls on the media thumbnail.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-md flex flex-col gap-md"
+      >
+        <header class="flex items-start justify-between gap-sm">
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Aurora Borealis</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">4K · 60 fps · 142 MB</p>
+          </div>
+        </header>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Smooth arctic night sky loop.</p>
+        </div>
+        <footer class="flex items-center justify-between gap-sm pt-sm border-t border-light-outline-variant">
+          <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">
+            <span data-design-text-token="label-md">Set Wallpaper</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-md">
+            <span data-design-text-token="label-md">More</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-2xl">
+    <h2 class="font-headline text-headline-md text-light-on-surface mb-sm">interactive</h2>
+    <p class="text-body-sm text-light-on-surface-variant mb-lg">
+      Selectable card surfaces for quick-switching wallpapers in the menu bar popover or onboarding.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+      <!-- COMPONENT: card-interactive -->
+      <a
+        href="#select-wallpaper"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-md flex flex-col gap-sm transition-colors duration-state-change ease-state-change hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+      >
+        <header>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Forest Mist</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">3840 × 2160 · Loop</p>
+        </header>
+        <div class="rounded-md bg-light-surface-container h-[80px] flex items-center justify-center">
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">play_circle</span>
+        </div>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Click to preview and apply.</p>
+        </div>
+      </a>
+
+      <!-- COMPONENT: card-interactive-2 -->
+      <div
+        role="button"
+        tabindex="0"
+        data-component-id="card-interactive-2"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="bg-light-secondary-container border-2 border-light-primary rounded-xl p-md flex flex-col gap-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+      >
+        <header class="flex items-center justify-between">
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Ocean Drift (Selected)</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-secondary-container">Active on Display 1</p>
+          </div>
+          <span class="material-symbols-outlined text-light-primary" aria-hidden="true">check_circle</span>
+        </header>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-secondary-container">Currently playing at 60 fps.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

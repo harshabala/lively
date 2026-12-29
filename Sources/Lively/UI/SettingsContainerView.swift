@@ -1,58 +1,49 @@
 import SwiftUI
 import AppKit
 
-public enum LivelyTab: Hashable {
+public enum LivelyTab: String, Hashable {
     case displays
+    case library
     case settings
 }
 
 public struct SettingsContainerView: View {
     @ObservedObject public var spaceMonitor: SpaceMonitor
     public let configStore: ConfigStore
+    @ObservedObject public var workspace: WorkspaceModel
     @EnvironmentObject var wallpaperController: WallpaperController
     @ObservedObject private var preferences = AppPreferences.shared
     @ObservedObject private var updateChecker = UpdateChecker.shared
 
-    @ViewState private var selectedTab: LivelyTab = .displays
-    @ViewState private var settingsSection: SettingsSection = .general
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @ViewState private var hideUpdate = false
+    @ViewState private var batteryPulse = false
 
-    /// Fixed popover size — never grows with Logs content.
-    public static let windowSize = CGSize(width: 620, height: 580)
+    /// Default workspace size. The window is resizable above this.
+    public static let windowSize = CGSize(
+        width: LivelyBrand.workspaceWidth,
+        height: LivelyBrand.workspaceHeight
+    )
 
-    public init(spaceMonitor: SpaceMonitor, configStore: ConfigStore) {
+    public init(spaceMonitor: SpaceMonitor, configStore: ConfigStore, workspace: WorkspaceModel) {
         self.spaceMonitor = spaceMonitor
         self.configStore = configStore
+        self.workspace = workspace
     }
 
     public var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                topChrome
-
-                statusBanners
-
-                ZStack {
-                    switch selectedTab {
-                    case .displays:
-                        DisplaysView(spaceMonitor: spaceMonitor, configStore: configStore)
-                            .transition(LivelyBrand.contentTransition)
-                    case .settings:
-                        PreferencesView(
-                            spaceMonitor: spaceMonitor,
-                            configStore: configStore,
-                            section: $settingsSection,
-                            onOpenDisplays: {
-                                withAnimation(reduceMotion ? nil : LivelyBrand.Motion.normal) {
-                                    selectedTab = .displays
-                                }
-                            }
-                        )
-                        .transition(LivelyBrand.contentTransition)
-                    }
+                header
+                VStack(spacing: 0) {
+                    statusBanners
+                    tabBody
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: selectedTab)
+                .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: updateChecker.availableVersion)
+                .animation(reduceMotion ? nil : updateBannerAnimation, value: hideUpdate)
+                .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: isEnergyPaused)
             }
             .disabled(!preferences.hasCompletedWelcome)
             .allowsHitTesting(preferences.hasCompletedWelcome)
@@ -68,7 +59,7 @@ public struct SettingsContainerView: View {
                     onChooseVideo: {
                         preferences.hasCompletedWelcome = true
                         preferences.hasDismissedDisplaysTip = true
-                        selectedTab = .displays
+                        workspace.tab = .displays
                         NotificationCenter.default.post(name: .livelyRequestFirstVideoPick, object: nil)
                     },
                     onDismiss: {
@@ -79,243 +70,304 @@ public struct SettingsContainerView: View {
                 .zIndex(20)
             }
         }
-        .frame(width: Self.windowSize.width, height: Self.windowSize.height)
-        // Structural material: content scrolls under chrome hierarchy without decorative glass stacks.
-        .background {
-            ZStack {
-                LivelyBrand.background
-                GlassEffect(material: .headerView, blendingMode: .withinWindow)
-                    .opacity(0.55)
-            }
-        }
+        .frame(
+            minWidth: Self.windowSize.width,
+            maxWidth: .infinity,
+            minHeight: Self.windowSize.height,
+            maxHeight: .infinity,
+            alignment: .top
+        )
+        .background(LivelyBrand.background)
+        .ignoresSafeArea(edges: .top)
         .preferredColorScheme(preferences.appearance.colorScheme)
         .onChange(of: preferences.appearance) { _, newValue in
             AppPreferences.applyAppAppearance(newValue)
         }
+        .onChange(of: updateChecker.availableVersion) { _, _ in
+            hideUpdate = false
+        }
+        .onAppear { syncBatteryPulse() }
+        .onChange(of: isEnergyPaused) { _, _ in syncBatteryPulse() }
+        .onChange(of: reduceMotion) { _, _ in syncBatteryPulse() }
         .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: preferences.hasCompletedWelcome)
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: workspace.tab)
+        .sheet(isPresented: $workspace.isPresentingAddVideo) {
+            AddVideoFlowView(
+                spaceMonitor: spaceMonitor,
+                configStore: configStore,
+                onClose: { workspace.isPresentingAddVideo = false }
+            )
+        }
+        .background {
+            Button("Pause or Resume") { wallpaperController.togglePause() }
+                .keyboardShortcut("p", modifiers: [.command])
+                .opacity(0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            Button("Quit Lively") { NSApp.terminate(nil) }
+                .keyboardShortcut("q", modifiers: [.command])
+                .opacity(0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
-    // MARK: - Top chrome
+    // MARK: - Header
 
-    private var topChrome: some View {
-        HStack(spacing: LivelyBrand.Spacing.md) {
-            primaryTabs
+    private var header: some View {
+        HStack(spacing: LivelyBrand.Spacing.sm) {
+            HStack(spacing: LivelyBrand.Spacing.sm) {
+                LivelyAppMark(size: 28)
+                Text("Lively")
+                    .font(LivelyBrand.Typography.title)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                    .lineLimit(1)
+            }
+            .padding(.leading, 74)
 
             Spacer(minLength: LivelyBrand.Spacing.sm)
 
             HStack(spacing: LivelyBrand.Spacing.sm) {
-                // Matched chrome capsules: Pause (primary) / Quit (destructive text)
-                chromeActionButton(
-                    title: wallpaperController.isPaused ? "Resume" : "Pause",
-                    systemImage: wallpaperController.isPaused ? "play.fill" : "pause.fill",
-                    tint: LivelyBrand.foreground
+                LivelyIconButton(
+                    systemImage: "arrow.down.right.and.arrow.up.left",
+                    help: "Switch to Menu Bar"
                 ) {
-                    wallpaperController.togglePause()
+                    LibraryWindowController.shared.closeWorkspace()
                 }
-                .keyboardShortcut("p", modifiers: [.command])
-                .help(wallpaperController.isPaused ? "Resume wallpapers (⌘P)" : "Pause wallpapers (⌘P)")
-                .accessibilityLabel(wallpaperController.isPaused ? "Resume Lively" : "Pause Lively")
-
-                chromeActionButton(
-                    title: "Quit",
-                    systemImage: nil,
-                    tint: LivelyBrand.destructive
+                LivelyIconButton(
+                    systemImage: isPlaying ? "pause" : "play",
+                    help: isPlaying ? "Pause wallpapers" : "Resume wallpapers"
                 ) {
-                    NSApp.terminate(nil)
+                    if isPlaying || wallpaperController.isPaused {
+                        wallpaperController.togglePause()
+                    } else {
+                        resumeFromEnergyPause()
+                    }
                 }
-                .keyboardShortcut("q", modifiers: [.command])
-                .help("Quit Lively (⌘Q)")
-                .accessibilityLabel("Quit Lively")
+                LivelyPrimaryButton(title: "Add Video", systemImage: "plus") {
+                    NotificationCenter.default.post(name: .livelyPresentAddVideo, object: nil)
+                }
             }
+            .padding(.trailing, LivelyBrand.Spacing.lg)
         }
-        .padding(.horizontal, LivelyBrand.Spacing.lg)
-        .padding(.top, LivelyBrand.Spacing.lg)
-        .padding(.bottom, LivelyBrand.Spacing.md)
+        .overlay { tabCapsule }
+        .frame(height: LivelyBrand.headerHeight)
+        .background(LivelyBrand.surfaceContainerLowest)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(height: 1)
+        }
     }
 
-    private var primaryTabs: some View {
+    private var tabCapsule: some View {
         HStack(spacing: LivelyBrand.Spacing.xs) {
-            primaryTabButton(title: "Displays", systemImage: "display", tab: .displays)
-            primaryTabButton(title: "Settings", systemImage: "gearshape", tab: .settings)
+            segment("Displays", systemImage: "display", tab: .displays)
+            segment("Library", systemImage: "photo.on.rectangle", tab: .library)
+            segment("Settings", systemImage: "gearshape", tab: .settings)
         }
+        .padding(LivelyBrand.Spacing.xs)
+        .background(
+            Capsule(style: .continuous)
+                .fill(LivelyBrand.surfaceContainer)
+        )
+        .overlay(
+            Capsule(style: .continuous)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Main")
     }
 
-    private func primaryTabButton(title: String, systemImage: String, tab: LivelyTab) -> some View {
-        let isSelected = selectedTab == tab
+    private func segment(_ title: String, systemImage: String, tab: LivelyTab) -> some View {
+        let isSelected = workspace.tab == tab
         return Button {
             withAnimation(reduceMotion ? nil : LivelyBrand.Motion.normal) {
-                selectedTab = tab
+                workspace.tab = tab
             }
         } label: {
-            VStack(spacing: LivelyBrand.Spacing.xxs) {
-                HStack(spacing: LivelyBrand.Spacing.xxs) {
-                    Image(systemName: systemImage)
-                        .font(.body.weight(isSelected ? .semibold : .regular))
-                    Text(title)
-                        .font(LivelyBrand.Typography.nav)
-                }
-                .foregroundStyle(isSelected ? LivelyBrand.foreground : LivelyBrand.mutedForeground)
-                .padding(.horizontal, LivelyBrand.Spacing.md)
-                .padding(.vertical, LivelyBrand.Spacing.sm)
-                .frame(minHeight: LivelyBrand.Spacing.controlMin)
-
-                Rectangle()
-                    .fill(isSelected ? LivelyBrand.primary : Color.clear)
-                    .frame(height: 2)
-                    .padding(.horizontal, LivelyBrand.Spacing.sm)
+            HStack(spacing: LivelyBrand.Spacing.xs) {
+                PhIcon(systemName: systemImage, size: 16)
+                Text(title)
+                    .font(LivelyBrand.Typography.labelMd)
             }
-            .contentShape(Rectangle())
+            .foregroundStyle(isSelected ? LivelyBrand.onSurface : LivelyBrand.onSurfaceVariant)
+            .padding(.horizontal, LivelyBrand.Spacing.md)
+            .padding(.vertical, 4)
+            .background {
+                if isSelected {
+                    Capsule(style: .continuous)
+                        .fill(colorScheme == .dark ? LivelyBrand.surfaceContainerHighest : LivelyBrand.surfaceContainerLowest)
+                        .shadow(color: LivelyBrand.onSurface.opacity(0.06), radius: 1, x: 0, y: 1)
+                }
+            }
         }
-        // Brand ring instead of the system blue rect on segmented chrome.
         .buttonStyle(PressScaleButtonStyle())
-        .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
+        .focusEffectDisabled()
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private func chromeActionButton(
-        title: String,
-        systemImage: String?,
-        tint: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: LivelyBrand.Spacing.xxs) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.callout.weight(.semibold))
+    // MARK: - Body
+
+    @ViewBuilder
+    private var tabBody: some View {
+        switch workspace.tab {
+        case .displays:
+            DisplaysView(spaceMonitor: spaceMonitor, configStore: configStore)
+                .transition(.opacity)
+        case .library:
+            LibraryView(
+                spaceMonitor: spaceMonitor,
+                configStore: configStore,
+                libraryManager: WallpaperLibraryManager.shared
+            )
+            .transition(.opacity)
+        case .settings:
+            PreferencesView(
+                spaceMonitor: spaceMonitor,
+                configStore: configStore,
+                section: $workspace.settingsSection,
+                onOpenDisplays: {
+                    withAnimation(reduceMotion ? nil : LivelyBrand.Motion.normal) {
+                        workspace.tab = .displays
+                    }
                 }
-                Text(title)
-                    .font(LivelyBrand.Typography.caption.weight(.semibold))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(tint)
-            .padding(.horizontal, LivelyBrand.Spacing.md)
-            .frame(minHeight: LivelyBrand.Spacing.controlMin)
-            .background(
-                Capsule()
-                    .fill(LivelyBrand.controlFill)
             )
-            .overlay(
-                Capsule()
-                    .strokeBorder(LivelyBrand.border.opacity(0.45), lineWidth: 1)
-            )
-            .contentShape(Capsule())
+            .transition(.opacity)
         }
-        .buttonStyle(PressScaleButtonStyle())
-        .livelyFocusRing(cornerRadius: LivelyBrand.Spacing.controlMin / 2)
     }
 
-    // MARK: - Status banners
+    // MARK: - Banners
 
-    private enum StatusBannerKind: Equatable, Hashable {
-        case update(String)
-        case thermal
-        case battery
-        case manualPause
+    private var isEnergyPaused: Bool {
+        wallpaperController.isEnergyPauseActive
     }
 
-    private var activeBannerKinds: [StatusBannerKind] {
-        var kinds: [StatusBannerKind] = []
-        if let version = updateChecker.availableVersion {
-            kinds.append(.update(version))
-        }
-        if wallpaperController.isThrottled {
-            kinds.append(.thermal)
-        } else if wallpaperController.isBatteryPaused {
-            kinds.append(.battery)
-        } else if wallpaperController.isPaused {
-            kinds.append(.manualPause)
-        }
-        return kinds
+    private var isPlaying: Bool {
+        PlaybackHaltPolicy.reason(
+            isPaused: wallpaperController.isPaused,
+            isThrottled: wallpaperController.isThrottled,
+            isBatteryPaused: wallpaperController.isBatteryPaused,
+            isLowPowerMode: wallpaperController.isLowPowerMode,
+            isSystemSuspended: wallpaperController.isSystemSuspended,
+            ignoresEnergyPolicy: wallpaperController.isBatterySaverOverridden
+        ) == nil
     }
 
     @ViewBuilder
     private var statusBanners: some View {
-        VStack(spacing: 0) {
-            ForEach(activeBannerKinds, id: \.self) { kind in
-                bannerView(for: kind)
-                    .transition(LivelyBrand.contentTransition)
-            }
-        }
-        .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: activeBannerKinds)
-    }
-
-    @ViewBuilder
-    private func bannerView(for kind: StatusBannerKind) -> some View {
-        switch kind {
-        case .update(let version):
+        if let version = updateChecker.availableVersion, !hideUpdate {
             updateBanner(version: version)
-        case .thermal:
-            statusBanner(
-                icon: "thermometer.medium",
-                text: WallpaperController.thermalPauseNotice,
-                color: Color(nsColor: .systemOrange)
-            )
-        case .battery:
-            statusBanner(
-                icon: wallpaperController.isForcedBatteryPause ? "battery.0percent" : "battery.25",
-                text: batteryBannerText,
-                color: wallpaperController.isForcedBatteryPause
-                    ? Color(nsColor: .systemOrange)
-                    : LivelyBrand.mutedForeground
-            )
-        case .manualPause:
-            statusBanner(
-                icon: "pause.circle.fill",
-                text: "Wallpapers paused. Press Resume to play again.",
-                color: LivelyBrand.mutedForeground
-            )
+                .transition(LivelyBrand.contentTransition)
+        }
+        if isEnergyPaused {
+            energyBanner
+                .transition(LivelyBrand.contentTransition)
         }
     }
 
-    private var batteryBannerText: String {
-        let pct = wallpaperController.batteryLevelPercent.map { "\(Int($0.rounded()))%" } ?? "unknown"
-        if wallpaperController.isForcedBatteryPause {
-            return "Battery \(pct). Wallpapers paused (required at \(Int(AppPreferences.forcedBatteryPausePercent))% or below)."
-        }
-        let threshold = Int(preferences.batteryPauseThreshold.rounded())
-        return "Battery \(pct). Wallpapers paused (threshold \(threshold)%). Plug in to resume."
+    /// Showing the update banner uses the normal curve. Dismissing it uses exit,
+    /// including when the remind-later control supplies that transaction itself.
+    private var updateBannerAnimation: Animation {
+        hideUpdate ? LivelyBrand.Motion.exit : LivelyBrand.Motion.normal
     }
 
     private func updateBanner(version: String) -> some View {
         HStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "arrow.down.circle.fill")
-                .foregroundStyle(LivelyBrand.primary)
-            Text("Update available: v\(version)")
-                .font(LivelyBrand.Typography.caption.weight(.semibold))
-                .foregroundStyle(LivelyBrand.foreground)
+            Circle()
+                .fill(LivelyBrand.primary)
+                .frame(width: LivelyBrand.Spacing.sm, height: LivelyBrand.Spacing.sm)
+            Text("Lively \(version) is available")
+                .font(LivelyBrand.Typography.labelMd)
+                .foregroundStyle(LivelyBrand.onSurface)
                 .lineLimit(1)
-            Spacer(minLength: 4)
-            Button("View") {
+            Spacer(minLength: LivelyBrand.Spacing.sm)
+            LivelyPrimaryButton(title: "Update") {
                 updateChecker.openReleasePage()
             }
-            .buttonStyle(.plain)
-            .font(LivelyBrand.Typography.caption.weight(.semibold))
-            .foregroundStyle(LivelyBrand.primary)
-            .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
-            .accessibilityLabel("View update on GitHub")
+            LivelyIconButton(systemImage: "xmark", help: "Remind me later") {
+                withAnimation(reduceMotion ? nil : LivelyBrand.Motion.exit) {
+                    hideUpdate = true
+                }
+            }
         }
-        .padding(.vertical, LivelyBrand.Spacing.sm)
         .padding(.horizontal, LivelyBrand.Spacing.lg)
-        .frame(maxWidth: .infinity, minHeight: LivelyBrand.Spacing.controlMin + LivelyBrand.Spacing.xs, alignment: .leading)
-        .background(LivelyBrand.primary.opacity(0.12))
+        .padding(.vertical, LivelyBrand.Spacing.sm)
+        .frame(maxWidth: .infinity, minHeight: LivelyBrand.Spacing.controlMin + LivelyBrand.Spacing.sm, alignment: .leading)
+        .background(LivelyBrand.surfaceContainerLow)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(height: 1)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("App update available")
     }
 
-    private func statusBanner(icon: String, text: String, color: Color) -> some View {
-        HStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: icon)
-                .foregroundStyle(color)
-            Text(text)
-                .font(LivelyBrand.Typography.caption)
-                .foregroundStyle(LivelyBrand.foreground)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(text)
+    private var energyBanner: some View {
+        HStack(alignment: .center, spacing: LivelyBrand.Spacing.md) {
+            PhIcon(systemName: wallpaperController.isForcedBatteryPause ? "battery.0percent" : "battery.25percent", size: 16)
+                .foregroundStyle(LivelyBrand.tertiary)
+                .opacity(batteryPulse ? 0.22 : 1)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                Text("Paused to save battery")
+                    .font(LivelyBrand.Typography.title)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                Text(energyDetail)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: LivelyBrand.Spacing.sm)
+            LivelySecondaryButton(title: "Adjust Limit") {
+                workspace.settingsSection = .playback
+                withAnimation(reduceMotion ? nil : LivelyBrand.Motion.normal) {
+                    workspace.tab = .settings
+                }
+            }
+            LivelyPrimaryButton(title: "Resume Anyway", systemImage: "play") {
+                resumeFromEnergyPause()
+            }
         }
-        .padding(.vertical, LivelyBrand.Spacing.sm)
         .padding(.horizontal, LivelyBrand.Spacing.lg)
-        .frame(maxWidth: .infinity, minHeight: LivelyBrand.Spacing.controlMin + LivelyBrand.Spacing.xs, alignment: .leading)
-        .background(color.opacity(0.10))
+        .padding(.vertical, LivelyBrand.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LivelyBrand.surfaceContainerLow)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(height: 1)
+        }
+    }
+
+    private var energyDetail: String {
+        if wallpaperController.isLowPowerMode && !wallpaperController.isBatteryPaused {
+            return "Low Power Mode is on. Resumes when it turns off."
+        }
+        let threshold = wallpaperController.isForcedBatteryPause
+            ? Int(AppPreferences.forcedBatteryPausePercent.rounded())
+            : Int(preferences.batteryPauseThreshold.rounded())
+        if let level = wallpaperController.batteryLevelPercent {
+            let pct = Int(level.rounded())
+            return "Battery is at \(pct)%, below your \(threshold)% limit. Resumes automatically when plugged in."
+        }
+        return "Below your \(threshold)% limit. Resumes automatically when plugged in."
+    }
+
+    private func syncBatteryPulse() {
+        if reduceMotion || !isEnergyPaused {
+            batteryPulse = false
+        } else if !batteryPulse {
+            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                batteryPulse = true
+            }
+        }
+    }
+
+    private func resumeFromEnergyPause() {
+        wallpaperController.resumeFromBatterySaver()
+        AccessibilityNotification.Announcement("Playback resumed.").post()
     }
 }

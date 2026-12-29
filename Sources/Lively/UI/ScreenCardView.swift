@@ -15,6 +15,9 @@ struct ScreenCardView: View {
     var displayIndex: Int = 1
     /// First display receives welcome-sheet “Choose a video…” file picker.
     var isPrimaryDisplay: Bool = false
+    /// Empty non-primary stage can copy Display 1 when that display has a wallpaper.
+    var canMirrorPrimary: Bool = false
+    var onMirrorPrimary: @MainActor () -> Void = {}
 
     @ObservedObject private var preferences = AppPreferences.shared
     @EnvironmentObject var wallpaperController: WallpaperController
@@ -38,6 +41,7 @@ struct ScreenCardView: View {
     @ViewState private var showPlayingBanner = false
     @ViewState private var showSpacesCoach = false
     @ViewState private var showApplyAllConfirm = false
+    @ViewState private var showActionsMenu = false
 
     private var config: SpaceConfig? { currentConfig }
 
@@ -45,134 +49,195 @@ struct ScreenCardView: View {
         config?.dynamicWallpaper ?? DynamicWallpaper()
     }
 
-    private var assignedVideoLabel: String? {
-        if let url = currentWallpaper.staticURL, currentWallpaper.mode == .staticVideo {
-            return url.lastPathComponent
-        }
+    private var activeWallpaperURL: URL? {
         if currentWallpaper.mode == .appearance {
-            if let light = currentWallpaper.lightURL, let dark = currentWallpaper.darkURL {
-                return "\(light.lastPathComponent) · \(dark.lastPathComponent)"
-            }
-            return (currentWallpaper.lightURL ?? currentWallpaper.darkURL)?.lastPathComponent
+            let isDark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            if isDark { return resolvedDarkURL ?? resolvedLightURL }
+            return resolvedLightURL ?? resolvedDarkURL
         }
-        return nil
+        return resolvedStaticURL
+    }
+
+    private var mediaRateLabel: String? {
+        guard let url = activeWallpaperURL else { return nil }
+        let library = WallpaperLibraryManager.shared
+        let match = library.items.first { library.fileURL(for: $0).path == url.path }
+        return match?.media?.rateLabel
+    }
+
+    /// "filename · 60 fps" when media facts exist; filename alone otherwise.
+    private var wallpaperMeta: String? {
+        guard let wallpaperFileName else { return nil }
+        if let mediaRateLabel {
+            return "\(wallpaperFileName) · \(mediaRateLabel)"
+        }
+        return wallpaperFileName
+    }
+
+    private var wallpaperFileName: String? {
+        if currentWallpaper.mode == .appearance {
+            let names = [resolvedLightURL, resolvedDarkURL].compactMap { $0?.lastPathComponent }
+            return names.isEmpty ? nil : names.joined(separator: " · ")
+        }
+        return resolvedStaticURL?.lastPathComponent ?? currentWallpaper.staticURL?.lastPathComponent
+    }
+
+    private var wallpaperTitle: String {
+        let source = activeWallpaperURL
+            ?? (currentWallpaper.mode == .appearance ? (currentWallpaper.lightURL ?? currentWallpaper.darkURL) : currentWallpaper.staticURL)
+        guard let source else { return "No wallpaper assigned" }
+        let stem = source.deletingPathExtension().lastPathComponent
+        return stem.replacingOccurrences(of: "_", with: " ")
+    }
+
+    private var displaySpec: String {
+        let screen = space.screen
+        let scale = screen.backingScaleFactor
+        let width = Int((screen.frame.width * scale).rounded())
+        let height = Int((screen.frame.height * scale).rounded())
+        return "\(width) × \(height)"
+    }
+
+    private var canApplyToAll: Bool {
+        spaceMonitor.screenSpaces.count > 1
+            && (currentWallpaper.staticURL != nil || resolvedStaticURL != nil)
+    }
+
+    private var showsActionsMenu: Bool {
+        config != nil || canApplyToAll || activeWallpaperURL != nil
+    }
+
+    private var isLive: Bool {
+        activeWallpaperURL != nil
+            && !wallpaperController.isPaused
+            && !wallpaperController.isBatteryPaused
+            && !wallpaperController.isThrottled
+            && !wallpaperController.isLowPowerMode
+            && !wallpaperController.isSystemSuspended
+    }
+
+    private var statusLabel: String {
+        if activeWallpaperURL == nil {
+            return hasMissingAssignment ? "Missing file" : "Unassigned"
+        }
+        if wallpaperController.isEnergyPauseActive || wallpaperController.isPaused
+            || wallpaperController.isThrottled
+            || wallpaperController.isSystemSuspended {
+            return "Paused"
+        }
+        return "Playing"
+    }
+
+    private var showsBatteryOverlay: Bool {
+        wallpaperController.isEnergyPauseActive && activeWallpaperURL != nil
+    }
+
+    private var displayIsEmpty: Bool {
+        switch currentWallpaper.mode {
+        case .staticVideo:
+            return resolvedStaticURL == nil && currentWallpaper.staticURL == nil
+        case .appearance:
+            return resolvedLightURL == nil && resolvedDarkURL == nil
+                && currentWallpaper.lightURL == nil && currentWallpaper.darkURL == nil
+        }
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            displayHeader
-
-            Divider()
-                .overlay(LivelyBrand.border.opacity(0.35))
-
-            VStack(spacing: LivelyBrand.Spacing.sm) {
-                PillTabBar(
-                    tabs: [("Wallpaper", DynamicMode.staticVideo), ("Light & Dark", DynamicMode.appearance)],
-                    selection: Binding(
-                        get: { currentWallpaper.mode },
-                        set: { newMode in
-                            var updated = currentWallpaper
-                            updated.mode = newMode
-                            configStore.assign(dynamicWallpaper: updated, toSpaceKey: space.spaceKey)
-                        }
-                    )
-                )
-
-                if currentWallpaper.mode == .appearance {
-                    Text("Different videos for light and dark mode")
-                        .font(LivelyBrand.Typography.footnote)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+                displayHeader
+                modeTabs
             }
-            .padding(.horizontal, LivelyBrand.Spacing.md)
-            .padding(.vertical, LivelyBrand.Spacing.md)
 
             if hasMissingAssignment {
                 missingFileBanner
-                    .padding(.horizontal, LivelyBrand.Spacing.md)
-                    .padding(.bottom, LivelyBrand.Spacing.sm)
                     .transition(LivelyBrand.contentTransition)
             }
 
-            HStack(spacing: LivelyBrand.Spacing.md) {
+            if displayIsEmpty {
                 dropZone(
-                    title: currentWallpaper.mode == .appearance ? "Light mode" : "",
-                    icon: currentWallpaper.mode == .appearance ? "sun.max.fill" : "film",
-                    url: currentWallpaper.mode == .appearance ? resolvedLightURL : resolvedStaticURL,
+                    title: "",
+                    icon: "video",
+                    url: nil,
                     isTargeted: currentWallpaper.mode == .appearance ? $isTargetedLight : $isTargetedMain,
                     isValidating: currentWallpaper.mode == .appearance ? $isValidatingLight : $isValidatingMain,
-                    fileMissing: currentWallpaper.mode == .staticVideo && hasMissingStatic,
+                    showsMirror: canMirrorPrimary,
                     onDrop: { url in
                         acceptWallpaper(url, role: .mainOrLight)
                     },
                     onClear: {
                         clearMainOrLight()
-                    }
+                    },
+                    onMirror: onMirrorPrimary
                 )
-
-                if currentWallpaper.mode == .appearance {
+            } else {
+                HStack(alignment: .top, spacing: LivelyBrand.Spacing.md) {
                     dropZone(
-                        title: "Dark mode",
-                        icon: "moon.stars.fill",
-                        url: resolvedDarkURL,
-                        isTargeted: $isTargetedDark,
-                        isValidating: $isValidatingDark,
-                        fileMissing: hasMissingDark,
+                        title: currentWallpaper.mode == .appearance ? "Light mode" : "",
+                        icon: currentWallpaper.mode == .appearance ? "sun.max" : "video",
+                        url: currentWallpaper.mode == .appearance ? resolvedLightURL : resolvedStaticURL,
+                        isTargeted: currentWallpaper.mode == .appearance ? $isTargetedLight : $isTargetedMain,
+                        isValidating: currentWallpaper.mode == .appearance ? $isValidatingLight : $isValidatingMain,
+                        fileMissing: currentWallpaper.mode == .staticVideo && hasMissingStatic,
+                        showsBatteryPause: showsBatteryOverlay && (
+                            currentWallpaper.mode == .staticVideo
+                                || resolvedLightURL == activeWallpaperURL
+                        ),
                         onDrop: { url in
-                            acceptWallpaper(url, role: .dark)
+                            acceptWallpaper(url, role: .mainOrLight)
                         },
                         onClear: {
-                            clearDark()
+                            clearMainOrLight()
                         }
                     )
-                    .transition(LivelyBrand.contentTransition)
+
+                    if currentWallpaper.mode == .appearance {
+                        dropZone(
+                            title: "Dark mode",
+                            icon: "moon.stars",
+                            url: resolvedDarkURL,
+                            isTargeted: $isTargetedDark,
+                            isValidating: $isValidatingDark,
+                            fileMissing: hasMissingDark,
+                            showsBatteryPause: showsBatteryOverlay && resolvedDarkURL == activeWallpaperURL,
+                            onDrop: { url in
+                                acceptWallpaper(url, role: .dark)
+                            },
+                            onClear: {
+                                clearDark()
+                            }
+                        )
+                        .transition(LivelyBrand.contentTransition)
+                    }
                 }
             }
-            .padding(.horizontal, LivelyBrand.Spacing.md)
-            .padding(.bottom, LivelyBrand.Spacing.md)
 
             if showPlayingBanner {
                 stickyPlayingBanner
-                    .padding(.horizontal, LivelyBrand.Spacing.md)
-                    .padding(.bottom, LivelyBrand.Spacing.sm)
                     .transition(LivelyBrand.contentTransition)
             }
 
             if showSpacesCoach {
                 spacesCoachBanner
-                    .padding(.horizontal, LivelyBrand.Spacing.md)
-                    .padding(.bottom, LivelyBrand.Spacing.sm)
                     .transition(LivelyBrand.contentTransition)
             }
 
-            if config != nil {
-                displaySettingsSection
-                    .transition(LivelyBrand.contentTransition)
-            }
+            displaySettingsSection
         }
-        .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .fill(LivelyBrand.card.opacity(0.88))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .strokeBorder(LivelyBrand.border.opacity(0.45))
-        )
         .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: errorMessage)
         .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: currentWallpaper.mode)
         .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: config != nil)
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.normal, value: showsBatteryOverlay)
         .overlay(alignment: .top) {
             if let error = errorMessage {
                 Text(error)
-                    .font(LivelyBrand.Typography.footnote.weight(.medium))
-                    .foregroundStyle(LivelyBrand.onDestructive)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onErrorContainer)
                     .padding(.horizontal, LivelyBrand.Spacing.md)
-                    .padding(.vertical, LivelyBrand.Spacing.xxs)
-                    .background(LivelyBrand.destructive.opacity(0.92))
-                    .clipShape(.rect(cornerRadius: LivelyBrand.Radius.sm))
+                    .padding(.vertical, LivelyBrand.Spacing.sm)
+                    .background(LivelyBrand.errorContainer, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
                     .padding(.top, LivelyBrand.Spacing.sm)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(.opacity)
                     .zIndex(10)
             }
         }
@@ -204,6 +269,7 @@ struct ScreenCardView: View {
                 acceptWallpaper(url, role: .mainOrLight)
             }
         }
+
         .confirmationDialog(
             "Apply this wallpaper to every connected display?",
             isPresented: $showApplyAllConfirm,
@@ -243,18 +309,19 @@ struct ScreenCardView: View {
 
     private var missingFileBanner: some View {
         HStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(Color(nsColor: .systemOrange))
+            PhIcon(systemName: "exclamationmark.triangle", size: 16)
+                .foregroundStyle(LivelyBrand.tertiary)
             VStack(alignment: .leading, spacing: 2) {
                 Text("File missing")
-                    .font(LivelyBrand.Typography.caption.weight(.semibold))
+                    .font(LivelyBrand.Typography.label)
+                    .foregroundStyle(LivelyBrand.onSurface)
                 Text("The video was moved or deleted. Reselect it to restore this wallpaper.")
-                    .font(LivelyBrand.Typography.footnote)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button("Reselect…") {
+            Button("Reselect") {
                 let binding = hasMissingDark && !hasMissingStatic && !hasMissingLight
                     ? $isValidatingDark
                     : (hasMissingLight ? $isValidatingLight : $isValidatingMain)
@@ -268,47 +335,53 @@ struct ScreenCardView: View {
                 }
             }
             .buttonStyle(PressScaleButtonStyle())
-            .font(LivelyBrand.Typography.caption.weight(.semibold))
-            .foregroundStyle(LivelyBrand.primary)
+            .font(LivelyBrand.Typography.labelMd)
+            .foregroundStyle(LivelyBrand.onSurface)
+            .padding(.horizontal, LivelyBrand.Spacing.md)
+            .frame(minHeight: LivelyBrand.Spacing.controlMin)
+            .background(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                    .fill(LivelyBrand.surfaceContainerLow)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                    .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+            )
             .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
         }
         .padding(LivelyBrand.Spacing.md)
         .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                .fill(Color(nsColor: .systemOrange).opacity(0.12))
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                .fill(LivelyBrand.surfaceContainerLow)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
     }
 
     private var stickyPlayingBanner: some View {
         HStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(LivelyBrand.primary)
+            PhIcon(systemName: "checkmark.circle", size: 16)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Playing on this display")
-                    .font(LivelyBrand.Typography.caption.weight(.semibold))
+                    .font(LivelyBrand.Typography.label)
+                    .foregroundStyle(LivelyBrand.onSurface)
                 if preferences.playbackQuality == .high {
                     Text("If your Mac gets warm, try Power Saver under Settings → Playback.")
-                        .font(LivelyBrand.Typography.footnote)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
+                        .font(LivelyBrand.Typography.bodySm)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)
-            if spaceMonitor.screenSpaces.count > 1, currentWallpaper.staticURL != nil || resolvedStaticURL != nil {
-                Button("Apply to All") {
-                    showApplyAllConfirm = true
-                }
-                .font(LivelyBrand.Typography.footnote.weight(.semibold))
-                .foregroundStyle(LivelyBrand.primary)
-                .buttonStyle(PressScaleButtonStyle())
-            }
             Button {
                 showPlayingBanner = false
             } label: {
-                Image(systemName: "xmark")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(LivelyBrand.mutedForeground)
-                    .frame(width: 28, height: 28)
+                PhIcon(systemName: "xmark", size: 16)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressScaleButtonStyle())
@@ -316,198 +389,355 @@ struct ScreenCardView: View {
         }
         .padding(LivelyBrand.Spacing.md)
         .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                .fill(LivelyBrand.primary.opacity(0.1))
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                .fill(LivelyBrand.surfaceContainerLow)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                .strokeBorder(LivelyBrand.primary.opacity(0.22), lineWidth: 1)
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
     }
 
     private var spacesCoachBanner: some View {
         HStack(spacing: LivelyBrand.Spacing.sm) {
-            Image(systemName: "rectangle.on.rectangle")
-                .foregroundStyle(LivelyBrand.primary)
-            Text("Tip: switch Spaces (Control + ←/→) to set a different wallpaper on another desktop.")
-                .font(LivelyBrand.Typography.footnote)
-                .foregroundStyle(LivelyBrand.foreground)
+            PhIcon(systemName: "rectangle.on.rectangle", size: 16)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+            Text("Switch Spaces (Control + ←/→) to set a different wallpaper on another desktop.")
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurface)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button("Got it") {
+            Button("Got It") {
                 showSpacesCoach = false
                 preferences.hasSeenSpacesCoach = true
             }
-            .font(LivelyBrand.Typography.caption.weight(.semibold))
-            .foregroundStyle(LivelyBrand.primary)
+            .font(LivelyBrand.Typography.labelMd)
+            .foregroundStyle(LivelyBrand.onSurface)
             .buttonStyle(PressScaleButtonStyle())
+            .frame(minHeight: LivelyBrand.Spacing.controlMin)
             .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
         }
         .padding(LivelyBrand.Spacing.md)
         .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                .fill(LivelyBrand.controlFill.opacity(0.95))
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                .fill(LivelyBrand.surfaceContainerLow)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                .strokeBorder(LivelyBrand.border.opacity(0.4), lineWidth: 1)
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
     }
 
     // MARK: Header
 
-    private var displayTitle: String {
-        "Display \(displayIndex)"
+    private var modeTabs: some View {
+        HStack(spacing: LivelyBrand.Spacing.lg) {
+            modeTab("Single Video", mode: .staticVideo)
+            modeTab("Light & Dark", mode: .appearance)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .bottom) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(height: 1)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Playback Mode")
+    }
+
+    private func modeTab(_ title: String, mode: DynamicMode) -> some View {
+        let selected = currentWallpaper.mode == mode
+        return Button {
+            var updated = currentWallpaper
+            updated.mode = mode
+            configStore.assign(dynamicWallpaper: updated, toSpaceKey: space.spaceKey)
+        } label: {
+            Text(title)
+                .font(LivelyBrand.Typography.labelMd)
+                .foregroundStyle(selected ? LivelyBrand.onSurface : LivelyBrand.onSurfaceVariant)
+                .padding(.bottom, LivelyBrand.Spacing.sm)
+                .frame(minHeight: LivelyBrand.Spacing.controlMin, alignment: .bottom)
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .focusEffectDisabled()
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var displayHeader: some View {
-        HStack(spacing: LivelyBrand.Spacing.md) {
-            Image(systemName: "display")
-                .font(LivelyBrand.Typography.iconControl)
-                .foregroundStyle(LivelyBrand.mutedForeground)
-                .frame(width: 24, height: 24)
-
-            VStack(alignment: .leading, spacing: 2) {
-                // Hierarchy: index label (section) + hardware name (title)
-                HStack(alignment: .firstTextBaseline, spacing: LivelyBrand.Spacing.sm) {
-                    Text(displayTitle)
-                        .font(LivelyBrand.Typography.section)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                    Text(space.displayName)
-                        .font(LivelyBrand.Typography.title)
-                        .foregroundStyle(LivelyBrand.foreground)
+        HStack(alignment: .top, spacing: LivelyBrand.Spacing.md) {
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                HStack(alignment: .firstTextBaseline, spacing: LivelyBrand.Spacing.md) {
+                    Text("Display \(displayIndex) · \(space.displayName)")
+                        .font(LivelyBrand.Typography.headlineMd)
+                        .foregroundStyle(LivelyBrand.onSurface)
                         .lineLimit(1)
                         .truncationMode(.tail)
+
+                    HStack(spacing: LivelyBrand.Spacing.xs) {
+                        Circle()
+                            .fill(isLive ? LivelyBrand.primary : LivelyBrand.outlineVariant)
+                            .frame(width: 8, height: 8)
+                        Text(statusLabel)
+                            .font(LivelyBrand.Typography.labelSm)
+                            .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(statusLabel)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(displayTitle), \(space.displayName)")
+                .accessibilityLabel("Display \(displayIndex), \(space.displayName), \(statusLabel)")
 
-                if let label = assignedVideoLabel {
-                    Text(label)
-                        .font(LivelyBrand.Typography.mono)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
+                Text(displaySpec)
+                    .font(LivelyBrand.Typography.mono)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
             }
 
             Spacer(minLength: LivelyBrand.Spacing.sm)
 
-            if config != nil {
-                Button {
-                    confirmRemoveWallpaper()
-                } label: {
-                    Label("Remove wallpaper", systemImage: "trash")
-                        .labelStyle(.iconOnly)
-                        .font(LivelyBrand.Typography.iconControl)
-                        .foregroundStyle(LivelyBrand.destructive)
-                        .frame(minWidth: LivelyBrand.Spacing.controlMin, minHeight: LivelyBrand.Spacing.controlMin)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressScaleButtonStyle())
-                .accessibilityLabel("Remove wallpaper")
-                .accessibilityHint("Removes the assigned wallpaper from this display")
-                .transition(.opacity.combined(with: .scale(scale: 0.97)))
+            if showsActionsMenu {
+                actionsMenuButton
             }
         }
-        .padding(.horizontal, LivelyBrand.Spacing.lg)
-        .padding(.vertical, LivelyBrand.Spacing.lg)
+    }
+
+    private var actionsMenuButton: some View {
+        Button {
+            showActionsMenu.toggle()
+        } label: {
+            PhIcon(systemName: "ellipsis", size: 18)
+                .foregroundStyle(showActionsMenu ? LivelyBrand.onSurface : LivelyBrand.onSurfaceVariant)
+                .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
+                .background(
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                        .fill(showActionsMenu ? LivelyBrand.surfaceContainerHigh : LivelyBrand.surfaceContainerLow)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                        .strokeBorder(showActionsMenu ? LivelyBrand.outline : LivelyBrand.outlineVariant, lineWidth: 1)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
+        .accessibilityLabel("Display actions")
+        .popover(isPresented: $showActionsMenu, arrowEdge: .bottom) {
+            actionsMenu
+        }
+    }
+
+    private var actionsMenu: some View {
+        LivelyMenuSurface {
+            if canApplyToAll {
+                LivelyMenuRow(title: "Apply to All Displays", systemImage: "display") {
+                    showActionsMenu = false
+                    showApplyAllConfirm = true
+                }
+            }
+            if activeWallpaperURL != nil {
+                LivelyMenuRow(title: "Reveal in Finder", systemImage: "folder") {
+                    showActionsMenu = false
+                    revealInFinder()
+                }
+            }
+            if config != nil {
+                LivelyMenuRow(
+                    title: currentWallpaper.isMuted ? "Unmute" : "Mute",
+                    systemImage: currentWallpaper.isMuted ? "speaker.wave.2" : "speaker.slash"
+                ) {
+                    showActionsMenu = false
+                    setMuted(!currentWallpaper.isMuted)
+                }
+            }
+            if canApplyToAll || activeWallpaperURL != nil || config != nil {
+                Rectangle()
+                    .fill(LivelyBrand.outlineVariant)
+                    .frame(height: 1)
+                    .padding(.vertical, LivelyBrand.Spacing.xs)
+            }
+            if config != nil {
+                LivelyMenuRow(title: "Remove Wallpaper", systemImage: "trash", isDestructive: true) {
+                    showActionsMenu = false
+                    confirmRemoveWallpaper()
+                }
+            }
+        }
     }
 
     // MARK: - Display Settings
 
+    private var footerTitle: String {
+        if activeWallpaperURL == nil && !hasMissingAssignment {
+            return "Unassigned"
+        }
+        return wallpaperTitle
+    }
+
+    private var footerMeta: String {
+        if activeWallpaperURL == nil && !hasMissingAssignment {
+            return "Select a loop from Quick Assign"
+        }
+        return wallpaperMeta ?? ""
+    }
+
     private var displaySettingsSection: some View {
-        VStack(spacing: 0) {
-            Divider()
-                .overlay(LivelyBrand.border.opacity(0.35))
-
-            HStack(spacing: LivelyBrand.Spacing.md) {
-                HStack(spacing: LivelyBrand.Spacing.sm) {
-                    Text("Scale")
-                        .font(LivelyBrand.Typography.caption.weight(.semibold))
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                        .accessibilityHidden(true)
-
-                    Picker("Scale", selection: Binding(
-                        get: { currentWallpaper.videoGravity },
-                        set: { newValue in
-                            configStore.updateDisplaySettings(
-                                for: space.spaceKey,
-                                gravity: newValue,
-                                isMuted: currentWallpaper.isMuted,
-                                volume: currentWallpaper.volume
-                            )
-                        }
-                    )) {
-                        Text("Fill").tag(VideoGravity.fill)
-                        Text("Fit").tag(VideoGravity.fit)
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: LivelyBrand.Spacing.lg) {
+                    wallpaperIdentity
+                    Spacer(minLength: LivelyBrand.Spacing.sm)
+                    if config != nil {
+                        controlsCluster
                     }
-                    .pickerStyle(.menu)
-                    .controlSize(.regular)
-                    .labelsHidden()
-                    .font(LivelyBrand.Typography.body)
-                    .frame(minHeight: LivelyBrand.Spacing.controlMin)
                 }
-
-                Spacer(minLength: LivelyBrand.Spacing.sm)
-
-                Button {
-                    let newValue = !currentWallpaper.isMuted
-                    configStore.updateDisplaySettings(
-                        for: space.spaceKey,
-                        gravity: currentWallpaper.videoGravity,
-                        isMuted: newValue,
-                        volume: newValue ? 0 : currentWallpaper.volume
-                    )
-                } label: {
-                    Group {
-                        if !reduceMotion {
-                            Image(systemName: currentWallpaper.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                                .contentTransition(.symbolEffect(.replace))
-                        } else {
-                            Image(systemName: currentWallpaper.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                        }
+                VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+                    wallpaperIdentity
+                    if config != nil {
+                        controlsCluster
                     }
-                    .font(LivelyBrand.Typography.iconSmall)
-                    .foregroundStyle(currentWallpaper.isMuted ? LivelyBrand.mutedForeground : LivelyBrand.primary)
-                    .frame(minWidth: LivelyBrand.Spacing.controlMin + 4, minHeight: LivelyBrand.Spacing.controlMin + 4)
-                    .contentShape(Circle())
-                    .background(
-                        Circle()
-                            .fill(currentWallpaper.isMuted ? Color.clear : LivelyBrand.primary.opacity(0.15))
-                    )
-                }
-                .buttonStyle(PressScaleButtonStyle())
-                .accessibilityLabel(currentWallpaper.isMuted ? "Unmute" : "Mute")
-
-                if !currentWallpaper.isMuted {
-                    Slider(
-                        value: Binding(
-                            get: { currentWallpaper.volume },
-                            set: { newValue in
-                                configStore.updateDisplaySettings(
-                                    for: space.spaceKey,
-                                    gravity: currentWallpaper.videoGravity,
-                                    isMuted: currentWallpaper.isMuted,
-                                    volume: newValue
-                                )
-                            }
-                        ),
-                        in: 0...1
-                    )
-                    .tint(LivelyBrand.primary)
-                    .controlSize(.regular)
-                    .frame(width: 100)
-                    .frame(minHeight: LivelyBrand.Spacing.controlMin)
-                    .accessibilityLabel("Volume")
-                    .accessibilityValue("\(Int(currentWallpaper.volume * 100)) percent")
-                    .transition(.opacity)
                 }
             }
-            .padding(.horizontal, LivelyBrand.Spacing.lg)
-            .padding(.vertical, LivelyBrand.Spacing.md)
-            .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: currentWallpaper.isMuted)
         }
+        .padding(.top, LivelyBrand.Spacing.md)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(LivelyBrand.outlineVariant)
+                .frame(height: 1)
+        }
+    }
+
+    private var wallpaperIdentity: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(footerTitle)
+                .font(LivelyBrand.Typography.title)
+                .foregroundStyle(LivelyBrand.onSurface)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if !footerMeta.isEmpty {
+                Text(footerMeta)
+                    .font(LivelyBrand.Typography.mono)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var controlsCluster: some View {
+        HStack(spacing: LivelyBrand.Spacing.lg) {
+            scaleControl
+            muteControl
+            if !currentWallpaper.isMuted {
+                Slider(
+                    value: Binding(
+                        get: { currentWallpaper.volume },
+                        set: { newValue in
+                            updateSettings(
+                                gravity: currentWallpaper.videoGravity,
+                                isMuted: false,
+                                volume: newValue
+                            )
+                        }
+                    ),
+                    in: 0...1
+                )
+                .tint(LivelyBrand.onSurface)
+                .controlSize(.small)
+                .frame(width: 100)
+                .frame(minHeight: LivelyBrand.Spacing.controlMin)
+                .accessibilityLabel("Volume")
+                .accessibilityValue("\(Int(currentWallpaper.volume * 100)) percent")
+                .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: currentWallpaper.isMuted)
+    }
+
+    private var scaleControl: some View {
+        HStack(spacing: LivelyBrand.Spacing.sm) {
+            Text("Scale")
+                .font(LivelyBrand.Typography.labelSm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .accessibilityHidden(true)
+
+            HStack(spacing: 2) {
+                scalePill("Fill", gravity: .fill)
+                scalePill("Fit", gravity: .fit)
+                scalePill("Stretch", gravity: .stretch)
+            }
+            .padding(2)
+            .background(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                    .fill(LivelyBrand.surfaceContainer)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
+                    .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+            )
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Scale")
+        }
+    }
+
+    private func scalePill(_ title: String, gravity: VideoGravity) -> some View {
+        let selected = currentWallpaper.videoGravity == gravity
+        return Button {
+            updateSettings(gravity: gravity, isMuted: currentWallpaper.isMuted, volume: currentWallpaper.volume)
+        } label: {
+            Text(title)
+                .font(LivelyBrand.Typography.labelSm)
+                .foregroundStyle(selected ? LivelyBrand.onSurface : LivelyBrand.onSurfaceVariant)
+                .padding(.horizontal, LivelyBrand.Spacing.md)
+                .frame(minWidth: LivelyBrand.Spacing.controlMin, minHeight: LivelyBrand.Spacing.controlMin)
+                .background(
+                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                        .fill(selected ? LivelyBrand.surfaceContainerLowest : Color.clear)
+                )
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var muteControl: some View {
+        Button {
+            setMuted(!currentWallpaper.isMuted)
+        } label: {
+            HStack(spacing: LivelyBrand.Spacing.sm) {
+                PhIcon(systemName: currentWallpaper.isMuted ? "speaker.slash" : "speaker.wave.2", size: 16)
+                Text(currentWallpaper.isMuted ? "Muted" : "Sound On")
+                    .font(LivelyBrand.Typography.labelSm)
+                muteSwitch
+            }
+            .foregroundStyle(LivelyBrand.onSurfaceVariant)
+            .frame(minHeight: LivelyBrand.Spacing.controlMin)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityLabel(currentWallpaper.isMuted ? "Muted" : "Sound on")
+        .accessibilityValue(currentWallpaper.isMuted ? "On" : "Off")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var muteSwitch: some View {
+        let muted = currentWallpaper.isMuted
+        return Capsule()
+            .fill(muted ? LivelyBrand.primary : LivelyBrand.surfaceContainerHighest)
+            .overlay {
+                if !muted {
+                    Capsule()
+                        .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                }
+            }
+            .frame(width: 40, height: 24)
+            .overlay(alignment: muted ? .trailing : .leading) {
+                Circle()
+                    .fill(LivelyBrand.onPrimary)
+                    .padding(4)
+                    .frame(width: 24, height: 24)
+            }
+            .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: muted)
+            .accessibilityHidden(true)
     }
 
     // MARK: Drop Zone
@@ -518,8 +748,6 @@ struct ScreenCardView: View {
         resolvedDarkURL = configStore.resolveBookmark(for: space.spaceKey, bookmarkKey: "dark")
     }
 
-    // C-1 fix: DropZoneView owns its own @ViewState so each instance has
-    // independent auroraRotation — no shared state glitch in .appearance mode.
     private func dropZone(
         title: String,
         icon: String,
@@ -527,8 +755,11 @@ struct ScreenCardView: View {
         isTargeted: Binding<Bool>,
         isValidating: Binding<Bool>,
         fileMissing: Bool = false,
+        showsBatteryPause: Bool = false,
+        showsMirror: Bool = false,
         onDrop: @escaping @MainActor (URL) -> Void,
-        onClear: @escaping @MainActor () -> Void
+        onClear: @escaping @MainActor () -> Void,
+        onMirror: @escaping @MainActor () -> Void = {}
     ) -> some View {
         DropZoneView(
             title: title,
@@ -538,6 +769,8 @@ struct ScreenCardView: View {
             isValidating: isValidating,
             fileMissing: fileMissing,
             reduceMotion: reduceMotion,
+            batteryMessage: showsBatteryPause ? batteryPauseMessage : nil,
+            showsMirror: showsMirror,
             onFilePick: { openFilePicker(isValidating: isValidating, onPick: onDrop) },
             onURLDrop: { dropped in
                 handleURLSelection(dropped, isValidating: isValidating, onAccept: onDrop)
@@ -545,8 +778,21 @@ struct ScreenCardView: View {
             onError: { message in
                 showError(message)
             },
-            onClear: onClear
+            onClear: onClear,
+            onAdjustLimit: adjustBatteryLimit,
+            onResumeAnyway: resumeAnyway,
+            onMirror: onMirror
         )
+    }
+
+    private var batteryPauseMessage: String {
+        let percent = wallpaperController.batteryLevelPercent.map { "\(Int($0.rounded()))%" } ?? "a low level"
+        if wallpaperController.isForcedBatteryPause {
+            let floor = Int(AppPreferences.forcedBatteryPausePercent)
+            return "Battery is at \(percent), below the \(floor)% limit. Resumes automatically when plugged in."
+        }
+        let threshold = Int(preferences.batteryPauseThreshold.rounded())
+        return "Battery is at \(percent), below your \(threshold)% limit. Resumes automatically when plugged in."
     }
 
     // MARK: - Interactions
@@ -554,6 +800,46 @@ struct ScreenCardView: View {
     private enum WallpaperRole {
         case mainOrLight
         case dark
+    }
+
+    private func updateSettings(gravity: VideoGravity, isMuted: Bool, volume: Float) {
+        configStore.updateDisplaySettings(
+            for: space.spaceKey,
+            gravity: gravity,
+            isMuted: isMuted,
+            volume: volume
+        )
+    }
+
+    private func setMuted(_ muted: Bool) {
+        updateSettings(
+            gravity: currentWallpaper.videoGravity,
+            isMuted: muted,
+            volume: muted ? 0 : currentWallpaper.volume
+        )
+    }
+
+    private func adjustBatteryLimit() {
+        NotificationCenter.default.post(
+            name: .livelyOpenWorkspace,
+            object: nil,
+            userInfo: ["tab": "settings"]
+        )
+    }
+
+    private func resumeAnyway() {
+        wallpaperController.resumeFromBatterySaver()
+    }
+
+    private func revealInFinder() {
+        guard let url = activeWallpaperURL else { return }
+        let accessing = url.startAccessingSecurityScopedResource()
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+        if accessing {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
     }
 
     private func acceptWallpaper(_ url: URL, role: WallpaperRole) {
@@ -652,7 +938,7 @@ struct ScreenCardView: View {
         alert.alertStyle = .warning
         alert.addButton(withTitle: "Remove")
         alert.addButton(withTitle: "Cancel")
-        
+
         let response = alert.runModal()
         if response == .alertFirstButtonReturn {
             configStore.remove(spaceKey: space.spaceKey)
@@ -682,12 +968,9 @@ struct ScreenCardView: View {
     }
 }
 
-// MARK: - Drop Zone View (C-1: each instance owns its own auroraRotation)
+// MARK: - Drop Zone View
 
-/// Self-contained drop zone. By being a separate `View` struct, each instance
-/// gets its own `@ViewState private var auroraRotation`, preventing the shared-state
-/// glitch that occurred in `.appearance` mode when one zone's `.onDisappear`
-/// reset the other zone's animation.
+/// Self-contained drop zone so each preview owns its own drop-target state.
 private struct DropZoneView: View {
     let title: String
     let icon: String
@@ -696,43 +979,32 @@ private struct DropZoneView: View {
     let isValidating: Binding<Bool>
     let fileMissing: Bool
     let reduceMotion: Bool
+    let batteryMessage: String?
+    let showsMirror: Bool
     let onFilePick: @MainActor () -> Void
     let onURLDrop: @MainActor (URL) -> Void
     let onError: @MainActor (String) -> Void
     let onClear: @MainActor () -> Void
-
-    @ViewState private var auroraRotation: Double = 0
+    let onAdjustLimit: @MainActor () -> Void
+    let onResumeAnyway: @MainActor () -> Void
+    let onMirror: @MainActor () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            if isValidating.wrappedValue {
-                progressView
-            } else if let url = url {
-                activeVideoView(url: url)
-            } else if fileMissing {
-                missingPlaceholderView
-            } else {
-                emptyPlaceholderView
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+            if !title.isEmpty {
+                Text(title)
+                    .font(LivelyBrand.Typography.labelMd)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
             }
+
+            preview
         }
-        .padding(LivelyBrand.Spacing.md)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 60)
-        .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.md)
-                .fill(
-                    isTargeted.wrappedValue
-                        ? LivelyBrand.primary.opacity(0.12)
-                        : LivelyBrand.controlFill.opacity(0.55)
-                )
-        )
-        .scaleEffect(isTargeted.wrappedValue ? 1.03 : 1.0)
-        .animation(reduceMotion ? nil : LivelyBrand.Motion.dropTarget, value: isTargeted.wrappedValue)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityLabel(
             url.map { "\(title.isEmpty ? "Wallpaper" : title), \($0.lastPathComponent)" }
                 ?? "\(title.isEmpty ? "Wallpaper" : title), choose video"
         )
-        .accessibilityHint(url == nil ? "Drag and drop a video, or click to browse" : "Click to change video, or click the clear button in the top-right corner to remove it")
+        .accessibilityHint(url == nil ? "Drag and drop a video, or click Choose Video" : "Click to change video, or use Remove Wallpaper in the actions menu")
         .onDrop(of: [.fileURL], isTargeted: isTargeted) { providers in
             guard let provider = providers.first else { return false }
             provider.loadItem(forTypeIdentifier: "public.file-url", options: nil) { item, error in
@@ -757,73 +1029,91 @@ private struct DropZoneView: View {
         }
     }
 
-    // MARK: - Sub-views (fixes compiler type-check timeout)
+    private var preview: some View {
+        Color.clear
+            .aspectRatio(16.0 / 9.0, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                if isValidating.wrappedValue {
+                    progressView
+                } else if let url = url {
+                    activeVideoView(url: url)
+                } else if fileMissing {
+                    missingPlaceholderView
+                } else {
+                    emptyPlaceholderView
+                }
+            }
+            .overlay {
+                if let batteryMessage, url != nil, !isValidating.wrappedValue {
+                    BatteryPauseCard(
+                        message: batteryMessage,
+                        reduceMotion: reduceMotion,
+                        onAdjustLimit: onAdjustLimit,
+                        onResumeAnyway: onResumeAnyway
+                    )
+                    .padding(LivelyBrand.Spacing.lg)
+                }
+            }
+        .background(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .fill(
+                    isTargeted.wrappedValue
+                        ? LivelyBrand.surfaceContainerHigh
+                        : (url == nil ? LivelyBrand.surfaceContainerLow : LivelyBrand.surfaceContainer)
+                )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .strokeBorder(
+                    isTargeted.wrappedValue || (url == nil && !isValidating.wrappedValue)
+                        ? LivelyBrand.outline
+                        : LivelyBrand.outlineVariant,
+                    style: StrokeStyle(lineWidth: 1, dash: url == nil && !isValidating.wrappedValue ? [6, 4] : [])
+                )
+        )
+        .contentShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+        .animation(reduceMotion ? nil : LivelyBrand.Motion.fast, value: isTargeted.wrappedValue)
+    }
 
-    @ViewBuilder
     private var progressView: some View {
         ProgressView()
             .controlSize(.small)
-            .frame(maxWidth: .infinity, minHeight: 80)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    @ViewBuilder
     private func activeVideoView(url: URL) -> some View {
-        VStack(spacing: LivelyBrand.Spacing.sm) {
-            ZStack(alignment: .topTrailing) {
-                Button {
-                    onFilePick()
-                } label: {
-                    VideoThumbnailView(url: url)
-                        .contentShape(Rectangle())
-                        .overlay(alignment: .bottomLeading) {
-                            Text("Click to change")
-                                .font(LivelyBrand.Typography.badge)
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, LivelyBrand.Spacing.xxs)
-                                .padding(.vertical, LivelyBrand.Spacing.tiny)
-                                .background(LivelyBrand.overlayBackground)
-                                .clipShape(.rect(cornerRadius: LivelyBrand.Radius.sm))
-                                .padding(LivelyBrand.Spacing.xxs)
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Change video for \(title.isEmpty ? "Wallpaper" : title)")
-                .accessibilityHint("Double tap to open the file picker and select a new video")
-                
+        ZStack(alignment: .topTrailing) {
+            Button {
+                onFilePick()
+            } label: {
+                VideoThumbnailView(url: url, height: 1000, cornerRadius: 0, showLabels: false)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .colorMultiply(batteryMessage == nil ? Color.white : Color(white: 0.75))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Change video for \(title.isEmpty ? "Wallpaper" : title)")
+            .accessibilityHint("Opens the file picker")
+
+            if batteryMessage == nil {
                 Button {
                     onClear()
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, LivelyBrand.clearButtonBackground)
-                        .font(LivelyBrand.Typography.iconSmall)
-                        .padding(LivelyBrand.Spacing.xxs)
-                        .contentShape(Circle())
+                    PhIcon(systemName: "xmark", size: 16)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                        .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
+                        .background(LivelyBrand.surfaceContainerLowest, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                        )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScaleButtonStyle())
+                .padding(LivelyBrand.Spacing.sm)
                 .help("Clear this video")
                 .accessibilityLabel("Remove video")
-            }
-            .frame(height: 90)
-            .clipShape(.rect(cornerRadius: LivelyBrand.Radius.sm))
-            
-            HStack {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(LivelyBrand.primary)
-                    .font(LivelyBrand.Typography.caption)
-                Text(url.lastPathComponent)
-                    .font(LivelyBrand.Typography.body.weight(.medium))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            .padding(.horizontal, LivelyBrand.Spacing.sm)
-            .padding(.vertical, LivelyBrand.Spacing.xs)
-
-            if !title.isEmpty {
-                Text(title)
-                    .font(LivelyBrand.Typography.caption)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
             }
         }
     }
@@ -832,112 +1122,139 @@ private struct DropZoneView: View {
         Button {
             onFilePick()
         } label: {
-            VStack(spacing: LivelyBrand.Spacing.xxs) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(LivelyBrand.Typography.iconLarge)
-                    .foregroundStyle(Color(nsColor: .systemOrange))
-                Text(title.isEmpty ? "File missing — click to reselect" : "\(title): file missing — reselect")
-                    .font(LivelyBrand.Typography.caption)
-                    .foregroundStyle(LivelyBrand.mutedForeground)
+            VStack(spacing: LivelyBrand.Spacing.sm) {
+                PhIcon(systemName: "exclamationmark.triangle", size: 16)
+                    .foregroundStyle(LivelyBrand.tertiary)
+                Text(title.isEmpty ? "File missing. Choose the video again." : "\(title): file missing. Choose the video again.")
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .multilineTextAlignment(.center)
+                Text("Reselect")
+                    .font(LivelyBrand.Typography.labelMd)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                    .padding(.horizontal, LivelyBrand.Spacing.md)
+                    .frame(minHeight: LivelyBrand.Spacing.controlMin)
+                    .background(
+                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                            .fill(LivelyBrand.surfaceContainerLowest)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                            .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                    )
             }
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 80)
+            .padding(LivelyBrand.Spacing.lg)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.plain)
     }
 
-    @ViewBuilder
+    private var isStageEmpty: Bool { title.isEmpty }
+
     private var emptyPlaceholderView: some View {
-        Button {
-            onFilePick()
-        } label: {
-            VStack(spacing: LivelyBrand.Spacing.xxs) {
-                Group {
-                    if !reduceMotion {
-                        Image(systemName: isTargeted.wrappedValue ? "arrow.down.circle.fill" : icon)
-                            .symbolEffect(.pulse, value: isTargeted.wrappedValue)
-                            .contentTransition(.symbolEffect(.replace))
-                    } else {
-                        Image(systemName: isTargeted.wrappedValue ? "arrow.down.circle.fill" : icon)
-                    }
-                }
-                .font(LivelyBrand.Typography.iconLarge)
-                .foregroundStyle(isTargeted.wrappedValue ? LivelyBrand.primary : LivelyBrand.mutedForeground)
+        VStack(spacing: LivelyBrand.Spacing.md) {
+            VStack(spacing: LivelyBrand.Spacing.md) {
+                PhIcon(
+                    systemName: isTargeted.wrappedValue ? "arrow.down.circle" : (isStageEmpty ? "video" : icon),
+                    size: isStageEmpty ? 32 : 16
+                )
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
 
                 if isTargeted.wrappedValue {
                     Text("Drop here")
-                        .font(LivelyBrand.Typography.caption)
-                        .foregroundStyle(LivelyBrand.foreground)
-                        .transition(.opacity)
-                } else if title.isEmpty {
-                    Text("Drop a video, or click to browse")
-                        .font(LivelyBrand.Typography.caption)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                } else {
-                    VStack(spacing: 2) {
-                        Text(title)
-                            .font(LivelyBrand.Typography.caption.weight(.semibold))
-                            .foregroundStyle(LivelyBrand.foreground)
-                        Text("Drop a video, or click to browse")
-                            .font(LivelyBrand.Typography.footnote)
-                            .foregroundStyle(LivelyBrand.mutedForeground)
+                        .font(LivelyBrand.Typography.title)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                } else if isStageEmpty {
+                    VStack(spacing: LivelyBrand.Spacing.xs) {
+                        Text("No wallpaper assigned")
+                            .font(LivelyBrand.Typography.title)
+                            .foregroundStyle(LivelyBrand.onSurface)
+                        Text("Pick a loop from Quick Assign on the right, or mirror Display 1.")
+                            .font(LivelyBrand.Typography.bodySm)
+                            .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: 360)
                     }
+                } else {
+                    Text(title)
+                        .font(LivelyBrand.Typography.title)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                    Text("Drop a video here, or choose a file.")
+                        .font(LivelyBrand.Typography.bodySm)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                        .multilineTextAlignment(.center)
+                    Text("Choose Video")
+                        .font(LivelyBrand.Typography.labelMd)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                        .padding(.horizontal, LivelyBrand.Spacing.md)
+                        .frame(minHeight: LivelyBrand.Spacing.controlMin)
+                        .background(
+                            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                                .fill(LivelyBrand.surfaceContainerLowest)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
+                                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+                        )
                 }
             }
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 80)
-            .overlay {
-                if isTargeted.wrappedValue && !reduceMotion {
-                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                        .stroke(
-                            AngularGradient(
-                                colors: [
-                                    LivelyBrand.primary,
-                                    LivelyBrand.primarySoft,
-                                    LivelyBrand.primary.opacity(0.4),
-                                    LivelyBrand.primarySoft,
-                                    LivelyBrand.primary
-                                ],
-                                center: .center,
-                                angle: .degrees(auroraRotation)
-                            ),
-                            lineWidth: 2
-                        )
-                        .onChange(of: isTargeted.wrappedValue) { _, targeted in
-                            if targeted && !reduceMotion {
-                                auroraRotation = 0
-                                withAnimation(.linear(duration: 1.8).repeatForever(autoreverses: false)) {
-                                    auroraRotation = 360
-                                }
-                            } else {
-                                withAnimation(nil) { auroraRotation = 0 }
-                            }
-                        }
-                        .onAppear {
-                            guard isTargeted.wrappedValue, !reduceMotion else {
-                                auroraRotation = 0
-                                return
-                            }
-                            auroraRotation = 0
-                            withAnimation(.linear(duration: 1.8).repeatForever(autoreverses: false)) {
-                                auroraRotation = 360
-                            }
-                        }
-                        .onDisappear {
-                            withAnimation(nil) { auroraRotation = 0 }
-                        }
-                } else {
-                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-                        .foregroundStyle(
-                            isTargeted.wrappedValue
-                                ? LivelyBrand.primary.opacity(0.68)
-                                : LivelyBrand.border.opacity(0.52)
-                        )
-                }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onFilePick)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(isStageEmpty ? "No wallpaper assigned" : title)
+            .accessibilityHint("Opens the file picker")
+            .accessibilityAction(named: "Choose Video", onFilePick)
+
+            if showsMirror && !isTargeted.wrappedValue {
+                LivelySecondaryButton(title: "Mirror Display 1", systemImage: "square.on.square", action: onMirror)
             }
         }
-        .buttonStyle(.plain)
+        .padding(LivelyBrand.Spacing.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct BatteryPauseCard: View {
+    let message: String
+    let reduceMotion: Bool
+    let onAdjustLimit: () -> Void
+    let onResumeAnyway: () -> Void
+
+    var body: some View {
+        VStack(spacing: LivelyBrand.Spacing.md) {
+            PhIcon(systemName: "battery.25percent", size: 16)
+                .foregroundStyle(LivelyBrand.tertiary)
+                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
+                .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
+                .accessibilityHidden(true)
+
+            VStack(spacing: LivelyBrand.Spacing.xs) {
+                Text("Paused to save battery")
+                    .font(LivelyBrand.Typography.title)
+                    .foregroundStyle(LivelyBrand.onSurface)
+                Text(message)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack(spacing: LivelyBrand.Spacing.sm) {
+                LivelySecondaryButton(title: "Adjust Limit", action: onAdjustLimit)
+                LivelyPrimaryButton(title: "Resume Anyway", systemImage: "play.fill", action: onResumeAnyway)
+            }
+        }
+        .padding(LivelyBrand.Spacing.lg)
+        .frame(maxWidth: 360)
+        .background(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.xl)
+                .fill(LivelyBrand.surfaceContainerLowest)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.xl)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+        )
+        .accessibilityElement(children: .contain)
     }
 }
