@@ -29,6 +29,7 @@ Lively plays a video behind your desktop icons. Pick one for each screen and eac
 - **A library.** Add a video once, use it anywhere.
 - **Kind to your battery.** At 25% it pauses, the battery drains on screen and turns amber. Plug in and it plays again.
 - **Quick switching.** Change wallpaper from the menu bar.
+- **Shuffle.** Let the library change your wallpaper on a timer.
 
 Want something to start with? Run `./scripts/get-starter-videos.sh` for six free nature clips (needs ffmpeg) ([credits](docs/VIDEO_CREDITS.md)).
 
@@ -83,7 +84,7 @@ If a video file goes missing, that screen shows your normal desktop picture.
 - **Not App Store:** needs desktop-layer access the sandbox does not allow
 - **Not notarized:** clear quarantine once after download (see Install)
 - **Spaces** are told apart by their macOS desktop picture. Two Spaces on the same display with the same desktop picture share one clip.
-- **No playlists or schedules** yet
+- **No playlists** yet (the library can shuffle on a timer)
 - **Updates:** banner can open Releases; no auto-install
 
 ## Build from source
