@@ -171,8 +171,8 @@ public struct MenuBarPopoverView: View {
                 .foregroundStyle(LivelyBrand.onSurface)
                 .lineLimit(1)
             Spacer(minLength: LivelyBrand.Spacing.xs)
-            LivelyPrimaryButton(title: "Update") {
-                updateChecker.openReleasePage()
+            LivelyPrimaryButton(title: "Update & Relaunch") {
+                Task { await UpdateInstaller.shared.installAndRelaunch() }
             }
             LivelyIconButton(systemImage: "xmark", help: "Remind me later") {
                 hideUpdate = true

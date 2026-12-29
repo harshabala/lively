@@ -16,6 +16,8 @@ public final class UpdateChecker: ObservableObject {
 
     @Published public private(set) var availableVersion: String?
     @Published public private(set) var releaseURL: URL?
+    /// The downloadable app for the available release, when GitHub lists one with a checksum.
+    private(set) var asset: Asset?
     @Published public private(set) var lastChecked: Date?
     @Published public private(set) var isChecking = false
     @Published public private(set) var lastError: String?
@@ -98,11 +100,13 @@ public final class UpdateChecker: ObservableObject {
         let remote = Self.normalizedVersion(release.tag)
         if Self.isVersion(remote, newerThan: currentVersion) {
             availableVersion = remote
+            asset = release.asset
             releaseURL = release.htmlURL.flatMap { Self.isTrustedGitHubURL($0) ? $0 : nil } ?? releasesPage
             LivelyLogger.updater.info("Update available: \(release.tag) (you have \(self.currentVersion))")
         } else {
             availableVersion = nil
             releaseURL = nil
+            asset = nil
             LivelyLogger.updater.info("Lively is up to date (\(self.currentVersion))")
         }
     }
@@ -117,6 +121,12 @@ public final class UpdateChecker: ObservableObject {
     struct Release: Equatable {
         let tag: String
         let htmlURL: URL?
+        var asset: Asset? = nil
+    }
+
+    struct Asset: Equatable {
+        let url: URL
+        let sha256: String
     }
 
     /// Decodes the subset of the GitHub release payload we use. Returns nil for
@@ -129,7 +139,14 @@ public final class UpdateChecker: ObservableObject {
             numericComponents(normalizedVersion(tag)).first != nil
         else { return nil }
         let html = (json["html_url"] as? String).flatMap(URL.init(string:))
-        return Release(tag: tag, htmlURL: html)
+        let asset = (json["assets"] as? [[String: Any]] ?? []).lazy.compactMap { entry -> Asset? in
+            guard let name = entry["name"] as? String, name.hasSuffix("-macOS.zip"),
+                  let digest = entry["digest"] as? String, digest.hasPrefix("sha256:"),
+                  let url = (entry["browser_download_url"] as? String).flatMap(URL.init(string:)),
+                  isTrustedGitHubURL(url) else { return nil }
+            return Asset(url: url, sha256: String(digest.dropFirst("sha256:".count)))
+        }.first
+        return Release(tag: tag, htmlURL: html, asset: asset)
     }
 
     /// "v1.2.0" → "1.2.0"; trims whitespace and a leading v/V.

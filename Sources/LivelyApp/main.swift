@@ -129,8 +129,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         AppPreferences.applyAppAppearance(AppPreferences.shared.appearance)
 
         let perfMode = PerfHarness.Request.parse().mode
-        if AppPreferences.shared.checkForUpdates && perfMode == .off {
-            Task { await UpdateChecker.shared.checkIfEnabled() }
+        if perfMode == .off {
+            // Lively stays running for days, so check again daily.
+            Task {
+                while !Task.isCancelled {
+                    await UpdateChecker.shared.checkIfEnabled()
+                    try? await Task.sleep(for: .seconds(86_400))
+                }
+            }
         }
     }
 

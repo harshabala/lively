@@ -10,6 +10,8 @@
 
 **Your Mac, but it moves.**
 
+Why I made it: every time I open my computer, I want to relive an inspiring speech, a great product presentation or a SpaceX launch. It keeps me curious.
+
 Lively plays a video behind your desktop icons. Pick one for each screen and each Space. It lives in the menu bar, works offline and needs no account.
 
 ![Lively showing a video on a display](docs/screenshots/displays-light.png)
@@ -27,7 +29,7 @@ Lively plays a video behind your desktop icons. Pick one for each screen and eac
 - **One video per screen.** Each display and Space can have its own.
 - **Light and Dark.** Show one video by day and another at night.
 - **A library.** Add a video once, use it anywhere.
-- **Kind to your battery.** At 25% it pauses, the battery drains on screen and turns amber. Plug in and it plays again.
+- **Kind to your battery.** Below your chosen level it pauses, the battery drains on screen and turns amber. Plug in and it plays again.
 - **Quick switching.** Change wallpaper from the menu bar.
 - **Shuffle.** Let the library change your wallpaper on a timer.
 
@@ -74,7 +76,7 @@ If a video file goes missing, that screen shows your normal desktop picture.
 |---|---|
 | Platform | macOS 14+ |
 | Stack | Native Swift. No third-party libraries. |
-| Privacy | Offline by default. Optional GitHub update check only if you turn it on. |
+| Privacy | Works offline. Checks GitHub for updates once a day; you can turn that off. |
 | License | [MIT](LICENSE) |
 
 ## Limits
@@ -85,7 +87,7 @@ If a video file goes missing, that screen shows your normal desktop picture.
 - **Not notarized:** clear quarantine once after download (see Install)
 - **Spaces** are told apart by their macOS desktop picture. Two Spaces on the same display with the same desktop picture share one clip.
 - **No playlists** yet (the library can shuffle on a timer)
-- **Updates:** banner can open Releases; no auto-install
+- **Updates:** Lively offers **Update & Relaunch**; nothing installs without your click
 
 ## Build from source
 
@@ -117,7 +119,7 @@ Release packaging lives in `scripts/release.sh` (`--dry-run` builds without publ
 
 ## Privacy
 
-Assignments stay on your Mac. Security-scoped bookmarks remember the files you chose. No analytics. Lively makes no network requests unless you turn on **Check for Updates** (off by default), which asks the GitHub Releases API for the latest version at launch. Note: Lively is not sandboxed (it has to draw below the desktop icons), so this is a promise kept by the code rather than enforced by an entitlement.
+Assignments stay on your Mac. Security-scoped bookmarks remember the files you chose. No analytics. The only network use is **Check for Updates** (on by default, can be turned off), which asks GitHub once a day for the latest version and downloads it only when you click Update & Relaunch. Note: Lively is not sandboxed (it has to draw below the desktop icons), so this is a promise kept by the code rather than enforced by an entitlement.
 
 Full policy: [PRIVACY.md](PRIVACY.md). Problems? Settings > Logs > Download Logs creates a redacted report (no file paths) you can attach to an issue.
 

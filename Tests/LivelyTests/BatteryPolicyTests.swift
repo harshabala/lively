@@ -15,10 +15,10 @@ struct BatteryPolicyTests {
         #expect(d.isForcedFloor == false)
     }
 
-    @Test func forcedFloorAtOrBelow25() {
+    @Test func forcedFloorAtOrBelow10() {
         let d = WallpaperController.batteryPauseDecision(
             isOnBattery: true,
-            level: 25,
+            level: 10,
             pauseEnabled: false,
             threshold: 50
         )
@@ -27,7 +27,7 @@ struct BatteryPolicyTests {
 
         let below = WallpaperController.batteryPauseDecision(
             isOnBattery: true,
-            level: 12,
+            level: 4,
             pauseEnabled: false,
             threshold: 50
         )
@@ -66,7 +66,7 @@ struct BatteryPolicyTests {
     }
 
     @Test func clampThresholdRespectsFloor() {
-        #expect(AppPreferences.clampThreshold(10) == 25)
+        #expect(AppPreferences.clampThreshold(5) == 10)
         #expect(AppPreferences.clampThreshold(35) == 35)
         #expect(AppPreferences.clampThreshold(120) == 100)
     }

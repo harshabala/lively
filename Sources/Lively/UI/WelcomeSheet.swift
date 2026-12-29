@@ -139,7 +139,7 @@ struct WelcomeSheet: View {
             feature(
                 icon: "battery-charging",
                 title: "Thermal Aware",
-                detail: "Pauses below 25% battery or in fullscreen."
+                detail: "Pauses on low battery or in fullscreen."
             )
         }
     }

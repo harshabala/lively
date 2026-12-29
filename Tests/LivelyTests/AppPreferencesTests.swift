@@ -10,27 +10,20 @@ struct AppPreferencesTests {
         return (UserDefaults(suiteName: suite)!, suite)
     }
 
-    @Test func updateCheckIsOffOnFreshInstall() {
+    @Test func updateCheckIsOnByDefault() {
+        let (defaults, suite) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(AppPreferences(defaults: defaults).checkForUpdates == true)
+    }
+
+    @Test func turningUpdateChecksOffSticks() {
         let (defaults, suite) = makeDefaults()
         defer { defaults.removePersistentDomain(forName: suite) }
 
         let prefs = AppPreferences(defaults: defaults)
-        #expect(prefs.checkForUpdates == false)
-    }
-
-    @Test func legacyDefaultOnIsResetOnceThenRespected() {
-        let (defaults, suite) = makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suite) }
-
-        // Builds ≤ 1.2.0 wrote `true` as the first-launch default.
-        defaults.set(true, forKey: "prefs.checkForUpdates")
-        let migrated = AppPreferences(defaults: defaults)
-        #expect(migrated.checkForUpdates == false)
-
-        // After migration an explicit opt-in sticks across launches.
-        migrated.checkForUpdates = true
-        let relaunched = AppPreferences(defaults: defaults)
-        #expect(relaunched.checkForUpdates == true)
+        prefs.checkForUpdates = false
+        #expect(AppPreferences(defaults: defaults).checkForUpdates == false)
     }
 
     @Test func unknownEnumValuesFallBackToDefaults() {
@@ -86,7 +79,7 @@ struct ResetDataTests {
         let fresh = AppPreferences(defaults: UserDefaults(suiteName: freshSuite)!)
         #expect(prefs.pauseOnBattery == fresh.pauseOnBattery)
         #expect(prefs.batteryPauseThreshold == fresh.batteryPauseThreshold)
-        #expect(prefs.checkForUpdates == false)
+        #expect(prefs.checkForUpdates == true)
         #expect(prefs.playbackQuality == fresh.playbackQuality)
         #expect(prefs.loopBehavior == fresh.loopBehavior)
         #expect(prefs.hardwareDecoding == fresh.hardwareDecoding)

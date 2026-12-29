@@ -13,9 +13,9 @@ public final class AppPreferences: ObservableObject {
     public static let shared = AppPreferences(defaults: AppSupportPaths.perfUserDefaults())
 
     /// Hard floor: wallpapers always pause on battery at or below this level.
-    nonisolated public static let forcedBatteryPausePercent: Double = 25
+    nonisolated public static let forcedBatteryPausePercent: Double = 10
     /// User threshold range when "Pause on Battery" is enabled.
-    nonisolated public static let batteryThresholdRange: ClosedRange<Double> = 25...100
+    nonisolated public static let batteryThresholdRange: ClosedRange<Double> = 10...100
 
     // MARK: - Appearance
 
@@ -93,6 +93,32 @@ public final class AppPreferences: ObservableObject {
         }
     }
 
+    // MARK: - Frame rate on battery
+
+    public enum BatteryFrameRate: String, CaseIterable, Identifiable, Sendable {
+        case native
+        case fps60
+        case fps30
+
+        public var id: String { rawValue }
+
+        public var displayName: String {
+            switch self {
+            case .native: return "Native"
+            case .fps60: return "60 fps"
+            case .fps30: return "30 fps"
+            }
+        }
+
+        public var limit: Float? {
+            switch self {
+            case .native: return nil
+            case .fps60: return 60
+            case .fps30: return 30
+            }
+        }
+    }
+
     // MARK: - Max decode resolution
 
     public enum MaxResolution: String, CaseIterable, Identifiable, Sendable {
@@ -132,6 +158,8 @@ public final class AppPreferences: ObservableObject {
         static let pauseDuringFullscreen = "prefs.pauseDuringFullscreen"
         static let pauseWhenDisplaySleeps = "prefs.pauseWhenDisplaySleeps"
         static let menuBarOnly = "prefs.menuBarOnly"
+        static let batteryFrameRate = "prefs.batteryFrameRate"
+        static let updateCheckDefaultOn = "prefs.updateCheckDefaultOn"
         static let maxResolution = "prefs.maxResolution"
         static let frameRateCapLegacy = "prefs.frameRateCap"
         static let appearance = "prefs.appearance"
@@ -155,12 +183,12 @@ public final class AppPreferences: ObservableObject {
     }
 
     /// When true, pause wallpapers on battery once charge is at or below `batteryPauseThreshold`.
-    /// Regardless of this toggle, wallpapers always pause at or below 25% on battery.
+    /// Regardless of this toggle, wallpapers always pause at or below 10% on battery.
     @Published public var pauseOnBattery: Bool {
         didSet { defaults.set(pauseOnBattery, forKey: Keys.pauseOnBattery) }
     }
 
-    /// User-chosen threshold (25–100). Clamped to `batteryThresholdRange`.
+    /// User-chosen threshold (10–100). Clamped to `batteryThresholdRange`.
     @Published public var batteryPauseThreshold: Double {
         didSet {
             let clamped = Self.clampThreshold(batteryPauseThreshold)
@@ -200,6 +228,10 @@ public final class AppPreferences: ObservableObject {
     /// Keep Lively out of the Dock and the Command-Tab switcher.
     @Published public var menuBarOnly: Bool {
         didSet { defaults.set(menuBarOnly, forKey: Keys.menuBarOnly) }
+    }
+
+    @Published public var batteryFrameRate: BatteryFrameRate {
+        didSet { defaults.set(batteryFrameRate.rawValue, forKey: Keys.batteryFrameRate) }
     }
 
     @Published public var maxResolution: MaxResolution {
@@ -274,6 +306,12 @@ public final class AppPreferences: ObservableObject {
 
         Self.migrate(defaults)
 
+        // Update checks are now on by default. Switch existing installs on once;
+        // turning it off afterwards sticks.
+        if !defaults.bool(forKey: Keys.updateCheckDefaultOn) {
+            defaults.set(true, forKey: Keys.checkForUpdates)
+            defaults.set(true, forKey: Keys.updateCheckDefaultOn)
+        }
         self.startMinimized = defaults.bool(forKey: Keys.startMinimized)
         self.pauseOnBattery = defaults.bool(forKey: Keys.pauseOnBattery)
         self.checkForUpdates = defaults.bool(forKey: Keys.checkForUpdates)
@@ -281,6 +319,7 @@ public final class AppPreferences: ObservableObject {
         self.pauseDuringFullscreen = defaults.bool(forKey: Keys.pauseDuringFullscreen)
         self.pauseWhenDisplaySleeps = defaults.bool(forKey: Keys.pauseWhenDisplaySleeps)
         self.menuBarOnly = defaults.bool(forKey: Keys.menuBarOnly)
+        self.batteryFrameRate = defaults.string(forKey: Keys.batteryFrameRate).flatMap(BatteryFrameRate.init) ?? .native
         self.batteryPauseThreshold = Self.clampThreshold(defaults.double(forKey: Keys.batteryPauseThreshold))
         self.hasCompletedWelcome = defaults.bool(forKey: Keys.hasCompletedWelcome)
         self.hasDismissedDisplaysTip = defaults.bool(forKey: Keys.hasDismissedDisplaysTip)
@@ -322,13 +361,14 @@ public final class AppPreferences: ObservableObject {
         startMinimized = true
         pauseOnBattery = true
         batteryPauseThreshold = 35
-        checkForUpdates = false
+        checkForUpdates = true
         playbackQuality = .high
         loopBehavior = .loop
         hardwareDecoding = true
         pauseDuringFullscreen = true
         pauseWhenDisplaySleeps = true
         menuBarOnly = true
+        batteryFrameRate = .native
         maxResolution = .matchSource
         appearance = .system
         shuffleEnabled = false

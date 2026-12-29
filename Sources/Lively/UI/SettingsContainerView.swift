@@ -283,8 +283,8 @@ public struct SettingsContainerView: View {
                 .foregroundStyle(LivelyBrand.onSurface)
                 .lineLimit(1)
             Spacer(minLength: LivelyBrand.Spacing.sm)
-            LivelyPrimaryButton(title: "Update") {
-                updateChecker.openReleasePage()
+            LivelyPrimaryButton(title: "Update & Relaunch") {
+                Task { await UpdateInstaller.shared.installAndRelaunch() }
             }
             LivelyIconButton(systemImage: "xmark", help: "Remind me later") {
                 withAnimation(reduceMotion ? nil : LivelyBrand.Motion.exit) {

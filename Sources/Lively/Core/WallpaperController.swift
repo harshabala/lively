@@ -217,7 +217,29 @@ private final class WallpaperSession {
         onError(error)
     }
 
+    /// Renders at a lower frame rate on battery when the video is faster than the chosen limit.
+    private func applyFrameRateLimit(to item: AVPlayerItem?, prefs: AppPreferences) {
+        guard let item else { return }
+        guard let limit = prefs.batteryFrameRate.limit, PowerSourceMonitor.snapshot().isOnBattery else {
+            item.videoComposition = nil
+            return
+        }
+        // AVAsset is immutable once loaded; only its URL crosses into the task.
+        guard let url = (item.asset as? AVURLAsset)?.url else { return }
+        Task { @MainActor [weak item] in
+            let asset = AVURLAsset(url: url)
+            guard let track = try? await asset.loadTracks(withMediaType: .video).first,
+                  let rate = try? await track.load(.nominalFrameRate), rate > limit + 1,
+                  let composition = try? await AVMutableVideoComposition.videoComposition(withPropertiesOf: asset)
+            else { return }
+            composition.frameDuration = CMTime(value: 1, timescale: CMTimeScale(limit))
+            composition.sourceTrackIDForFrameTiming = kCMPersistentTrackID_Invalid
+            item?.videoComposition = composition
+        }
+    }
+
     private func applyPreferences(to player: AVPlayer, prefs: AppPreferences) {
+        applyFrameRateLimit(to: player.currentItem, prefs: prefs)
         player.currentItem?.preferredPeakBitRate = max(0, prefs.playbackQuality.preferredPeakBitRate)
 
         // When hardware decoding is off, cap resolution as a software-friendly budget.
@@ -539,13 +561,13 @@ public final class WallpaperController: ObservableObject {
     @Published public private(set) var isThrottled = false
     /// Banner copy for a heat pause. Says heat, not battery.
     public static let thermalPauseNotice = "Mac running hot. Lively paused until it cools down."
-    /// True when wallpapers are paused due to battery policy (threshold or hard 25% floor).
+    /// True when wallpapers are paused due to battery policy (threshold or hard 10% floor).
     @Published public private(set) var isBatteryPaused = false
     /// Current battery charge 0–100 when available; nil on desktops without a battery.
     @Published public private(set) var batteryLevelPercent: Double?
     /// True when the Mac is drawing from battery.
     @Published public private(set) var isOnBattery = false
-    /// True when pause was forced by the hard 25% floor (vs user threshold).
+    /// True when pause was forced by the hard 10% floor (vs user threshold).
     @Published public private(set) var isForcedBatteryPause = false
     /// True while the system makes wallpapers invisible anyway (display or
     /// system sleep, screen lock, screen saver, fast user switch). Playback
@@ -757,10 +779,11 @@ public final class WallpaperController: ObservableObject {
         // Quality / decode budget can soft-apply without tearing down AVPlayers.
         preferences.$playbackQuality
             .combineLatest(preferences.$hardwareDecoding, preferences.$maxResolution, preferences.$pauseDuringFullscreen)
+            .combineLatest(preferences.$batteryFrameRate)
             .dropFirst()
             // @Published fires before the value is stored; hop so sessions read the new one.
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _, _, _, _ in
+            .sink { [weak self] _, _ in
                 guard let self else { return }
                 self.sessionManager.allSessions.values.forEach {
                     $0.applyPlaybackPreferences(self.preferences)
@@ -785,6 +808,10 @@ public final class WallpaperController: ObservableObject {
     }
 
     private func refreshBatteryState() {
+        // Plugging in or unplugging changes the frame rate limit.
+        if preferences.batteryFrameRate != .native {
+            sessionManager.allSessions.values.forEach { $0.applyPlaybackPreferences(preferences) }
+        }
         let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         if lowPower != isLowPowerMode {
             isLowPowerMode = lowPower
@@ -827,7 +854,7 @@ public final class WallpaperController: ObservableObject {
             if decision.shouldPause {
                 let pct = snap.levelPercent.map { String(format: "%.0f%%" , $0) } ?? "unknown"
                 if decision.isForcedFloor {
-                    LivelyLogger.wallpaper.info("Paused wallpapers — battery at \(pct) (hard floor 25%)")
+                    LivelyLogger.wallpaper.info("Paused wallpapers — battery at \(pct) (hard floor 10%)")
                 } else {
                     LivelyLogger.wallpaper.info("Paused wallpapers — battery at \(pct) (threshold \(Int(preferences.batteryPauseThreshold))%)")
                 }
@@ -839,7 +866,7 @@ public final class WallpaperController: ObservableObject {
 
     /// Battery pause policy:
     /// - On AC: never pause for battery.
-    /// - On battery at/below 25%: always pause (forced floor).
+    /// - On battery at/below 10%: always pause (forced floor).
     /// - On battery with "Pause on Battery" on: pause when level ≤ user threshold.
     nonisolated static func batteryPauseDecision(
         isOnBattery: Bool,

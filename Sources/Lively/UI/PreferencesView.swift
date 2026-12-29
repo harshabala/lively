@@ -238,7 +238,7 @@ public struct PreferencesView: View {
                 rowDivider()
                 toggleRow(
                     title: "Check for Updates",
-                    subtitle: "Look for a newer GitHub release when Lively launches.",
+                    subtitle: "Ask GitHub once a day if there is a new version.",
                     isOn: $preferences.checkForUpdates
                 )
             }
@@ -301,6 +301,17 @@ public struct PreferencesView: View {
         VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
             tonalSection {
                 batterySaverBlock
+                rowDivider()
+                labeledControl(
+                    title: "Frame Rate on Battery",
+                    subtitle: "Limit faster videos when unplugged. Videos already at or below the limit don't change."
+                ) {
+                    segmentedControl(
+                        selection: $preferences.batteryFrameRate,
+                        options: AppPreferences.BatteryFrameRate.allCases.map { ($0, $0.displayName) },
+                        label: "Frame Rate on Battery"
+                    )
+                }
                 rowDivider()
                 toggleRow(
                     title: "Pause During Fullscreen Apps",
