@@ -27,6 +27,7 @@ private final class WallpaperSession {
     private var isReady = false
     private var wantsPlayback = false
     private var isOccluded = false
+    private var hiddenByWindows: Bool { isOccluded && AppPreferences.shared.pauseDuringFullscreen }
     private var audioSettings: (isMuted: Bool, volume: Float) = (true, 0)
     /// Still frame shown while the player is released (cold pause).
     private let posterLayer = CALayer()
@@ -89,7 +90,7 @@ private final class WallpaperSession {
         if url == currentURL, player == nil, hasPoster {
             // Released (cold pause): rebuild only once decoding is wanted again.
             guard ColdPausePolicy.shouldRebuild(
-                shouldDecode: WallpaperPlaybackPolicy.shouldDecode(wantsPlayback: wantsPlayback, isOccluded: isOccluded),
+                shouldDecode: WallpaperPlaybackPolicy.shouldDecode(wantsPlayback: wantsPlayback, isOccluded: hiddenByWindows),
                 playerExists: false
             ) else { return }
             PerfSignposts.interval(PerfSignposts.playerBuild) {
@@ -233,6 +234,8 @@ private final class WallpaperSession {
     }
 
     func applyPlaybackPreferences(_ prefs: AppPreferences = .shared) {
+        // Turning the full-screen pause on or off takes effect right away.
+        updatePlaybackRate()
         guard let player else { return }
         applyPreferences(to: player, prefs: prefs)
     }
@@ -302,7 +305,7 @@ private final class WallpaperSession {
     /// idle player is kept or released after a grace period.
     private func updatePlaybackRate() {
         guard let player else { return }
-        if WallpaperPlaybackPolicy.shouldDecode(wantsPlayback: wantsPlayback, isOccluded: isOccluded) {
+        if WallpaperPlaybackPolicy.shouldDecode(wantsPlayback: wantsPlayback, isOccluded: hiddenByWindows) {
             cancelRelease()
             player.play()
         } else {
@@ -338,7 +341,7 @@ private final class WallpaperSession {
         let image = await Self.posterImage(for: item.asset, at: idlePlayer.currentTime())
         releaseTask = nil
         guard ColdPausePolicy.shouldRelease(
-            shouldDecode: WallpaperPlaybackPolicy.shouldDecode(wantsPlayback: wantsPlayback, isOccluded: isOccluded),
+            shouldDecode: WallpaperPlaybackPolicy.shouldDecode(wantsPlayback: wantsPlayback, isOccluded: hiddenByWindows),
             playerExists: player === idlePlayer,
             hasPosterFrame: image != nil
         ), let image else { return }
@@ -753,9 +756,11 @@ public final class WallpaperController: ObservableObject {
 
         // Quality / decode budget can soft-apply without tearing down AVPlayers.
         preferences.$playbackQuality
-            .combineLatest(preferences.$hardwareDecoding, preferences.$maxResolution)
+            .combineLatest(preferences.$hardwareDecoding, preferences.$maxResolution, preferences.$pauseDuringFullscreen)
             .dropFirst()
-            .sink { [weak self] _, _, _ in
+            // @Published fires before the value is stored; hop so sessions read the new one.
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _, _, _, _ in
                 guard let self else { return }
                 self.sessionManager.allSessions.values.forEach {
                     $0.applyPlaybackPreferences(self.preferences)
@@ -876,7 +881,8 @@ public final class WallpaperController: ObservableObject {
         }
 
         observe(workspace, NSWorkspace.screensDidSleepNotification) { [weak self] in
-            self?.setSystemSuspension(.displaysAsleep, active: true)
+            guard let self, self.preferences.pauseWhenDisplaySleeps else { return }
+            self.setSystemSuspension(.displaysAsleep, active: true)
         }
         observe(workspace, NSWorkspace.screensDidWakeNotification) { [weak self] in
             self?.setSystemSuspension(.displaysAsleep, active: false)

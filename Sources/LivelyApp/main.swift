@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import LivelyCore
 
@@ -25,6 +26,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     )
 
     private let runMarker = RunMarker.default
+    private var dockPolicyObservation: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         PerfSignposts.interval(PerfSignposts.launch) {
@@ -32,8 +34,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
                 LogStore.shared.previousRunEndedUncleanly = true
                 LivelyLogger.config.error("Previous run ended unexpectedly (crash, force quit or power loss)")
             }
-            // Background-only process — no Dock icon
-            NSApp.setActivationPolicy(.accessory)
+            // Menu bar only unless the user asked for a Dock icon. Applies changes live.
+            dockPolicyObservation = AppPreferences.shared.$menuBarOnly.sink { menuBarOnly in
+                NSApp.setActivationPolicy(menuBarOnly ? .accessory : .regular)
+            }
 
             // Warm up the controller (triggers initial wallpaper load for all screens)
             _ = wallpaperController

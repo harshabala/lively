@@ -241,6 +241,9 @@ private struct StarshipPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ViewState private var panning = false
 
+    static let artwork = Bundle.module.url(forResource: "starship_catch", withExtension: "jpg")
+        .flatMap { NSImage(contentsOf: $0) }
+
     var body: some View {
         ZStack {
             LinearGradient(
@@ -253,6 +256,13 @@ private struct StarshipPreview: View {
                 endPoint: .bottom
             )
             .scaleEffect(reduceMotion ? 1 : (panning ? 1.03 : 1))
+
+            if let art = StarshipPreview.artwork {
+                Color.clear
+                    .overlay { Image(nsImage: art).resizable().aspectRatio(contentMode: .fill) }
+                    .scaleEffect(reduceMotion ? 1 : (panning ? 1.03 : 1))
+                    .accessibilityLabel("Starship descending into the launch tower")
+            }
 
             TwinkleField(stars: WelcomeSheet.previewStars)
                 .allowsHitTesting(false)
@@ -276,8 +286,9 @@ private struct StarshipPreview: View {
             }
             .padding(LivelyBrand.Spacing.md)
         }
-        .aspectRatio(16 / 9, contentMode: .fit)
+        .aspectRatio(2.3, contentMode: .fit)
         .frame(maxWidth: .infinity)
+        .clipped()
         .clipShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg, style: .continuous)

@@ -114,6 +114,7 @@ public struct DisplaysView: View {
                     canMirrorPrimary: canMirror,
                     onMirrorPrimary: { mirrorFirstDisplay(onto: space) }
                 )
+                metricsFooter
             }
             .padding(LivelyBrand.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)

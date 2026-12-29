@@ -214,6 +214,12 @@ public struct PreferencesView: View {
                 )
                 rowDivider()
                 toggleRow(
+                    title: "Menu Bar Only Mode",
+                    subtitle: "Keep Lively out of the Dock and Command-Tab switcher.",
+                    isOn: $preferences.menuBarOnly
+                )
+                rowDivider()
+                toggleRow(
                     title: "Start Minimized",
                     subtitle: "Open in the menu bar without showing this window.",
                     isOn: $preferences.startMinimized
@@ -295,6 +301,18 @@ public struct PreferencesView: View {
         VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
             tonalSection {
                 batterySaverBlock
+                rowDivider()
+                toggleRow(
+                    title: "Pause During Fullscreen Apps",
+                    subtitle: "Suspend desktop rendering when another app covers the screen.",
+                    isOn: $preferences.pauseDuringFullscreen
+                )
+                rowDivider()
+                toggleRow(
+                    title: "Pause When Display Sleeps",
+                    subtitle: "Stop video decoding when displays sleep.",
+                    isOn: $preferences.pauseWhenDisplaySleeps
+                )
                 rowDivider()
                 labeledControl(
                     title: "Playback Quality",

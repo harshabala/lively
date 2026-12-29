@@ -129,6 +129,9 @@ public final class AppPreferences: ObservableObject {
         static let playbackQuality = "prefs.playbackQuality"
         static let loopBehavior = "prefs.loopBehavior"
         static let hardwareDecoding = "prefs.hardwareDecoding"
+        static let pauseDuringFullscreen = "prefs.pauseDuringFullscreen"
+        static let pauseWhenDisplaySleeps = "prefs.pauseWhenDisplaySleeps"
+        static let menuBarOnly = "prefs.menuBarOnly"
         static let maxResolution = "prefs.maxResolution"
         static let frameRateCapLegacy = "prefs.frameRateCap"
         static let appearance = "prefs.appearance"
@@ -183,6 +186,20 @@ public final class AppPreferences: ObservableObject {
 
     @Published public var hardwareDecoding: Bool {
         didSet { defaults.set(hardwareDecoding, forKey: Keys.hardwareDecoding) }
+    }
+
+    /// Stop decoding while a full-screen or covering window hides the wallpaper.
+    @Published public var pauseDuringFullscreen: Bool {
+        didSet { defaults.set(pauseDuringFullscreen, forKey: Keys.pauseDuringFullscreen) }
+    }
+
+    @Published public var pauseWhenDisplaySleeps: Bool {
+        didSet { defaults.set(pauseWhenDisplaySleeps, forKey: Keys.pauseWhenDisplaySleeps) }
+    }
+
+    /// Keep Lively out of the Dock and the Command-Tab switcher.
+    @Published public var menuBarOnly: Bool {
+        didSet { defaults.set(menuBarOnly, forKey: Keys.menuBarOnly) }
     }
 
     @Published public var maxResolution: MaxResolution {
@@ -241,6 +258,9 @@ public final class AppPreferences: ObservableObject {
         seedDefault(Keys.startMinimized, true)
         seedDefault(Keys.pauseOnBattery, true)
         seedDefault(Keys.hardwareDecoding, true)
+        seedDefault(Keys.pauseDuringFullscreen, true)
+        seedDefault(Keys.pauseWhenDisplaySleeps, true)
+        seedDefault(Keys.menuBarOnly, true)
         seedDefault(Keys.batteryPauseThreshold, 35.0)
         seedDefault(Keys.shuffleEnabled, false)
         seedDefault(Keys.shuffleCadence, ShuffleCadence.thirtyMinutes.rawValue)
@@ -258,6 +278,9 @@ public final class AppPreferences: ObservableObject {
         self.pauseOnBattery = defaults.bool(forKey: Keys.pauseOnBattery)
         self.checkForUpdates = defaults.bool(forKey: Keys.checkForUpdates)
         self.hardwareDecoding = defaults.bool(forKey: Keys.hardwareDecoding)
+        self.pauseDuringFullscreen = defaults.bool(forKey: Keys.pauseDuringFullscreen)
+        self.pauseWhenDisplaySleeps = defaults.bool(forKey: Keys.pauseWhenDisplaySleeps)
+        self.menuBarOnly = defaults.bool(forKey: Keys.menuBarOnly)
         self.batteryPauseThreshold = Self.clampThreshold(defaults.double(forKey: Keys.batteryPauseThreshold))
         self.hasCompletedWelcome = defaults.bool(forKey: Keys.hasCompletedWelcome)
         self.hasDismissedDisplaysTip = defaults.bool(forKey: Keys.hasDismissedDisplaysTip)
@@ -303,6 +326,9 @@ public final class AppPreferences: ObservableObject {
         playbackQuality = .high
         loopBehavior = .loop
         hardwareDecoding = true
+        pauseDuringFullscreen = true
+        pauseWhenDisplaySleeps = true
+        menuBarOnly = true
         maxResolution = .matchSource
         appearance = .system
         shuffleEnabled = false
