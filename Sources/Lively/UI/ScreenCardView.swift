@@ -67,7 +67,8 @@ struct ScreenCardView: View {
 
     /// "filename · 60 fps" when media facts exist; filename alone otherwise.
     private var wallpaperMeta: String? {
-        guard let wallpaperFileName else { return nil }
+        // Library copies have code-like file names, so show only the frame rate for them.
+        guard let wallpaperFileName else { return mediaRateLabel }
         if let mediaRateLabel {
             return "\(wallpaperFileName) · \(mediaRateLabel)"
         }
