@@ -9,12 +9,24 @@ struct ScreenSetupPreviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                    Text("Screen Setup")
+                        .font(LivelyBrand.Typography.label)
+                        .foregroundStyle(LivelyBrand.onSurface)
+                    Text("Connected macOS displays and active wallpaper assignments.")
+                        .font(LivelyBrand.Typography.bodySm)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                }
+                Spacer(minLength: LivelyBrand.Spacing.sm)
+                LivelySecondaryButton(title: "Detect Displays") { spaceMonitor.refresh() }
+            }
             if spaceMonitor.screenSpaces.isEmpty {
                 emptyState
             } else {
                 displayMap
                     .frame(maxWidth: .infinity)
-                    .frame(height: 200)
+                    .frame(height: 140)
                     .padding(LivelyBrand.Spacing.md)
                     .background(
                         RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
@@ -24,13 +36,16 @@ struct ScreenSetupPreviewView: View {
                         RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
                             .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
                     )
-
-                LivelyPrimaryButton(title: "Open Displays", systemImage: "display", action: onManageDisplay)
-                    .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
-                    .accessibilityLabel("Open Displays to assign wallpapers")
-                    .accessibilityHint("Switches to the Displays tab")
+                    .onTapGesture(perform: onManageDisplay)
+                    .accessibilityHint("Opens Displays to assign wallpapers")
             }
         }
+        .padding(LivelyBrand.Spacing.lg)
+        .background(LivelyBrand.surfaceContainerLowest, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
+        )
     }
 
     private var emptyState: some View {

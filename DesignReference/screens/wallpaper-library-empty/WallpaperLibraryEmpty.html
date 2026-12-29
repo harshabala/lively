@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4d. Library — Empty State — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <div class="w-full max-w-[1060px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+
+    <!-- Unified macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_light_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+        <a href="../displays-workspace/DisplaysWorkspace.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library/WallpaperLibrary.html" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-details/SettingsDetails.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center justify-end gap-sm min-w-[180px]">
+        <a href="../menu-bar-popover/MenuBarPopover.html" aria-label="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+        <button type="button" aria-label="Pause all displays" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-high">
+          <i class="ph ph-pause text-[16px]" aria-hidden="true"></i>
+        </button>
+        <a href="../add-video/AddVideoFlow.html" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Sub-header -->
+    <div class="px-lg py-md bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-md">
+      <div class="flex flex-col">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Wallpaper Library</h1>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">0 videos in your local collection</span>
+      </div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">MP4 · MOV · M4V</span>
+    </div>
+
+    <!-- Empty Library Body -->
+    <main class="p-xl bg-light-surface-container-low flex items-center justify-center min-h-[460px]">
+      <div class="w-full max-w-[460px] p-xl rounded-xl border border-dashed border-light-outline bg-light-surface-container-lowest flex flex-col items-center text-center gap-md">
+        <div class="w-12 h-12 rounded-xl bg-light-surface-container border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant">
+          <i class="ph ph-film-strip text-[24px]" aria-hidden="true"></i>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Your wallpaper library is empty</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+            Drop an MP4, MOV, or M4V video here, or add one from Finder to start building your collection.
+          </p>
+        </div>
+        <div class="flex items-center gap-sm pt-xs">
+          <a href="../add-video/AddVideoFlow.html" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+            <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Add Video</span>
+          </a>
+          <a href="../onboarding-step-3/OnboardingStep3.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Browse Starter Loops</span>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

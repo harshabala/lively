@@ -102,21 +102,43 @@ public struct LibraryView: View {
                 )
                 .accessibilityHidden(true)
 
-            Text("No wallpapers yet")
+            Text("Your wallpaper library is empty")
                 .font(LivelyBrand.Typography.title)
                 .foregroundStyle(LivelyBrand.onSurface)
 
-            Text("Add a video once, then assign that wallpaper to any display or Space.")
+            Text("Drop an MP4, MOV, or M4V video here, or add one from Finder to start building your collection.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 360)
+                .frame(maxWidth: 340)
 
-            LivelyPrimaryButton(title: "Add Video", systemImage: "plus") {
-                presentAddVideo()
+            HStack(spacing: LivelyBrand.Spacing.sm) {
+                LivelyPrimaryButton(title: "Add Video", systemImage: "plus") {
+                    presentAddVideo()
+                }
+                .accessibilityHint("Opens the Add Video sheet.")
+                LivelySecondaryButton(title: "Browse Starter Loops") {
+                    if let url = URL(string: "https://github.com/harshabala/Lively/blob/master/docs/VIDEO_CREDITS.md") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
             }
             .padding(.top, LivelyBrand.Spacing.sm)
-            .accessibilityHint("Opens the Add Video sheet.")
+        }
+        .padding(LivelyBrand.Spacing.xl)
+        .background(LivelyBrand.surfaceContainerLowest, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                .strokeBorder(LivelyBrand.outlineVariant, style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+        )
+        .contentShape(Rectangle())
+        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+            guard let provider = providers.first else { return false }
+            _ = provider.loadObject(ofClass: URL.self) { @Sendable url, _ in
+                guard let url else { return }
+                Task { @MainActor in _ = try? WallpaperLibraryManager.shared.add(from: url) }
+            }
+            return true
         }
         .padding(LivelyBrand.Spacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -195,6 +217,7 @@ private struct LibraryHeader: View {
 
     private var librarySummary: String {
         let count = libraryManager.items.count
+        if count == 0 { return "0 videos in your local collection \u{00B7} MP4, MOV, M4V" }
         return "\(count) saved loops \u{00B7} Assign any wallpaper to a display or Space"
     }
 
@@ -207,14 +230,14 @@ private struct LibraryHeader: View {
             HStack(alignment: .center, spacing: LivelyBrand.Spacing.lg) {
                 headerTitles
                 Spacer(minLength: LivelyBrand.Spacing.lg)
-                shuffleControls
+                if !libraryManager.items.isEmpty { shuffleControls }
                 if showsAssignPicker {
                     assignPicker
                 }
             }
             VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
                 headerTitles
-                shuffleControls
+                if !libraryManager.items.isEmpty { shuffleControls }
                 if showsAssignPicker {
                     assignPicker
                 }

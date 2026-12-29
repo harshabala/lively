@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8b. Low Battery — Draining Animation Frames (Dark) — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+    @keyframes lowBatteryBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .battery-cell-blink { animation: lowBatteryBlink 1.1s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <div class="w-full max-w-[1060px] bg-dark-surface-container-lowest border border-dark-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+
+    <!-- Unified 52px macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_dark_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-dark-surface-container border border-dark-outline-variant">
+        <a href="../displays-dark/DisplaysDark.html" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-dark-surface-container-high text-dark-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library-dark/WallpaperLibraryDark.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-playback-dark/SettingsPlaybackDark.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center justify-end gap-sm min-w-[180px]">
+        <a href="../menu-bar-dark/MenuBarDark.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to Menu Bar" title="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+        <a href="../add-video-dark/AddVideoDark.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="p-lg flex flex-col gap-lg bg-dark-surface-container-lowest">
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Low Battery — Draining Animation Frames</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Keyframes for the battery icon drain sequence, threshold crossing at 25%, and blinking low-power pause indicator.</p>
+        </div>
+        <button type="button" onclick="replayDrain()" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm hover:bg-dark-primary-container">
+          <i class="ph ph-play text-[14px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Replay Drain Sequence</span>
+        </button>
+      </div>
+
+      <!-- Live Interactive Draining Preview -->
+      <section aria-label="Live battery drain simulation" class="p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_dark_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <div class="flex items-center gap-sm">
+            <svg width="28" height="15" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+              <rect id="live-bat-stroke" x="0.75" y="1.25" width="18" height="9.5" rx="2.25" stroke="#FBBF24" stroke-width="1.25"/>
+              <rect id="live-bat-fill" x="2.5" y="3" width="3.5" height="6" rx="1" fill="#F59E0B" class="battery-cell-blink"/>
+              <path id="live-bat-cap" d="M20 4.25C20.69 4.25 21.25 4.81 21.25 5.5V6.5C21.25 7.19 20.69 7.75 20 7.75V4.25Z" fill="#FBBF24"/>
+            </svg>
+            <div class="flex flex-col">
+              <span id="live-bat-status" data-design-text-token="label-lg" class="font-label text-label-lg text-amber-300">Paused · 18% Battery</span>
+              <span id="live-bat-sub" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Threshold: 25% · Low cell blinking</span>
+            </div>
+          </div>
+        </div>
+        <span id="live-bat-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-xs rounded-sm bg-amber-500/15 text-amber-300 border border-amber-500/30 tabular-nums">18% · PAUSED</span>
+      </section>
+
+      <!-- 4 Sequential Keyframes -->
+      <section aria-label="Draining animation keyframes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md">
+
+        <!-- Frame 1: 100% -->
+        <article class="p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Frame 1 · t = 0.0s</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-emerald-300 tabular-nums">100%</span>
+          </div>
+          <div class="py-lg rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col items-center justify-center gap-sm">
+            <svg width="44" height="24" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+              <rect x="0.75" y="1.25" width="18" height="9.5" rx="2.25" stroke="#278E82" stroke-width="1.25"/>
+              <rect x="2.5" y="3" width="14.5" height="6" rx="1" fill="#278E82"/>
+              <path d="M20 4.25C20.69 4.25 21.25 4.81 21.25 5.5V6.5C21.25 7.19 20.69 7.75 20 7.75V4.25Z" fill="#278E82"/>
+            </svg>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">fill: 14.5px</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Full Charge</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Wallpapers playing at 60 fps. Solid primary fill.</span>
+          </div>
+        </article>
+
+        <!-- Frame 2: 52% -->
+        <article class="p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Frame 2 · t = 0.6s</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">52%</span>
+          </div>
+          <div class="py-lg rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col items-center justify-center gap-sm">
+            <svg width="44" height="24" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+              <rect x="0.75" y="1.25" width="18" height="9.5" rx="2.25" stroke="#BCC9C6" stroke-width="1.25"/>
+              <rect x="2.5" y="3" width="7.5" height="6" rx="1" fill="#BCC9C6"/>
+              <path d="M20 4.25C20.69 4.25 21.25 4.81 21.25 5.5V6.5C21.25 7.19 20.69 7.75 20 7.75V4.25Z" fill="#BCC9C6"/>
+            </svg>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">fill: 7.5px</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Unplugged Drain</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Normal playback continues above 25% limit.</span>
+          </div>
+        </article>
+
+        <!-- Frame 3: 26% -->
+        <article class="p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Frame 3 · t = 1.2s</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber-300 tabular-nums">26%</span>
+          </div>
+          <div class="py-lg rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col items-center justify-center gap-sm">
+            <svg width="44" height="24" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+              <rect x="0.75" y="1.25" width="18" height="9.5" rx="2.25" stroke="#FBBF24" stroke-width="1.25"/>
+              <rect x="2.5" y="3" width="4.5" height="6" rx="1" fill="#F59E0B"/>
+              <path d="M20 4.25C20.69 4.25 21.25 4.81 21.25 5.5V6.5C21.25 7.19 20.69 7.75 20 7.75V4.25Z" fill="#FBBF24"/>
+            </svg>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber-300">fill: 4.5px</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Approaching Limit</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Cell shifts to amber (#F59E0B) 1% above threshold.</span>
+          </div>
+        </article>
+
+        <!-- Frame 4: 18% Blinking -->
+        <article class="p-md rounded-lg bg-dark-surface-container-low border border-amber-500/40 flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber-300">Frame 4 · t = 1.8s+</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber-300 tabular-nums">18%</span>
+          </div>
+          <div class="py-lg rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col items-center justify-center gap-sm">
+            <svg width="44" height="24" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+              <rect x="0.75" y="1.25" width="18" height="9.5" rx="2.25" stroke="#FBBF24" stroke-width="1.25"/>
+              <rect x="2.5" y="3" width="3.0" height="6" rx="1" fill="#F59E0B" class="battery-cell-blink"/>
+              <path d="M20 4.25C20.69 4.25 21.25 4.81 21.25 5.5V6.5C21.25 7.19 20.69 7.75 20 7.75V4.25Z" fill="#FBBF24"/>
+            </svg>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber-300">blink 1.1s · 3.0px</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Paused &amp; Blinking</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Playback pauses. Cell pulses 100% ↔ 25% opacity.</span>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const frames = [
+      { pct: 100, w: 14.5, stroke: '#278E82', fill: '#278E82', blink: false, status: 'Playing on Built-in Retina', sub: '60 fps · Full charge', badge: '100% · PLAYING' },
+      { pct: 52,  w: 7.5,  stroke: '#BCC9C6', fill: '#BCC9C6', blink: false, status: 'Playing on Built-in Retina', sub: 'On battery · Above 25% limit', badge: '52% · PLAYING' },
+      { pct: 26,  w: 4.5,  stroke: '#FBBF24', fill: '#F59E0B', blink: false, status: 'Playing · Low soon', sub: 'Approaching 25% battery limit', badge: '26% · WARNING' },
+      { pct: 18,  w: 3.0,  stroke: '#FBBF24', fill: '#F59E0B', blink: true,  status: 'Paused · 18% Battery', sub: 'Threshold: 25% · Low cell blinking', badge: '18% · PAUSED' }
+    ];
+    let drainTimer = null;
+    function applyFrame(f) {
+      const stroke = document.getElementById('live-bat-stroke');
+      const fill = document.getElementById('live-bat-fill');
+      const cap = document.getElementById('live-bat-cap');
+      const status = document.getElementById('live-bat-status');
+      const sub = document.getElementById('live-bat-sub');
+      const badge = document.getElementById('live-bat-badge');
+      stroke.setAttribute('stroke', f.stroke);
+      fill.setAttribute('fill', f.fill);
+      fill.setAttribute('width', String(f.w));
+      cap.setAttribute('fill', f.stroke);
+      if (f.blink) fill.classList.add('battery-cell-blink');
+      else fill.classList.remove('battery-cell-blink');
+      status.textContent = f.status;
+      status.className = f.pct <= 26 ? 'font-label text-label-lg text-amber-300' : 'font-label text-label-lg text-dark-on-surface';
+      sub.textContent = f.sub;
+      badge.textContent = f.badge;
+    }
+    function replayDrain() {
+      if (drainTimer) clearInterval(drainTimer);
+      let idx = 0;
+      applyFrame(frames[0]);
+      drainTimer = setInterval(() => {
+        idx++;
+        if (idx >= frames.length) {
+          clearInterval(drainTimer);
+          return;
+        }
+        applyFrame(frames[idx]);
+      }, 700);
+    }
+  </script>
+</body>
+</html>

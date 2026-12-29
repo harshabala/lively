@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1c. First Run — Step 2: Menu Bar (Dark) — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a, [role="switch"], [role="switch"] > span { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <main class="w-full max-w-[600px] bg-dark-surface-container-lowest border border-dark-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+    <!-- Unified 52px macOS Top Window Bar & Step Pill Navigation -->
+    <header class="h-[52px] px-lg bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_dark_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Onboarding steps" class="inline-flex items-center gap-xs p-xs rounded-full bg-dark-surface-container border border-dark-outline-variant">
+        <a href="../onboarding-wizard/OnboardingWizard.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+          <span data-design-text-token="label-sm">1. Welcome</span>
+        </a>
+        <span aria-current="step" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-dark-surface-container-high text-dark-on-surface font-label text-label-sm shadow-sm">
+          <span data-design-text-token="label-sm">2. Menu Bar</span>
+        </span>
+        <a href="../onboarding-step-3-dark/OnboardingStep3Dark.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm">
+          <span data-design-text-token="label-sm">3. Starter</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Step 2: Menu Bar & Permissions -->
+    <section class="p-lg flex flex-col gap-lg">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">
+          Quick Access from Your Menu Bar
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant max-w-prose">
+          Lively lives in the top menu bar out of your Dock. Click its icon anytime to preview your active wallpaper, swap loops, or expand the full workspace.
+        </p>
+      </div>
+
+      <!-- Mini macOS Menu Bar Preview Strip -->
+      <div class="rounded-lg border border-dark-outline-variant bg-dark-surface-container overflow-hidden flex flex-col">
+        <div class="h-8 px-md bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-md">
+            <i class="ph ph-laptop text-[14px] text-dark-on-surface" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">Finder</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">File</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Edit</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-xs bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface">
+              <i class="ph ph-film-strip text-[14px]" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Lively</span>
+            </span>
+            <i class="ph ph-battery-high text-[14px] text-dark-on-surface-variant" aria-hidden="true"></i>
+            <i class="ph ph-wifi-high text-[14px] text-dark-on-surface-variant" aria-hidden="true"></i>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">9:41 AM</span>
+          </div>
+        </div>
+        <div class="px-md py-sm flex items-center justify-between gap-md bg-dark-surface-container-low">
+          <div class="flex items-center gap-sm">
+            <i class="ph ph-sparkle text-[16px] text-dark-primary" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">Click the film-strip icon to pause, switch displays, or open Settings.</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">No Dock icon</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-sm">
+        <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-lg p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Launch Lively at Login</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Start quietly in the menu bar whenever you sign in to macOS.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" onclick="toggleSwitch(this)" class="relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-dark-primary">
+            <span class="w-4 h-4 rounded-full bg-dark-on-primary translate-x-4"></span>
+          </button>
+        </label>
+
+        <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-lg p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Auto-Pause on Battery</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Save power automatically when unplugged and below 25%.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" onclick="toggleSwitch(this)" class="relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-dark-primary">
+            <span class="w-4 h-4 rounded-full bg-dark-on-primary translate-x-4"></span>
+          </button>
+        </label>
+      </div>
+
+      <footer class="pt-md border-t border-dark-outline-variant flex items-center justify-between gap-md">
+        <a href="../onboarding-wizard/OnboardingWizard.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high">
+          <span data-design-text-token="label-md">Back</span>
+        </a>
+        <a href="../onboarding-step-3-dark/OnboardingStep3Dark.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md hover:bg-dark-primary-container">
+          <span data-design-text-token="label-md">Choose Starter Wallpaper</span>
+          <i class="ph ph-arrow-right text-[16px]" aria-hidden="true"></i>
+        </a>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    function toggleSwitch(btn) {
+      const checked = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', String(!checked));
+      const thumb = btn.querySelector('span');
+      if (!checked) {
+        btn.className = 'relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-dark-primary';
+        thumb.className = 'w-4 h-4 rounded-full bg-dark-on-primary translate-x-4';
+      } else {
+        btn.className = 'relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-dark-surface-container-highest border border-dark-outline-variant';
+        thumb.className = 'w-4 h-4 rounded-full bg-dark-surface-container-lowest translate-x-0';
+      }
+    }
+  </script>
+</body>
+</html>

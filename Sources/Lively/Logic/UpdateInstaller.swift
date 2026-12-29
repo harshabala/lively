@@ -12,6 +12,13 @@ public final class UpdateInstaller: ObservableObject {
 
     @Published public private(set) var isInstalling = false
     @Published public private(set) var errorMessage: String?
+    /// Download fraction, `nil` once the download is done and the app is being checked.
+    @Published public private(set) var progress: Double?
+
+    private var download: URLSessionDownloadTask?
+    private var observation: NSKeyValueObservation?
+
+    public func cancel() { download?.cancel() }
 
     struct InstallError: LocalizedError {
         let errorDescription: String?
@@ -26,20 +33,47 @@ public final class UpdateInstaller: ObservableObject {
         }
         isInstalling = true
         errorMessage = nil
-        defer { isInstalling = false }
+        progress = 0
+        defer { isInstalling = false; progress = nil; download = nil; observation = nil }
         do {
             let target = Bundle.main.bundleURL
             guard target.pathExtension == "app",
                   FileManager.default.isWritableFile(atPath: target.deletingLastPathComponent().path) else {
                 throw InstallError("Lively can't replace itself here. Download it from the release page.")
             }
-            let (downloaded, _) = try await URLSession.shared.download(from: asset.url)
+            let downloaded = try await fetch(asset.url)
+            progress = nil
+            defer { try? FileManager.default.removeItem(at: downloaded) }
             try await Self.install(zip: downloaded, sha256: asset.sha256, version: version, over: target)
             try Self.relaunch(target)
             NSApp.terminate(nil)
+        } catch let error as URLError where error.code == .cancelled {
+            return
         } catch {
             errorMessage = error.localizedDescription
             LivelyLogger.updater.error("Update failed: \(error.localizedDescription)")
+        }
+    }
+
+    private func fetch(_ url: URL) async throws -> URL {
+        try await withCheckedThrowingContinuation { continuation in
+            // `@Sendable` keeps these callbacks off the main actor; URLSession calls them elsewhere.
+            let task = URLSession.shared.downloadTask(with: url) { @Sendable file, _, error in
+                guard let file else {
+                    continuation.resume(throwing: error ?? URLError(.badServerResponse))
+                    return
+                }
+                let kept = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).zip")
+                continuation.resume(with: Result { try FileManager.default.moveItem(at: file, to: kept); return kept })
+            }
+            observation = task.progress.observe(\.fractionCompleted) { @Sendable [weak self] value, _ in
+                let fraction = value.fractionCompleted
+                Task { @MainActor in
+                    if self?.progress != nil { self?.progress = fraction }
+                }
+            }
+            download = task
+            task.resume()
         }
     }
 

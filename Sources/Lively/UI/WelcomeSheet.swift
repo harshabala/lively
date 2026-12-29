@@ -1,19 +1,33 @@
 import SwiftUI
+import ServiceManagement
 
 /// First-launch welcome. Step 1 of the onboarding wizard: Starship introduction,
 /// then the existing choose-or-skip actions.
 struct WelcomeSheet: View {
     var onChooseVideo: () -> Void
     var onDismiss: () -> Void
+    var onApply: (URL) -> Void = { _ in }
+
+    @ViewState var step = 1
+    @ViewState private var picked: URL?
+    @ViewState private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @ObservedObject private var preferences = AppPreferences.shared
 
     var body: some View {
         VStack(spacing: 0) {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: LivelyBrand.Spacing.lg) {
-                    StarshipPreview()
-                    introduction
-                    featureRow
+                    switch step {
+                    case 1:
+                        StarshipPreview()
+                        introduction
+                        featureRow
+                    case 2:
+                        menuBarStep
+                    default:
+                        starterStep
+                    }
                 }
                 .padding(LivelyBrand.Spacing.lg)
             }
@@ -60,18 +74,17 @@ struct WelcomeSheet: View {
         }
     }
 
-    /// Visual progress only. This sheet is step 1; choosing a video continues setup.
     private var stepIndicator: some View {
         HStack(spacing: LivelyBrand.Spacing.xs) {
-            stepPill("1. Welcome", isCurrent: true)
-            stepPill("2. Menu Bar", isCurrent: false)
-            stepPill("3. Starter", isCurrent: false)
+            stepPill("1. Welcome", isCurrent: step == 1)
+            stepPill("2. Menu Bar", isCurrent: step == 2)
+            stepPill("3. Starter", isCurrent: step == 3)
         }
         .padding(LivelyBrand.Spacing.xs)
         .background(Capsule(style: .continuous).fill(LivelyBrand.surfaceContainer))
         .overlay(Capsule(style: .continuous).strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step 1 of 3, Welcome")
+        .accessibilityLabel("Step \(step) of 3")
     }
 
     private func stepPill(_ title: String, isCurrent: Bool) -> some View {
@@ -170,40 +183,160 @@ struct WelcomeSheet: View {
         )
     }
 
-    private var footer: some View {
-        HStack(spacing: LivelyBrand.Spacing.md) {
-            Button(action: onDismiss) {
-                Text("Skip Setup")
-                    .font(LivelyBrand.Typography.labelMd)
-                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                    .padding(.horizontal, LivelyBrand.Spacing.md)
-                    .frame(height: LivelyBrand.Spacing.controlMin)
-                    .contentShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
-            }
-            .buttonStyle(PressScaleButtonStyle())
-            .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
-            .keyboardShortcut(.cancelAction)
-
-            Spacer(minLength: 0)
-
-            Button(action: onChooseVideo) {
-                HStack(spacing: LivelyBrand.Spacing.xs) {
-                    Text("Continue")
-                        .font(LivelyBrand.Typography.labelMd)
-                    PhIcon("arrow-right", size: 16)
+    private var menuBarStep: some View {
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            stepHeading(
+                "Quick Access from Your Menu Bar",
+                "Lively lives in the top menu bar, out of your Dock. Click its icon anytime to preview your active wallpaper, swap loops, or expand the full workspace."
+            )
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
+                HStack(spacing: LivelyBrand.Spacing.md) {
+                    Text("Finder").fontWeight(.semibold)
+                    Text("File")
+                    Text("Edit")
+                    Spacer()
+                    Label { Text("Lively") } icon: { PhIcon("film-strip", size: 14) }
+                        .padding(.horizontal, LivelyBrand.Spacing.sm)
+                        .background(LivelyBrand.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.xs))
+                    Text("9:41 AM")
                 }
-                .foregroundStyle(LivelyBrand.onPrimary)
-                .padding(.horizontal, LivelyBrand.Spacing.md)
-                .frame(height: LivelyBrand.Spacing.controlMin)
-                .background(
-                    RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm, style: .continuous)
-                        .fill(LivelyBrand.primary)
-                )
-                .contentShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
+                .font(LivelyBrand.Typography.labelSm)
+                Text("Click the film-strip icon to pause, switch displays, or open Settings.")
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
             }
-            .buttonStyle(PressScaleButtonStyle())
-            .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
-            .accessibilityLabel("Choose a video wallpaper")
+            .padding(LivelyBrand.Spacing.md)
+            .background(LivelyBrand.surfaceContainerLow, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+            switchRow("Launch Lively at Login", "Start quietly in the menu bar whenever you sign in to macOS.", isOn: loginBinding)
+            switchRow("Auto-Pause on Battery", "Save power automatically when unplugged and below \(Int(preferences.batteryPauseThreshold))%.", isOn: $preferences.pauseOnBattery)
+        }
+    }
+
+    private var starterStep: some View {
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            stepHeading("Pick Your First Wallpaper", "Choose a starter loop, or pick your own MP4 or MOV file from Finder.")
+            if starters.isEmpty {
+                Text("No starter loops on this Mac yet. Choose a video to get going.")
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    .frame(maxWidth: .infinity, minHeight: 160)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                            .strokeBorder(LivelyBrand.outlineVariant, style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+                    )
+            } else {
+                HStack(spacing: LivelyBrand.Spacing.md) {
+                    ForEach(starters, id: \.self) { url in starterCard(url) }
+                }
+            }
+        }
+    }
+
+    /// Up to two videos already on this Mac: the Library first, then the starter-video script's folder.
+    private var starters: [URL] {
+        let library = WallpaperLibraryManager.shared
+        var urls = library.items.compactMap { library.resolvedURL(for: $0) }
+        if urls.isEmpty {
+            let folder = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("Lively Starter Videos")
+            urls = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+                .filter { ["mp4", "mov", "m4v"].contains($0.pathExtension.lowercased()) }
+                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        }
+        return Array(urls.prefix(2))
+    }
+
+    private func starterCard(_ url: URL) -> some View {
+        let selected = (picked ?? starters.first) == url
+        let name = WallpaperLibraryManager.shared.item(matching: url)?.name
+            ?? url.deletingPathExtension().lastPathComponent
+        return Button { picked = url } label: {
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                VideoThumbnailView(url: url, height: 130, cornerRadius: LivelyBrand.Radius.md, showLabels: false)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 130)
+                    .clipped()
+                HStack {
+                    Text(name).font(LivelyBrand.Typography.labelMd).lineLimit(1)
+                    Spacer()
+                    if selected { PhIcon(systemName: "checkmark.circle.fill", size: 16).foregroundStyle(LivelyBrand.primary) }
+                }
+            }
+            .padding(LivelyBrand.Spacing.xs)
+            .overlay(
+                RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
+                    .strokeBorder(selected ? LivelyBrand.onSurface : LivelyBrand.outlineVariant, lineWidth: selected ? 2 : 1)
+            )
+        }
+        .buttonStyle(PressScaleButtonStyle())
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func stepHeading(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+            Text(title)
+                .font(LivelyBrand.Typography.headlineMd)
+                .foregroundStyle(LivelyBrand.onSurface)
+                .accessibilityAddTraits(.isHeader)
+            Text(detail)
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func switchRow(_ title: String, _ detail: String, isOn: Binding<Bool>) -> some View {
+        HStack(spacing: LivelyBrand.Spacing.md) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(LivelyBrand.Typography.label)
+                Text(detail)
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+            }
+            Spacer()
+            Toggle(title, isOn: isOn)
+                .toggleStyle(.switch)
+                .tint(LivelyBrand.primary)
+                .labelsHidden()
+        }
+        .padding(LivelyBrand.Spacing.md)
+        .background(LivelyBrand.surfaceContainerLow, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+    }
+
+    private var loginBinding: Binding<Bool> {
+        Binding(
+            get: { launchAtLogin },
+            set: { on in
+                do {
+                    if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                } catch {
+                    LivelyLogger.config.error("Launch at login failed: \(error.localizedDescription)")
+                }
+                launchAtLogin = SMAppService.mainApp.status == .enabled
+            }
+        )
+    }
+
+    private var footer: some View {
+        HStack(spacing: LivelyBrand.Spacing.sm) {
+            if step == 1 {
+                LivelySecondaryButton(title: "Skip Setup", action: onDismiss)
+                    .keyboardShortcut(.cancelAction)
+            } else {
+                LivelySecondaryButton(title: "Back") { step -= 1 }
+            }
+            Spacer(minLength: 0)
+            switch step {
+            case 1:
+                LivelyPrimaryButton(title: "Continue") { step = 2 }
+            case 2:
+                LivelyPrimaryButton(title: "Choose Starter Wallpaper") { step = 3 }
+            default:
+                LivelySecondaryButton(title: "Choose Video\u{2026}", action: onChooseVideo)
+                LivelyPrimaryButton(title: "Finish & Apply") {
+                    if let url = picked ?? starters.first { onApply(url) } else { onChooseVideo() }
+                }
+            }
         }
         .padding(.horizontal, LivelyBrand.Spacing.lg)
         .padding(.top, LivelyBrand.Spacing.md)

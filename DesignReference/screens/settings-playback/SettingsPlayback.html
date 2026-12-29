@@ -122,10 +122,71 @@
             </div>
             <div class="flex-1 max-w-[360px] flex items-center gap-md">
               <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10%</span>
-              <input id="battery-threshold-slider" type="range" min="10" max="50" step="5" value="25" aria-label="Battery percentage threshold" oninput="updateBatteryLimit(this.value)" class="w-full h-1.5 bg-light-surface-container-highest rounded-full appearance-none cursor-pointer accent-[#00685F]">
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">50%</span>
+              <input id="battery-threshold-slider" type="range" min="10" max="100" step="5" value="25" aria-label="Battery percentage threshold" oninput="updateBatteryLimit(this.value)" class="w-full h-1.5 bg-light-surface-container-highest rounded-full appearance-none cursor-pointer accent-[#00685F]">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">100%</span>
             </div>
             <span id="battery-threshold-pill" data-design-text-token="mono-sm" class="px-sm py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface tabular-nums shrink-0">25%</span>
+          </div>
+        </div>
+
+        <div class="px-lg py-md flex items-center justify-between gap-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Playback Quality</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Balance visual sharpness against GPU and battery efficiency.</span>
+          </div>
+          <div role="radiogroup" aria-label="Playback quality" class="inline-flex items-center p-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">
+            <button type="button" role="radio" aria-checked="true" onclick="setSegGroup(this, 'qual-seg')" class="qual-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+              <span data-design-text-token="label-sm">High</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="setSegGroup(this, 'qual-seg')" class="qual-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Balanced</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="setSegGroup(this, 'qual-seg')" class="qual-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Power Saver</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-lg py-md flex items-center justify-between gap-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Loop</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Repeat seamlessly or freeze on the final frame after playing once.</span>
+          </div>
+          <div role="radiogroup" aria-label="Loop behavior" class="inline-flex items-center p-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">
+            <button type="button" role="radio" aria-checked="true" onclick="setSegGroup(this, 'loop-seg')" class="loop-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+              <span data-design-text-token="label-sm">Loop</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="setSegGroup(this, 'loop-seg')" class="loop-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Play Once &amp; Freeze</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-lg py-md flex items-center justify-between gap-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Hardware Decoding</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Use Apple Silicon Media Engine for low-power HEVC and ProRes playback.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" onclick="toggleSwitch(this)" class="relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary">
+            <span class="w-4 h-4 rounded-full bg-light-on-primary translate-x-4"></span>
+          </button>
+        </div>
+
+        <div class="px-lg py-md flex items-center justify-between gap-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Max Resolution</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Cap decoded video resolution across external and Retina displays.</span>
+          </div>
+          <div role="radiogroup" aria-label="Max resolution" class="inline-flex items-center p-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant">
+            <button type="button" role="radio" aria-checked="true" onclick="setSegGroup(this, 'res-seg')" class="res-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
+              <span data-design-text-token="label-sm">Match</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="setSegGroup(this, 'res-seg')" class="res-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">1080p</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="setSegGroup(this, 'res-seg')" class="res-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">4K</span>
+            </button>
           </div>
         </div>
 
@@ -159,10 +220,10 @@
               <span data-design-text-token="label-sm">Native</span>
             </button>
             <button type="button" role="radio" aria-checked="false" onclick="setFps(this)" class="fps-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">
-              <span data-design-text-token="label-sm">60 fps</span>
+              <span data-design-text-token="label-sm">60</span>
             </button>
             <button type="button" role="radio" aria-checked="true" onclick="setFps(this)" class="fps-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm">
-              <span data-design-text-token="label-sm">30 fps</span>
+              <span data-design-text-token="label-sm">30</span>
             </button>
           </div>
         </div>
@@ -178,13 +239,17 @@
       document.getElementById('global-play-icon').className = allPaused ? 'ph ph-play text-[16px]' : 'ph ph-pause text-[16px]';
     }
 
-    function setFps(btn) {
-      document.querySelectorAll('.fps-seg').forEach(el => {
+    function setSegGroup(btn, cls) {
+      document.querySelectorAll('.' + cls).forEach(el => {
         el.setAttribute('aria-checked', 'false');
-        el.className = 'fps-seg px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface';
+        el.className = cls + ' px-md py-1 rounded-sm bg-transparent text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface';
       });
       btn.setAttribute('aria-checked', 'true');
-      btn.className = 'fps-seg px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm';
+      btn.className = cls + ' px-md py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm shadow-sm';
+    }
+
+    function setFps(btn) {
+      setSegGroup(btn, 'fps-seg');
     }
 
     function updateBatteryLimit(val) {

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5h. Settings — Logs &amp; About (Dark) — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <div class="w-full max-w-[1060px] bg-dark-surface-container-lowest border border-dark-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+
+    <!-- Unified macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_dark_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-dark-surface-container border border-dark-outline-variant">
+        <a href="../displays-dark/DisplaysDark.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library-dark/WallpaperLibraryDark.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-dark/SettingsDark.html" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-dark-surface-container-high text-dark-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center justify-end gap-sm min-w-[180px]">
+        <a href="../menu-bar-dark/MenuBarDark.html" aria-label="Switch to Menu Bar" title="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+        <button type="button" onclick="toggleGlobalPlayback()" aria-label="Pause all displays" title="Pause all displays" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+          <i id="global-play-icon" class="ph ph-pause text-[16px]" aria-hidden="true"></i>
+        </button>
+        <a href="../add-video-dark/AddVideoDark.html" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md hover:bg-dark-primary-container">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Sub-header + Underline Category Tabs -->
+    <div class="px-lg pt-md bg-dark-surface-container-lowest border-b border-dark-outline-variant flex flex-col gap-sm">
+      <div class="flex flex-col">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Settings &amp; Details</h1>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Manage startup, battery-friendly playback, and app details.</span>
+      </div>
+
+      <div role="tablist" aria-label="Settings categories" class="flex items-center gap-lg">
+        <a role="tab" aria-selected="false" href="../settings-dark/SettingsDark.html" class="pb-sm -mb-px border-b-2 border-transparent text-dark-on-surface-variant font-label text-label-md hover:text-dark-on-surface">
+          <span data-design-text-token="label-md">General</span>
+        </a>
+        <a role="tab" aria-selected="false" href="../settings-playback-dark/SettingsPlaybackDark.html" class="pb-sm -mb-px border-b-2 border-transparent text-dark-on-surface-variant font-label text-label-md hover:text-dark-on-surface">
+          <span data-design-text-token="label-md">Playback</span>
+        </a>
+        <a role="tab" aria-selected="true" href="#logs-about" class="pb-sm -mb-px border-b-2 border-dark-on-surface text-dark-on-surface font-label text-label-md">
+          <span data-design-text-token="label-md">Logs &amp; About</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Logs & About Content Body -->
+    <main class="p-lg bg-dark-surface-container-low flex flex-col gap-md">
+
+      <!-- About Card -->
+      <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-lg flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-md flex-1 min-w-[300px]">
+          <div class="w-12 h-12 rounded-xl bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center shrink-0">
+            <i class="ph ph-film-strip text-[24px] text-dark-on-surface" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Lively</span>
+              <span data-design-text-token="mono-sm" class="px-sm py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">v2.0 (204)</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Video wallpapers that evoke emotion, spark inspiration, and keep the beauty of the world in view.</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-sm">
+          <button type="button" onclick="toggleFeedback(this, 'v2.0 Latest')" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+            <span data-design-text-token="label-sm">Release Notes</span>
+          </button>
+          <button type="button" onclick="toggleFeedback(this, 'Up to Date')" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+            <span data-design-text-token="label-sm">Check for Updates</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Community, Privacy & Help Links -->
+      <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-md flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex flex-wrap items-center gap-sm">
+          <a href="#github" onclick="toggleFeedback(this, 'Opening GitHub...')" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+            <i class="ph ph-github-logo text-[16px]" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">View on GitHub</span>
+          </a>
+          <a href="#issue" onclick="toggleFeedback(this, 'Opening Issue Form...')" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+            <i class="ph ph-bug text-[16px]" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Report an Issue</span>
+          </a>
+          <a href="#privacy" onclick="toggleFeedback(this, 'No Telemetry Collected')" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+            <i class="ph ph-shield-check text-[16px]" aria-hidden="true"></i>
+            <span data-design-text-token="label-sm">Privacy Policy</span>
+          </a>
+        </div>
+        <a href="../onboarding-step-2-dark/OnboardingStep2Dark.html" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface font-label text-label-sm">
+          <i class="ph ph-sparkle text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">First Launch Help</span>
+        </a>
+      </div>
+
+      <!-- Engine Logs Card -->
+      <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-lg flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-md">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Engine &amp; Playback Logs</span>
+            <div role="radiogroup" aria-label="Log severity" class="inline-flex items-center p-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant">
+              <button type="button" role="radio" aria-checked="true" onclick="filterLogs('all', this)" class="log-seg px-md py-1 rounded-sm bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm shadow-sm">
+                <span data-design-text-token="label-sm">All</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="filterLogs('warn', this)" class="log-seg px-md py-1 rounded-sm bg-transparent text-dark-on-surface-variant font-label text-label-sm hover:text-dark-on-surface">
+                <span data-design-text-token="label-sm">Warnings</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="filterLogs('error', this)" class="log-seg px-md py-1 rounded-sm bg-transparent text-dark-on-surface-variant font-label text-label-sm hover:text-dark-on-surface">
+                <span data-design-text-token="label-sm">Errors</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <button type="button" onclick="copyLogs(this)" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+              <i class="ph ph-copy text-[16px]" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Copy Logs</span>
+            </button>
+            <button type="button" onclick="toggleFeedback(this, 'Saved')" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+              <i class="ph ph-download-simple text-[16px]" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Save Logs...</span>
+            </button>
+            <button type="button" onclick="clearLogs()" class="inline-flex items-center justify-center h-8 px-md rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface font-label text-label-sm">
+              <span data-design-text-token="label-sm">Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="log-stream" class="p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant flex flex-col gap-xs tabular-nums">
+          <div data-level="info" class="log-row flex items-baseline gap-sm">
+            <span data-design-text-token="mono-sm" class="text-dark-on-surface-variant shrink-0">[09:41:02]</span>
+            <span data-design-text-token="mono-sm" class="text-dark-on-surface shrink-0">INFO</span>
+            <span data-design-text-token="mono-sm">Display 1 (Built-in Retina): Ocean_Drift_4K.mp4 · 60fps HEVC hardware decode</span>
+          </div>
+          <div data-level="info" class="log-row flex items-baseline gap-sm">
+            <span data-design-text-token="mono-sm" class="text-dark-on-surface-variant shrink-0">[09:41:03]</span>
+            <span data-design-text-token="mono-sm" class="text-dark-on-surface shrink-0">INFO</span>
+            <span data-design-text-token="mono-sm">Power: AC connected · thermal state nominal · 0 dropped frames</span>
+          </div>
+          <div data-level="warn" class="log-row flex items-baseline gap-sm">
+            <span data-design-text-token="mono-sm" class="text-dark-on-surface-variant shrink-0">[09:42:18]</span>
+            <span data-design-text-token="mono-sm" class="text-dark-tertiary shrink-0">WARN</span>
+            <span data-design-text-token="mono-sm">Display 2 (Studio Display): Unassigned · awaiting wallpaper selection</span>
+          </div>
+          <div data-level="error" class="log-row flex items-baseline gap-sm">
+            <span data-design-text-token="mono-sm" class="text-dark-on-surface-variant shrink-0">[09:43:05]</span>
+            <span data-design-text-token="mono-sm" class="text-dark-error shrink-0">ERR </span>
+            <span data-design-text-token="mono-sm">Import skipped: clip_raw.avi (unsupported container; expected MP4, MOV, or M4V)</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let allPaused = false;
+    function toggleGlobalPlayback() {
+      allPaused = !allPaused;
+      document.getElementById('global-play-icon').className = allPaused ? 'ph ph-play text-[16px]' : 'ph ph-pause text-[16px]';
+    }
+    function filterLogs(level, btn) {
+      document.querySelectorAll('.log-seg').forEach(el => {
+        el.setAttribute('aria-checked', 'false');
+        el.className = 'log-seg px-md py-1 rounded-sm bg-transparent text-dark-on-surface-variant font-label text-label-sm hover:text-dark-on-surface';
+      });
+      btn.setAttribute('aria-checked', 'true');
+      btn.className = 'log-seg px-md py-1 rounded-sm bg-dark-surface-container-highest text-dark-on-surface font-label text-label-sm shadow-sm';
+      document.querySelectorAll('.log-row').forEach(row => {
+        row.hidden = level !== 'all' && row.dataset.level !== level;
+      });
+    }
+    function copyLogs(btn) {
+      const label = btn.querySelector('span[data-design-text-token]');
+      const prev = label.textContent;
+      label.textContent = 'Copied';
+      setTimeout(() => { label.textContent = prev; }, 1500);
+    }
+    function toggleFeedback(btn, msg) {
+      const label = btn.querySelector('span[data-design-text-token]');
+      if (!label) return;
+      const prev = label.textContent;
+      label.textContent = msg;
+      setTimeout(() => { label.textContent = prev; }, 1500);
+    }
+    function clearLogs() {
+      document.querySelectorAll('.log-row').forEach(r => r.hidden = true);
+    }
+  </script>
+</body>
+</html>

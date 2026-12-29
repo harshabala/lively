@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5e. Settings — Reset Data Confirmation — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <div class="relative w-full max-w-[1060px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+
+    <!-- Unified macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-light-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_light_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-light-surface-container border border-light-outline-variant">
+        <a href="../displays-workspace/DisplaysWorkspace.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library/WallpaperLibrary.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-details/SettingsDetails.html" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center justify-end gap-sm min-w-[180px]">
+        <a href="../menu-bar-popover/MenuBarPopover.html" aria-label="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+        <button type="button" aria-label="Pause all displays" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant">
+          <i class="ph ph-pause text-[16px]" aria-hidden="true"></i>
+        </button>
+        <a href="../add-video/AddVideoFlow.html" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-light-primary text-light-on-primary font-label text-label-md">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Sub-header + Tabs (dimmed behind sheet) -->
+    <div class="px-lg pt-md bg-light-surface-container-lowest border-b border-light-outline-variant flex flex-col gap-sm opacity-45 pointer-events-none">
+      <div class="flex flex-col">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Settings &amp; Details</h1>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Manage startup, battery-friendly playback, and app details.</span>
+      </div>
+      <div class="flex items-center gap-lg">
+        <span data-design-text-token="label-md" class="pb-sm -mb-px border-b-2 border-light-on-surface text-light-on-surface font-label text-label-md">General</span>
+        <span data-design-text-token="label-md" class="pb-sm -mb-px border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md">Playback</span>
+        <span data-design-text-token="label-md" class="pb-sm -mb-px border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md">Logs &amp; About</span>
+      </div>
+    </div>
+
+    <!-- Settings Body (dimmed) -->
+    <main class="p-lg bg-light-surface-container-low flex flex-col gap-md opacity-45 pointer-events-none">
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg divide-y divide-light-outline-variant">
+        <div class="px-lg py-md flex items-center justify-between gap-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Launch at Login</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Start Lively automatically when you sign in to macOS.</span>
+          </div>
+          <span class="inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary"><span class="w-4 h-4 rounded-full bg-light-on-primary translate-x-4"></span></span>
+        </div>
+        <div class="px-lg py-md flex items-center justify-between gap-lg">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Start Minimized</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Open quietly in the menu bar without showing the workspace window on launch.</span>
+          </div>
+          <span class="inline-flex items-center w-10 h-6 p-xs rounded-full bg-light-primary"><span class="w-4 h-4 rounded-full bg-light-on-primary translate-x-4"></span></span>
+        </div>
+      </div>
+
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg px-lg py-md flex items-center justify-between gap-lg">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Reset Application Data</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Clear all display assignments and preferences. Video files on disk are not deleted.</span>
+        </div>
+        <span class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-md">Reset Data</span>
+      </div>
+    </main>
+
+    <!-- Scrim + Centered macOS Confirmation Sheet -->
+    <div role="dialog" aria-modal="true" aria-labelledby="reset-dialog-title" class="absolute inset-0 bg-black/25 flex items-center justify-center p-lg z-20">
+      <div class="w-full max-w-[380px] bg-light-surface-container-lowest border border-light-outline-variant rounded-xl shadow-xl p-lg flex flex-col gap-md">
+        <div class="flex items-start gap-md">
+          <div class="w-10 h-10 rounded-lg bg-light-error-container text-light-on-error-container flex items-center justify-center shrink-0">
+            <i class="ph ph-warning-circle text-[22px]" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <h2 id="reset-dialog-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Reset Data?</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+              This clears all display assignments, Space rules, and playback preferences. Your video files on disk will not be deleted.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-sm rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Items to clear</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">2 displays · 6 library entries</span>
+        </div>
+
+        <div class="pt-sm border-t border-light-outline-variant flex items-center justify-end gap-sm">
+          <a href="../settings-details/SettingsDetails.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+            <span data-design-text-token="label-md">Cancel</span>
+          </a>
+          <a href="../onboarding-wizard/OnboardingWizard.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-light-error text-light-on-error font-label text-label-md hover:opacity-90">
+            <span data-design-text-token="label-md">Reset Data</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

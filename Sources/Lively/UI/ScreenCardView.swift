@@ -136,6 +136,10 @@ struct ScreenCardView: View {
         wallpaperController.isEnergyPauseActive && activeWallpaperURL != nil
     }
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isDarkNow: Bool { colorScheme == .dark }
+
     private var displayIsEmpty: Bool {
         switch currentWallpaper.mode {
         case .staticVideo:
@@ -153,7 +157,7 @@ struct ScreenCardView: View {
                 modeTabs
             }
 
-            if hasMissingAssignment {
+            if hasMissingAssignment && currentWallpaper.mode == .appearance {
                 missingFileBanner
                     .transition(LivelyBrand.contentTransition)
             }
@@ -177,12 +181,13 @@ struct ScreenCardView: View {
             } else {
                 HStack(alignment: .top, spacing: LivelyBrand.Spacing.md) {
                     dropZone(
-                        title: currentWallpaper.mode == .appearance ? "Light mode" : "",
+                        title: currentWallpaper.mode == .appearance ? "Light Appearance" + (isDarkNow ? "" : " \u{00B7} Active Now") : "",
                         icon: currentWallpaper.mode == .appearance ? "sun.max" : "video",
                         url: currentWallpaper.mode == .appearance ? resolvedLightURL : resolvedStaticURL,
                         isTargeted: currentWallpaper.mode == .appearance ? $isTargetedLight : $isTargetedMain,
                         isValidating: currentWallpaper.mode == .appearance ? $isValidatingLight : $isValidatingMain,
                         fileMissing: currentWallpaper.mode == .staticVideo && hasMissingStatic,
+                        missingPath: currentWallpaper.staticURL.map { ($0.path as NSString).abbreviatingWithTildeInPath },
                         showsBatteryPause: showsBatteryOverlay && (
                             currentWallpaper.mode == .staticVideo
                                 || resolvedLightURL == activeWallpaperURL
@@ -197,7 +202,7 @@ struct ScreenCardView: View {
 
                     if currentWallpaper.mode == .appearance {
                         dropZone(
-                            title: "Dark mode",
+                            title: "Dark Appearance" + (isDarkNow ? " \u{00B7} Active Now" : ""),
                             icon: "moon.stars",
                             url: resolvedDarkURL,
                             isTargeted: $isTargetedDark,
@@ -214,6 +219,12 @@ struct ScreenCardView: View {
                         .transition(LivelyBrand.contentTransition)
                     }
                 }
+            }
+
+            if currentWallpaper.mode == .appearance && !displayIsEmpty {
+                Text("Automatically switches when macOS changes Light or Dark appearance.")
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
             }
 
             if showPlayingBanner {
@@ -759,6 +770,7 @@ struct ScreenCardView: View {
         isTargeted: Binding<Bool>,
         isValidating: Binding<Bool>,
         fileMissing: Bool = false,
+        missingPath: String? = nil,
         showsBatteryPause: Bool = false,
         showsMirror: Bool = false,
         onDrop: @escaping @MainActor (URL) -> Void,
@@ -772,6 +784,7 @@ struct ScreenCardView: View {
             isTargeted: isTargeted,
             isValidating: isValidating,
             fileMissing: fileMissing,
+            missingPath: missingPath,
             reduceMotion: reduceMotion,
             batteryMessage: showsBatteryPause ? batteryPauseMessage : nil,
             batteryPercent: wallpaperController.batteryLevelPercent ?? 0,
@@ -983,6 +996,7 @@ private struct DropZoneView: View {
     let isTargeted: Binding<Bool>
     let isValidating: Binding<Bool>
     let fileMissing: Bool
+    let missingPath: String?
     let reduceMotion: Bool
     let batteryMessage: String?
     let batteryPercent: Double
@@ -1004,6 +1018,18 @@ private struct DropZoneView: View {
             }
 
             preview
+
+            if !title.isEmpty, let url {
+                HStack(spacing: LivelyBrand.Spacing.sm) {
+                    Text(url.lastPathComponent)
+                        .font(LivelyBrand.Typography.mono)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer(minLength: LivelyBrand.Spacing.xs)
+                    LivelySecondaryButton(title: "Change") { onFilePick() }
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityLabel(
@@ -1126,34 +1152,30 @@ private struct DropZoneView: View {
     }
 
     private var missingPlaceholderView: some View {
-        Button {
-            onFilePick()
-        } label: {
-            VStack(spacing: LivelyBrand.Spacing.sm) {
-                PhIcon(systemName: "exclamationmark.triangle", size: 16)
-                    .foregroundStyle(LivelyBrand.tertiary)
-                Text(title.isEmpty ? "File missing. Choose the video again." : "\(title): file missing. Choose the video again.")
-                    .font(LivelyBrand.Typography.bodySm)
+        VStack(spacing: LivelyBrand.Spacing.sm) {
+            PhIcon(systemName: "exclamationmark.triangle", size: 20)
+                .foregroundStyle(LivelyBrand.error)
+            Text("Video file not found")
+                .font(LivelyBrand.Typography.title)
+                .foregroundStyle(LivelyBrand.onSurface)
+            if let missingPath {
+                Text(missingPath)
+                    .font(LivelyBrand.Typography.mono)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                    .multilineTextAlignment(.center)
-                Text("Reselect")
-                    .font(LivelyBrand.Typography.labelMd)
-                    .foregroundStyle(LivelyBrand.onSurface)
-                    .padding(.horizontal, LivelyBrand.Spacing.md)
-                    .frame(minHeight: LivelyBrand.Spacing.controlMin)
-                    .background(
-                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                            .fill(LivelyBrand.surfaceContainerLowest)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm)
-                            .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
-                    )
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
-            .padding(LivelyBrand.Spacing.lg)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text("This file was moved, renamed, or deleted from disk.")
+                .font(LivelyBrand.Typography.bodySm)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .multilineTextAlignment(.center)
+            HStack(spacing: LivelyBrand.Spacing.sm) {
+                LivelyPrimaryButton(title: "Locate File\u{2026}") { onFilePick() }
+                LivelySecondaryButton(title: "Remove Wallpaper") { onClear() }
+            }
         }
-        .buttonStyle(.plain)
+        .padding(LivelyBrand.Spacing.md)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var isStageEmpty: Bool { title.isEmpty }

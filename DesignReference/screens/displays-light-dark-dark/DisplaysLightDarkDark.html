@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3g. Displays — Light &amp; Dark Previews (Dark) — Lively</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/lively-v2/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+  <style>
+    .ph, .ph-fill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    button, a { transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    button:active, a:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-screen flex items-center justify-center p-xl">
+
+  <div class="w-full max-w-[1060px] bg-dark-surface-container-lowest border border-dark-outline-variant rounded-xl shadow-lg overflow-hidden flex flex-col">
+
+    <!-- Unified macOS Top Window Bar -->
+    <header class="h-[52px] px-lg bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-[180px]">
+        <div class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-outline-variant inline-block"></span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <div class="w-7 h-7 shrink-0">
+            <img src="../../images/lively_icon_dark_mark.png" alt="Lively app icon" class="w-full h-full object-contain">
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Lively</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="inline-flex items-center gap-xs p-xs rounded-full bg-dark-surface-container border border-dark-outline-variant">
+        <a href="../displays-dark/DisplaysDark.html" aria-current="page" class="inline-flex items-center gap-xs px-md py-1 rounded-full bg-dark-surface-container-high text-dark-on-surface font-label text-label-md shadow-sm">
+          <i class="ph ph-desktop text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Displays</span>
+        </a>
+        <a href="../wallpaper-library-dark/WallpaperLibraryDark.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md">
+          <i class="ph ph-images text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Library</span>
+        </a>
+        <a href="../settings-dark/SettingsDark.html" class="inline-flex items-center gap-xs px-md py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md">
+          <i class="ph ph-gear text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Settings</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center justify-end gap-sm min-w-[180px]">
+        <a href="../menu-bar-dark/MenuBarDark.html" aria-label="Switch to Menu Bar" title="Switch to Menu Bar" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+          <i class="ph ph-arrows-in-simple text-[16px]" aria-hidden="true"></i>
+        </a>
+        <button type="button" aria-label="Pause all displays" title="Pause all displays" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+          <i class="ph ph-pause text-[16px]" aria-hidden="true"></i>
+        </button>
+        <a href="../add-video-dark/AddVideoDark.html" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md hover:bg-dark-primary-container">
+          <i class="ph ph-plus text-[16px]" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Add Video</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- First-Run Tip Banner -->
+    <div id="first-run-tip" role="region" aria-label="Getting started tip" class="px-lg py-sm bg-dark-surface-container-low border-b border-dark-outline-variant flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm min-w-0">
+        <i class="ph ph-lightbulb text-[16px] text-dark-primary shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Tip:</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant truncate">Drop a video on a display card to assign it right away.</span>
+      </div>
+      <button type="button" onclick="document.getElementById('first-run-tip').hidden = true" aria-label="Dismiss tip" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface shrink-0">
+        <i class="ph ph-x text-[16px]" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Unified Split-Canvas Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left / Primary Stage (8 cols) -->
+      <section aria-label="Active Display Stage" class="lg:col-span-8 p-lg flex flex-col gap-md bg-dark-surface-container-lowest">
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-md">
+                <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Display 1 · Built-in Retina</h1>
+                <span class="inline-flex items-center gap-xs text-dark-on-surface-variant font-label text-label-sm">
+                  <span class="w-2 h-2 rounded-full bg-dark-primary inline-block"></span>
+                  <span data-design-text-token="label-sm">Playing · Auto Appearance</span>
+                </span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">3024 × 1964 · Space 1</span>
+            </div>
+            <button type="button" aria-label="Display actions" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high">
+              <i class="ph ph-dots-three text-[18px]" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div role="tablist" aria-label="Playback Mode" class="flex items-center gap-lg border-b border-dark-outline-variant">
+            <a role="tab" aria-selected="false" href="../displays-dark/DisplaysDark.html" class="pb-sm -mb-px border-b-2 border-transparent text-dark-on-surface-variant font-label text-label-md hover:text-dark-on-surface">
+              <span data-design-text-token="label-md">Single Video</span>
+            </a>
+            <button role="tab" aria-selected="true" class="pb-sm -mb-px border-b-2 border-dark-on-surface text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Light &amp; Dark</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Two Side-by-Side Appearance Previews -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <div class="rounded-lg border border-dark-outline-variant bg-dark-surface-container-low p-sm flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-xs px-xs">
+              <div class="flex items-center gap-xs">
+                <i class="ph ph-sun text-[16px] text-dark-on-surface-variant" aria-hidden="true"></i>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Light Appearance</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Daytime</span>
+            </div>
+            <div class="rounded-md overflow-hidden aspect-video border border-dark-outline-variant bg-dark-surface-container">
+              <img src="../../images/wallpaper_alpine_dawn.jpg" alt="Light appearance wallpaper preview" class="w-full h-full object-cover">
+            </div>
+            <div class="flex items-center justify-between gap-sm px-xs">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Alpine Dawn</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant truncate">Alpine_Dawn_4K.mp4</span>
+              </div>
+              <a href="../wallpaper-library-dark/WallpaperLibraryDark.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high shrink-0">
+                <span data-design-text-token="label-sm">Change</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-dark-primary bg-dark-surface-container-low p-sm flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-xs px-xs">
+              <div class="flex items-center gap-xs">
+                <i class="ph ph-moon text-[16px] text-dark-on-surface" aria-hidden="true"></i>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Dark Appearance</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-sm py-0.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm text-emerald-300">Active Now</span>
+            </div>
+            <div class="rounded-md overflow-hidden aspect-video border border-dark-outline-variant bg-dark-surface-container">
+              <img src="../../images/wallpaper_aurora_borealis.jpg" alt="Dark appearance wallpaper preview" class="w-full h-full object-cover">
+            </div>
+            <div class="flex items-center justify-between gap-sm px-xs">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Aurora Borealis</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant truncate">Aurora_Borealis_4K.mp4</span>
+              </div>
+              <a href="../wallpaper-library-dark/WallpaperLibraryDark.html" class="inline-flex items-center justify-center h-8 px-md rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high shrink-0">
+                <span data-design-text-token="label-sm">Change</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Inspector Bar -->
+        <footer class="pt-md border-t border-dark-outline-variant flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="w-2 h-2 rounded-full bg-dark-primary inline-block"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Automatically switches when macOS changes Light or Dark appearance.</span>
+          </div>
+        </footer>
+      </section>
+
+      <!-- Right / Displays Sidebar (4 cols) -->
+      <aside aria-label="Displays and quick assign" class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-dark-outline-variant bg-dark-surface-container-low p-lg flex flex-col justify-between gap-lg">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Displays</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">2 connected</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="p-sm rounded-lg bg-dark-surface-container border border-dark-primary flex items-center gap-md">
+              <div class="w-[64px] h-[40px] rounded-sm overflow-hidden bg-dark-surface-container-high shrink-0">
+                <img src="../../images/wallpaper_aurora_borealis.jpg" alt="Display 1" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Display 1 · Built-in Retina</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant truncate">Light &amp; Dark · Playing</span>
+              </div>
+            </div>
+
+            <div class="p-sm rounded-lg bg-dark-surface-container border border-dark-outline-variant flex items-center gap-md">
+              <div class="w-[64px] h-[40px] rounded-sm overflow-hidden bg-dark-surface-container-high shrink-0">
+                <img src="../../images/wallpaper_ocean_drift.jpg" alt="Display 2" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface truncate">Display 2 · Studio Display</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant truncate">Ocean Drift · Playing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-md border-t border-dark-outline-variant flex items-center justify-between gap-sm">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Active 14 days</span>
+          <a href="../wallpaper-library-dark/WallpaperLibraryDark.html" class="inline-flex items-center gap-xs text-dark-on-surface font-label text-label-sm hover:underline">
+            <span data-design-text-token="label-sm">Open Library</span>
+            <i class="ph ph-arrow-right text-[14px]" aria-hidden="true"></i>
+          </a>
+        </div>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

@@ -95,11 +95,57 @@
 
       <!-- General Section -->
       <section id="cat-general" class="flex flex-col gap-md">
+        <!-- Screen Setup Display Map -->
+        <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Screen Setup</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Connected macOS displays and active wallpaper assignments.</span>
+            </div>
+            <button type="button" onclick="toggleFeedback(this, '2 Displays Found')" class="inline-flex items-center justify-center gap-xs h-8 px-md rounded-sm bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-high">
+              <i class="ph ph-arrows-clockwise text-[16px]" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Detect Displays</span>
+            </button>
+          </div>
+          <div class="p-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-wrap items-end justify-center gap-md">
+            <div class="w-[180px] p-sm rounded-md bg-dark-surface-container border border-dark-primary flex flex-col gap-xs shadow-sm">
+              <div class="rounded-xs overflow-hidden aspect-video bg-dark-surface-container-high relative">
+                <img src="../../images/wallpaper_ocean_drift.jpg" alt="Display 1 preview" class="w-full h-full object-cover">
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-primary"></span>
+              </div>
+              <div class="flex items-center justify-between gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">1 · Built-in Retina</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Main</span>
+              </div>
+            </div>
+            <div class="w-[220px] p-sm rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-xs">
+              <div class="rounded-xs overflow-hidden aspect-video bg-dark-surface-container-high relative">
+                <img src="../../images/wallpaper_aurora_borealis.jpg" alt="Display 2 preview" class="w-full h-full object-cover">
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-dark-primary"></span>
+              </div>
+              <div class="flex items-center justify-between gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface">2 · Studio Display</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">5K</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-lg divide-y divide-dark-outline-variant">
           <div class="px-lg py-md flex items-center justify-between gap-lg">
             <div class="flex flex-col">
               <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Launch at Login</span>
               <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Start Lively automatically when you sign in to macOS.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" onclick="toggleSwitch(this)" class="relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-dark-primary">
+              <span class="w-4 h-4 rounded-full bg-dark-on-primary translate-x-4"></span>
+            </button>
+          </div>
+
+          <div class="px-lg py-md flex items-center justify-between gap-lg">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Start Minimized</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Open quietly in the menu bar without showing the workspace window on launch.</span>
             </div>
             <button type="button" role="switch" aria-checked="true" onclick="toggleSwitch(this)" class="relative shrink-0 inline-flex items-center w-10 h-6 p-xs rounded-full bg-dark-primary">
               <span class="w-4 h-4 rounded-full bg-dark-on-primary translate-x-4"></span>

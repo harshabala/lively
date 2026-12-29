@@ -162,21 +162,8 @@ public struct MenuBarPopoverView: View {
     }
 
     private var updateStrip: some View {
-        HStack(spacing: LivelyBrand.Spacing.sm) {
-            Circle()
-                .fill(LivelyBrand.primary)
-                .frame(width: LivelyBrand.Spacing.sm, height: LivelyBrand.Spacing.sm)
-            Text("Lively \(updateChecker.availableVersion ?? "") available")
-                .font(LivelyBrand.Typography.labelMd)
-                .foregroundStyle(LivelyBrand.onSurface)
-                .lineLimit(1)
-            Spacer(minLength: LivelyBrand.Spacing.xs)
-            LivelyPrimaryButton(title: "Update & Relaunch") {
-                Task { await UpdateInstaller.shared.installAndRelaunch() }
-            }
-            LivelyIconButton(systemImage: "xmark", help: "Remind me later") {
-                hideUpdate = true
-            }
+        UpdateStatusView(version: updateChecker.availableVersion ?? "", compact: true) {
+            hideUpdate = true
         }
         .padding(LivelyBrand.Spacing.md)
         .background(
@@ -187,8 +174,6 @@ public struct MenuBarPopoverView: View {
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg, style: .continuous)
                 .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("App update available")
     }
 
     // MARK: - Preview

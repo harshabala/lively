@@ -4,6 +4,7 @@ import AppKit
 public struct AboutView: View {
     @ObservedObject private var updateChecker = UpdateChecker.shared
     @ViewState private var reportedUpToDate = false
+    @ViewState private var showHelp = false
 
     public init() {}
 
@@ -17,11 +18,6 @@ public struct AboutView: View {
         VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
             identityCard
             linksSection
-            firstLaunchHelpCard
-            Text(String(format: "© %d Harsha Balakrishnan. All rights reserved.", Calendar.current.component(.year, from: Date())))
-                .font(LivelyBrand.Typography.bodySm)
-                .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onChange(of: updateChecker.isChecking) { wasChecking, isChecking in
             if wasChecking && !isChecking && updateChecker.availableVersion == nil && updateChecker.lastError == nil {
@@ -63,7 +59,11 @@ public struct AboutView: View {
 
     private var identityCopy: some View {
         HStack(alignment: .center, spacing: LivelyBrand.Spacing.md) {
-            LivelyAppMark(size: 48)
+            PhIcon(systemName: "film", size: 22)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .frame(width: 44, height: 44)
+                .background(LivelyBrand.surfaceContainer, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
                 HStack(spacing: LivelyBrand.Spacing.sm) {
@@ -118,19 +118,27 @@ public struct AboutView: View {
     }
 
     private var linksSection: some View {
-        VStack(spacing: 0) {
-            linkRow(title: "View on GitHub", systemImage: "chevron.left.forwardslash.chevron.right", url: githubURL)
-            hairline()
-            linkRow(title: "Report an Issue", systemImage: "exclamationmark.bubble", url: issuesURL)
-            hairline()
-            linkRow(title: "Privacy Policy", systemImage: "hand.raised", url: privacyURL)
+        HStack(spacing: LivelyBrand.Spacing.sm) {
+            quietButton("View on GitHub") { open(githubURL) }
+            quietButton("Report an Issue") { open(issuesURL) }
+            quietButton("Privacy Policy") { open(privacyURL) }
+            Spacer(minLength: LivelyBrand.Spacing.sm)
+            quietButton("First Launch Help") { showHelp.toggle() }
+                .popover(isPresented: $showHelp, arrowEdge: .bottom) {
+                    firstLaunchHelpCard.frame(width: 380)
+                }
         }
+        .padding(LivelyBrand.Spacing.md)
         .background(LivelyBrand.surfaceContainerLowest)
         .clipShape(RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
         .overlay(
             RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
                 .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
         )
+    }
+
+    private func open(_ url: URL?) {
+        if let url { NSWorkspace.shared.open(url) }
     }
 
     private var firstLaunchHelpCard: some View {
@@ -171,36 +179,6 @@ public struct AboutView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func linkRow(title: String, systemImage: String, url: URL?) -> some View {
-        Button {
-            if let url {
-                NSWorkspace.shared.open(url)
-            }
-        } label: {
-            HStack(spacing: LivelyBrand.Spacing.md) {
-                PhIcon(systemName: systemImage, size: 16)
-                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                    .frame(width: 20)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .font(LivelyBrand.Typography.label)
-                    .foregroundStyle(LivelyBrand.onSurface)
-                Spacer(minLength: LivelyBrand.Spacing.sm)
-                PhIcon(systemName: "arrow.up.right", size: 16)
-                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, LivelyBrand.Spacing.lg)
-            .frame(minHeight: LivelyBrand.Spacing.controlMin + LivelyBrand.Spacing.sm)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressScaleButtonStyle())
-        .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
-        .disabled(url == nil)
-        .accessibilityLabel(title)
-        .accessibilityHint("Opens in browser")
-    }
-
     private func quietButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
@@ -222,13 +200,6 @@ public struct AboutView: View {
         .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
     }
 
-    private func hairline() -> some View {
-        Rectangle()
-            .fill(LivelyBrand.outlineVariant)
-            .frame(height: 1)
-            .accessibilityHidden(true)
-    }
-
     private var githubURL: URL? {
         URL(string: "https://github.com/harshabala/Lively")
     }
@@ -238,6 +209,6 @@ public struct AboutView: View {
     }
 
     private var privacyURL: URL? {
-        URL(string: "https://github.com/harshabala/Lively/blob/master/README.md#privacy")
+        URL(string: "https://github.com/harshabala/Lively/blob/master/PRIVACY.md")
     }
 }

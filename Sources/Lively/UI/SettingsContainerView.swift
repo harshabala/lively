@@ -64,6 +64,19 @@ public struct SettingsContainerView: View {
                     },
                     onDismiss: {
                         preferences.hasCompletedWelcome = true
+                    },
+                    onApply: { url in
+                        let library = WallpaperLibraryManager.shared
+                        let stored = library.item(matching: url) ?? (try? library.add(from: url))
+                        var wallpaper = DynamicWallpaper()
+                        wallpaper.mode = .staticVideo
+                        wallpaper.staticURL = stored.flatMap { library.resolvedURL(for: $0) } ?? url
+                        for space in spaceMonitor.screenSpaces {
+                            configStore.assign(dynamicWallpaper: wallpaper, toSpaceKey: space.spaceKey)
+                        }
+                        preferences.hasCompletedWelcome = true
+                        preferences.hasDismissedDisplaysTip = true
+                        workspace.tab = .displays
                     }
                 )
                 .transition(LivelyBrand.contentTransition)
@@ -274,22 +287,9 @@ public struct SettingsContainerView: View {
     }
 
     private func updateBanner(version: String) -> some View {
-        HStack(spacing: LivelyBrand.Spacing.sm) {
-            Circle()
-                .fill(LivelyBrand.primary)
-                .frame(width: LivelyBrand.Spacing.sm, height: LivelyBrand.Spacing.sm)
-            Text("Lively \(version) is available")
-                .font(LivelyBrand.Typography.labelMd)
-                .foregroundStyle(LivelyBrand.onSurface)
-                .lineLimit(1)
-            Spacer(minLength: LivelyBrand.Spacing.sm)
-            LivelyPrimaryButton(title: "Update & Relaunch") {
-                Task { await UpdateInstaller.shared.installAndRelaunch() }
-            }
-            LivelyIconButton(systemImage: "xmark", help: "Remind me later") {
-                withAnimation(reduceMotion ? nil : LivelyBrand.Motion.exit) {
-                    hideUpdate = true
-                }
+        UpdateStatusView(version: version) {
+            withAnimation(reduceMotion ? nil : LivelyBrand.Motion.exit) {
+                hideUpdate = true
             }
         }
         .padding(.horizontal, LivelyBrand.Spacing.lg)
@@ -301,8 +301,6 @@ public struct SettingsContainerView: View {
                 .fill(LivelyBrand.outlineVariant)
                 .frame(height: 1)
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("App update available")
     }
 
     private var energyBanner: some View {

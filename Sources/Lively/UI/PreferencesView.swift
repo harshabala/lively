@@ -91,6 +91,7 @@ public struct PreferencesView: View {
         }
         .background(LivelyBrand.surfaceContainerLow)
         .foregroundStyle(LivelyBrand.onSurface)
+        .overlay { if showResetConfirm { resetConfirmation } }
         .onReceive(configStore.errors) { error in
             configErrorMessage = message(for: error)
             if let configErrorMessage {
@@ -206,6 +207,8 @@ public struct PreferencesView: View {
 
     private var generalPane: some View {
         VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+            screenSetupBlock
+
             tonalSection {
                 toggleRow(
                     title: "Launch at Login",
@@ -214,15 +217,15 @@ public struct PreferencesView: View {
                 )
                 rowDivider()
                 toggleRow(
-                    title: "Menu Bar Only Mode",
-                    subtitle: "Keep Lively out of the Dock and Command-Tab switcher.",
-                    isOn: $preferences.menuBarOnly
+                    title: "Start Minimized",
+                    subtitle: "Open quietly in the menu bar without showing this window on launch.",
+                    isOn: $preferences.startMinimized
                 )
                 rowDivider()
                 toggleRow(
-                    title: "Start Minimized",
-                    subtitle: "Open in the menu bar without showing this window.",
-                    isOn: $preferences.startMinimized
+                    title: "Menu Bar Only Mode",
+                    subtitle: "Keep Lively out of the Dock and Command-Tab switcher.",
+                    isOn: $preferences.menuBarOnly
                 )
                 rowDivider()
                 labeledControl(
@@ -237,8 +240,8 @@ public struct PreferencesView: View {
                 }
                 rowDivider()
                 toggleRow(
-                    title: "Check for Updates",
-                    subtitle: "Ask GitHub once a day if there is a new version.",
+                    title: "Automatic Updates",
+                    subtitle: "Check GitHub releases in the background once a day.",
                     isOn: $preferences.checkForUpdates
                 )
             }
@@ -256,7 +259,7 @@ public struct PreferencesView: View {
                         Text("Reset Application Data")
                             .font(LivelyBrand.Typography.label)
                             .foregroundStyle(LivelyBrand.onSurface)
-                        Text("Clear display assignments, Library copies, and preferences. Original video files stay where they are.")
+                        Text("Clear display assignments, Library copies, and preferences. Original video files are not deleted.")
                             .font(LivelyBrand.Typography.bodySm)
                             .foregroundStyle(LivelyBrand.onSurfaceVariant)
                             .fixedSize(horizontal: false, vertical: true)
@@ -271,27 +274,64 @@ public struct PreferencesView: View {
                 .padding(.horizontal, LivelyBrand.Spacing.lg)
                 .padding(.vertical, LivelyBrand.Spacing.md)
             }
-            .alert("Reset Data?", isPresented: $showResetConfirm) {
-                Button("Cancel", role: .cancel) {}
-                Button("Reset Data", role: .destructive) {
-                    configStore.clearAllData()
-                    WallpaperLibraryManager.shared.reload()
-                    preferences.resetToDefaults()
-                }
-            } message: {
-                Text("This removes every wallpaper assignment and the videos saved in your Library, and restores preferences to defaults. Your original video files are not touched. This cannot be undone.")
-            }
+        }
+    }
 
-            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.sm) {
-                Text("Screen Setup")
-                    .font(LivelyBrand.Typography.title)
-                    .foregroundStyle(LivelyBrand.onSurface)
-                Text(SettingsSection.screenSetup.subtitle)
-                    .font(LivelyBrand.Typography.bodySm)
-                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                    .fixedSize(horizontal: false, vertical: true)
-                screenSetupBlock
+    private var resetConfirmation: some View {
+        ZStack {
+            Color.black.opacity(0.28)
+                .onTapGesture { showResetConfirm = false }
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
+                HStack(alignment: .top, spacing: LivelyBrand.Spacing.md) {
+                    PhIcon(systemName: "exclamationmark.circle", size: 20)
+                        .foregroundStyle(LivelyBrand.error)
+                        .frame(width: 36, height: 36)
+                        .background(LivelyBrand.errorContainer, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.md))
+                    VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
+                        Text("Reset Data?")
+                            .font(LivelyBrand.Typography.title)
+                        Text("This clears all display assignments, Library copies, and playback preferences. Your original video files will not be deleted.")
+                            .font(LivelyBrand.Typography.bodySm)
+                            .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                HStack {
+                    Text("Items to clear")
+                        .font(LivelyBrand.Typography.bodySm)
+                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                    Spacer()
+                    Text("\(spaceMonitor.screenSpaces.count) displays \u{00B7} \(WallpaperLibraryManager.shared.items.count) library entries")
+                        .font(LivelyBrand.Typography.mono)
+                }
+                .padding(LivelyBrand.Spacing.sm)
+                .background(LivelyBrand.surfaceContainerLow, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
+                HStack(spacing: LivelyBrand.Spacing.sm) {
+                    Spacer()
+                    quietButton("Cancel") { showResetConfirm = false }
+                        .keyboardShortcut(.cancelAction)
+                    Button {
+                        configStore.clearAllData()
+                        WallpaperLibraryManager.shared.reload()
+                        preferences.resetToDefaults()
+                        showResetConfirm = false
+                    } label: {
+                        Text("Reset Data")
+                            .font(LivelyBrand.Typography.labelSm)
+                            .foregroundStyle(LivelyBrand.onPrimary)
+                            .padding(.horizontal, LivelyBrand.Spacing.md)
+                            .frame(height: LivelyBrand.Spacing.controlMin)
+                            .background(LivelyBrand.error, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.sm))
+                    }
+                    .buttonStyle(PressScaleButtonStyle())
+                }
             }
+            .padding(LivelyBrand.Spacing.lg)
+            .frame(width: 360)
+            .background(LivelyBrand.surfaceContainerLowest, in: RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg))
+            .shadow(color: LivelyBrand.Shadow.color, radius: LivelyBrand.Shadow.radius, y: LivelyBrand.Shadow.y)
+            .accessibilityAddTraits(.isModal)
         }
     }
 
@@ -303,13 +343,41 @@ public struct PreferencesView: View {
                 batterySaverBlock
                 rowDivider()
                 labeledControl(
-                    title: "Frame Rate on Battery",
-                    subtitle: "Limit faster videos when unplugged. Videos already at or below the limit don't change."
+                    title: "Playback Quality",
+                    subtitle: "Balance visual sharpness against GPU and battery efficiency."
                 ) {
                     segmentedControl(
-                        selection: $preferences.batteryFrameRate,
-                        options: AppPreferences.BatteryFrameRate.allCases.map { ($0, $0.displayName) },
-                        label: "Frame Rate on Battery"
+                        selection: $preferences.playbackQuality,
+                        options: AppPreferences.PlaybackQuality.allCases.map { ($0, $0.displayName) },
+                        label: "Playback Quality"
+                    )
+                }
+                rowDivider()
+                labeledControl(
+                    title: "Loop",
+                    subtitle: "Repeat seamlessly or freeze on the final frame after playing once."
+                ) {
+                    segmentedControl(
+                        selection: $preferences.loopBehavior,
+                        options: AppPreferences.LoopBehavior.allCases.map { ($0, $0.displayName) },
+                        label: "Loop"
+                    )
+                }
+                rowDivider()
+                toggleRow(
+                    title: "Hardware Decoding",
+                    subtitle: "Use the Apple Silicon Media Engine for low-power HEVC and ProRes playback.",
+                    isOn: $preferences.hardwareDecoding
+                )
+                rowDivider()
+                labeledControl(
+                    title: "Max Resolution",
+                    subtitle: "Cap decoded video resolution across external and Retina displays."
+                ) {
+                    segmentedControl(
+                        selection: $preferences.maxResolution,
+                        options: AppPreferences.MaxResolution.allCases.map { ($0, $0.displayName) },
+                        label: "Max Resolution"
                     )
                 }
                 rowDivider()
@@ -321,54 +389,21 @@ public struct PreferencesView: View {
                 rowDivider()
                 toggleRow(
                     title: "Pause When Display Sleeps",
-                    subtitle: "Stop video decoding when displays sleep.",
+                    subtitle: "Stop hardware video decoding when displays lock or sleep.",
                     isOn: $preferences.pauseWhenDisplaySleeps
                 )
                 rowDivider()
                 labeledControl(
-                    title: "Playback Quality",
-                    subtitle: "Choose the balance between quality and performance."
+                    title: "Frame Rate on Battery",
+                    subtitle: "Cap faster videos when unplugged. Slower videos don't change."
                 ) {
                     segmentedControl(
-                        selection: $preferences.playbackQuality,
-                        options: AppPreferences.PlaybackQuality.allCases.map { ($0, $0.displayName) },
-                        label: "Playback Quality"
-                    )
-                }
-                rowDivider()
-                labeledControl(
-                    title: "Loop",
-                    subtitle: "Loop continuously, or play once and freeze on the last frame."
-                ) {
-                    segmentedControl(
-                        selection: $preferences.loopBehavior,
-                        options: AppPreferences.LoopBehavior.allCases.map { ($0, $0.displayName) },
-                        label: "Loop"
-                    )
-                }
-                rowDivider()
-                toggleRow(
-                    title: "Hardware Decoding",
-                    subtitle: "Use the GPU when available. Turn off to reduce GPU load.",
-                    isOn: $preferences.hardwareDecoding
-                )
-                rowDivider()
-                labeledControl(
-                    title: "Max Resolution",
-                    subtitle: "Cap decode resolution for cooler, quieter playback."
-                ) {
-                    segmentedControl(
-                        selection: $preferences.maxResolution,
-                        options: AppPreferences.MaxResolution.allCases.map { ($0, $0.displayName) },
-                        label: "Max Resolution"
+                        selection: $preferences.batteryFrameRate,
+                        options: AppPreferences.BatteryFrameRate.allCases.map { ($0, $0.displayName) },
+                        label: "Frame Rate on Battery"
                     )
                 }
             }
-
-            Text(preferences.playbackQuality.detail)
-                .font(LivelyBrand.Typography.bodySm)
-                .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -449,10 +484,11 @@ public struct PreferencesView: View {
             .opacity(preferences.pauseOnBattery ? 1 : 0.5)
             .accessibilityHidden(!preferences.pauseOnBattery)
 
-            Text("Lively also pauses at \(Int(AppPreferences.forcedBatteryPausePercent))% or below on battery, even when this is off.")
-                .font(LivelyBrand.Typography.bodySm)
-                .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                .fixedSize(horizontal: false, vertical: true)
+            if !preferences.pauseOnBattery {
+                Text("Lively still pauses at \(Int(AppPreferences.forcedBatteryPausePercent))% or below on battery.")
+                    .font(LivelyBrand.Typography.bodySm)
+                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
+            }
         }
         .padding(.horizontal, LivelyBrand.Spacing.lg)
         .padding(.vertical, LivelyBrand.Spacing.md)
@@ -469,18 +505,7 @@ public struct PreferencesView: View {
     // MARK: Screen Setup
 
     private var screenSetupPane: some View {
-        VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
-            VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
-                Text("Screen Setup")
-                    .font(LivelyBrand.Typography.title)
-                    .foregroundStyle(LivelyBrand.onSurface)
-                Text(SettingsSection.screenSetup.subtitle)
-                    .font(LivelyBrand.Typography.bodySm)
-                    .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            screenSetupBlock
-        }
+        screenSetupBlock
     }
 
     private var screenSetupBlock: some View {

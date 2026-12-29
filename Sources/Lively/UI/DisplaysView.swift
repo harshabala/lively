@@ -40,15 +40,13 @@ public struct DisplaysView: View {
     // MARK: - First-run tip
 
     private var displaysTipStrip: some View {
-        HStack(alignment: .top, spacing: LivelyBrand.Spacing.sm) {
+        HStack(alignment: .center, spacing: LivelyBrand.Spacing.sm) {
             PhIcon(systemName: "lightbulb", size: 16)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
 
-            Text("Drop a video on a display card, or click the zone to browse. H.264 / HEVC only.")
+            Text("**Tip:** Drop a video on a display card to assign it right away.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurface)
-                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: LivelyBrand.Spacing.xs)
 
@@ -64,15 +62,12 @@ public struct DisplaysView: View {
             .livelyFocusRing(cornerRadius: LivelyBrand.Radius.sm)
             .accessibilityLabel("Dismiss tip")
         }
-        .padding(LivelyBrand.Spacing.md)
-        .background(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .fill(LivelyBrand.surfaceContainerLow)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: LivelyBrand.Radius.lg)
-                .strokeBorder(LivelyBrand.outlineVariant, lineWidth: 1)
-        )
+        .padding(.horizontal, LivelyBrand.Spacing.lg)
+        .padding(.vertical, LivelyBrand.Spacing.xs)
+        .background(LivelyBrand.surfaceContainerLow)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(LivelyBrand.outlineVariant).frame(height: 1)
+        }
     }
 
     private var selectedSpaceIndex: Int {
@@ -91,10 +86,15 @@ public struct DisplaysView: View {
         let canMirror = index > 0
             && configStore.configs[space.spaceKey] == nil
             && configStore.configs[spaces[0].spaceKey] != nil
-        return HStack(alignment: .top, spacing: 0) {
-            stageColumn(space: space, index: index, canMirror: canMirror)
-            displayRail(spaces: spaces, selectedIndex: index)
-                .frame(width: 340)
+        return VStack(spacing: 0) {
+            if !preferences.hasDismissedDisplaysTip {
+                displaysTipStrip
+            }
+            HStack(alignment: .top, spacing: 0) {
+                stageColumn(space: space, index: index, canMirror: canMirror)
+                displayRail(spaces: spaces, selectedIndex: index)
+                    .frame(width: 340)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -102,9 +102,6 @@ public struct DisplaysView: View {
     private func stageColumn(space: ScreenSpace, index: Int, canMirror: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
-                if !preferences.hasDismissedDisplaysTip {
-                    displaysTipStrip
-                }
                 ScreenCardView(
                     space: space,
                     configStore: configStore,
@@ -114,7 +111,6 @@ public struct DisplaysView: View {
                     canMirrorPrimary: canMirror,
                     onMirrorPrimary: { mirrorFirstDisplay(onto: space) }
                 )
-                metricsFooter
             }
             .padding(LivelyBrand.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,6 +142,9 @@ public struct DisplaysView: View {
                     Spacer(minLength: LivelyBrand.Spacing.lg)
 
                     quickAssign(to: spaces[selectedIndex])
+
+                    metricsFooter
+                        .padding(.top, LivelyBrand.Spacing.md)
                 }
                 .padding(LivelyBrand.Spacing.lg)
                 .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
@@ -171,6 +170,10 @@ public struct DisplaysView: View {
         let pixels = "\(width)×\(height)"
         guard let wallpaper = configStore.configs[space.spaceKey]?.dynamicWallpaper else {
             return "Unassigned · \(pixels)"
+        }
+        if wallpaper.mode == .staticVideo, wallpaper.staticURL != nil,
+           configStore.resolvedURL(for: space.spaceKey, appearance: nil) == nil {
+            return "File missing"
         }
         let source = wallpaper.staticURL ?? wallpaper.lightURL ?? wallpaper.darkURL
         let name = source.flatMap { WallpaperLibraryManager.shared.item(matching: $0)?.name }
@@ -398,32 +401,13 @@ public struct DisplaysView: View {
     private var metricsFooter: some View {
         let target = AppMetrics.shared.daysWithWallpaperActive
         if target > 0 {
-            VStack(spacing: LivelyBrand.Spacing.tiny) {
-                HStack(spacing: LivelyBrand.Spacing.xs) {
-                    Text("Active")
-                        .font(LivelyBrand.Typography.caption)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                    Text("\(displayedDays)")
-                        .font(LivelyBrand.Typography.mono)
-                        .foregroundStyle(LivelyBrand.onSurface)
-                        .contentTransition(.numericText(value: Double(displayedDays)))
-                        .monospacedDigit()
-                    Text("days.")
-                        .font(LivelyBrand.Typography.caption)
-                        .foregroundStyle(LivelyBrand.mutedForeground)
-                }
-                Text("Counts days Lively was actively rendering.")
-                    .font(LivelyBrand.Typography.footnote)
-                    .foregroundStyle(LivelyBrand.mutedForeground.opacity(0.7))
-                    .multilineTextAlignment(.center)
-                Text("Stored only on this device. Never uploaded.")
-                    .font(LivelyBrand.Typography.footnote)
-                    .foregroundStyle(LivelyBrand.mutedForeground.opacity(0.7))
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Active \(target) days. Counts days Lively was actively rendering. Stored only on this device. Never uploaded.")
+            Text("Active \(displayedDays) days")
+                .font(LivelyBrand.Typography.mono)
+                .foregroundStyle(LivelyBrand.onSurfaceVariant)
+                .monospacedDigit()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .help("Days Lively was actively rendering. Stored only on this device.")
+                .accessibilityLabel("Active \(target) days. Stored only on this device.")
             .task {
                 guard !reduceMotion else {
                     displayedDays = target
