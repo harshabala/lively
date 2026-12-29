@@ -114,7 +114,6 @@ public struct DisplaysView: View {
                     canMirrorPrimary: canMirror,
                     onMirrorPrimary: { mirrorFirstDisplay(onto: space) }
                 )
-                metricsFooter
             }
             .padding(LivelyBrand.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -173,7 +172,8 @@ public struct DisplaysView: View {
             return "Unassigned · \(pixels)"
         }
         let source = wallpaper.staticURL ?? wallpaper.lightURL ?? wallpaper.darkURL
-        let name = source?.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "_", with: " ") ?? "Assigned"
+        let name = source.flatMap { WallpaperLibraryManager.shared.item(matching: $0)?.name }
+            ?? source?.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "_", with: " ") ?? "Assigned"
         return "\(name) · \(pixels)"
     }
 

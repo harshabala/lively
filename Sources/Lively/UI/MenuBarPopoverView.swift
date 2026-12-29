@@ -129,10 +129,7 @@ public struct MenuBarPopoverView: View {
     @ViewBuilder
     private var statusMark: some View {
         if isEnergyPaused {
-            PhIcon(systemName: wallpaperController.isForcedBatteryPause ? "battery.0percent" : "battery.25percent", size: 16)
-                .foregroundStyle(LivelyBrand.tertiary)
-                .opacity(batteryPulse ? 0.22 : 1)
-                .accessibilityHidden(true)
+            DrainingBattery(percent: wallpaperController.batteryLevelPercent ?? 0, width: 22)
         } else {
             Circle()
                 .fill(isPlaying ? LivelyBrand.primary : LivelyBrand.onSurfaceVariant)
@@ -546,7 +543,7 @@ public struct MenuBarPopoverView: View {
         guard let url = logicalURL else { return nil }
         let name = url.lastPathComponent
         let stem = url.deletingPathExtension().lastPathComponent
-        if stem == previewTitle { return nil }
+        if stem == previewTitle || library.item(matching: url) != nil { return nil }
         return name
     }
 

@@ -75,6 +75,8 @@ struct ScreenCardView: View {
     }
 
     private var wallpaperFileName: String? {
+        let sources = [currentWallpaper.staticURL, currentWallpaper.lightURL, currentWallpaper.darkURL].compactMap { $0 }
+        if sources.contains(where: { WallpaperLibraryManager.shared.item(matching: $0) != nil }) { return nil }
         if currentWallpaper.mode == .appearance {
             let names = [resolvedLightURL, resolvedDarkURL].compactMap { $0?.lastPathComponent }
             return names.isEmpty ? nil : names.joined(separator: " · ")
@@ -86,6 +88,7 @@ struct ScreenCardView: View {
         let source = activeWallpaperURL
             ?? (currentWallpaper.mode == .appearance ? (currentWallpaper.lightURL ?? currentWallpaper.darkURL) : currentWallpaper.staticURL)
         guard let source else { return "No wallpaper assigned" }
+        if let item = WallpaperLibraryManager.shared.item(matching: source) { return item.name }
         let stem = source.deletingPathExtension().lastPathComponent
         return stem.replacingOccurrences(of: "_", with: " ")
     }
@@ -770,6 +773,7 @@ struct ScreenCardView: View {
             fileMissing: fileMissing,
             reduceMotion: reduceMotion,
             batteryMessage: showsBatteryPause ? batteryPauseMessage : nil,
+            batteryPercent: wallpaperController.batteryLevelPercent ?? 0,
             showsMirror: showsMirror,
             onFilePick: { openFilePicker(isValidating: isValidating, onPick: onDrop) },
             onURLDrop: { dropped in
@@ -980,6 +984,7 @@ private struct DropZoneView: View {
     let fileMissing: Bool
     let reduceMotion: Bool
     let batteryMessage: String?
+    let batteryPercent: Double
     let showsMirror: Bool
     let onFilePick: @MainActor () -> Void
     let onURLDrop: @MainActor (URL) -> Void
@@ -1047,6 +1052,7 @@ private struct DropZoneView: View {
             .overlay {
                 if let batteryMessage, url != nil, !isValidating.wrappedValue {
                     BatteryPauseCard(
+                        percent: batteryPercent,
                         message: batteryMessage,
                         reduceMotion: reduceMotion,
                         onAdjustLimit: onAdjustLimit,
@@ -1216,6 +1222,7 @@ private struct DropZoneView: View {
 }
 
 private struct BatteryPauseCard: View {
+    let percent: Double
     let message: String
     let reduceMotion: Bool
     let onAdjustLimit: () -> Void
@@ -1223,11 +1230,7 @@ private struct BatteryPauseCard: View {
 
     var body: some View {
         VStack(spacing: LivelyBrand.Spacing.md) {
-            PhIcon(systemName: "battery.25percent", size: 16)
-                .foregroundStyle(LivelyBrand.tertiary)
-                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
-                .frame(width: LivelyBrand.Spacing.controlMin, height: LivelyBrand.Spacing.controlMin)
-                .accessibilityHidden(true)
+            DrainingBattery(percent: percent, width: 54)
 
             VStack(spacing: LivelyBrand.Spacing.xs) {
                 Text("Paused to save battery")

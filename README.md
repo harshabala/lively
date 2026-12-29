@@ -8,9 +8,29 @@
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue.svg)](https://www.apple.com/macos/)
 [![Release](https://img.shields.io/github/v/release/harshabala/lively)](https://github.com/harshabala/lively/releases)
 
-**Video wallpapers for your Mac.**
+**Your Mac, but it moves.**
 
-Lively is a small menu bar app. It plays looping video behind your desktop icons. Each display and each Space can have its own clip. No Dock icon. No account. No cloud.
+Lively plays a video behind your desktop icons. Pick one for each screen and each Space. It lives in the menu bar, works offline and needs no account.
+
+![Lively showing a video on a display](docs/screenshots/displays-light.png)
+
+| Library | Dark mode |
+|---|---|
+| ![Library of saved videos](docs/screenshots/library-light.png) | ![Lively in dark mode](docs/screenshots/displays-dark.png) |
+
+| Menu bar | Low battery |
+|---|---|
+| ![Menu bar switcher](docs/screenshots/menubar-dark.png) | ![Paused to save battery](docs/screenshots/battery-light.png) |
+
+## What you get
+
+- **One video per screen.** Each display and Space can have its own.
+- **Light and Dark.** Show one video by day and another at night.
+- **A library.** Add a video once, use it anywhere.
+- **Kind to your battery.** At 25% it pauses, the battery drains on screen and turns amber. Plug in and it plays again.
+- **Quick switching.** Change wallpaper from the menu bar.
+
+Want something to start with? Run `./scripts/get-starter-videos.sh` for six free nature clips (needs ffmpeg) ([credits](docs/VIDEO_CREDITS.md)).
 
 ## Install
 
@@ -37,34 +57,15 @@ brew install --cask lively
 
 ## How to use
 
-1. Click the menu bar icon.
-2. On **Displays**, pick a display card.
-3. Drop an **MP4**, **MOV**, or **M4V** on the zone (or click to browse).
-4. Only **H.264** and **HEVC** work. Other codecs, and damaged or incomplete files, are rejected with a clear error (on display cards and in the Library).
+1. Open Lively and click **Add Video**, or drop a video onto the window.
+2. Pick the screen it should play on.
+3. That's it. The menu bar icon lets you pause or switch.
 
-### Modes
+MP4, MOV and M4V files with H.264 or HEVC video work.
 
-- **Wallpaper** — one video for that Space
-- **Light & Dark** — different videos for light and dark appearance
+Lively stops decoding when you can't see the video: screen locked or asleep, screen saver on, or a full-screen window on top. **Resume Anyway** on a low battery lasts until you plug in.
 
-### Library
-
-Save videos once. Apply them to one display or all displays.
-
-### Settings
-
-- Launch at login
-- Pause on battery
-- Playback quality and loop
-- Appearance (light / dark / system)
-- Reset data
-- Logs and About (includes first-launch help)
-
-Pause and resume all wallpapers from the top of the window.
-
-Lively also stops decoding on its own when nobody can see the video: while the displays or the Mac sleep, the screen is locked, the screen saver runs, you switch to another user, or a display's wallpaper is fully covered by a full-screen or maximised window. It resumes automatically.
-
-If a video goes missing (moved, deleted, or on an ejected drive), that display shows your normal macOS wallpaper and the card offers **Reselect**. Moved or renamed files are usually followed automatically; a re-inserted drive is picked up when it mounts.
+If a video file goes missing, that screen shows your normal desktop picture.
 
 ## What it is
 

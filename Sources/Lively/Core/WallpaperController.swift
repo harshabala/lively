@@ -1107,6 +1107,10 @@ enum PowerSourceMonitor {
     }
 
     static func snapshot() -> Snapshot {
+        // Testing aid: LIVELY_SIMULATE_BATTERY=18 behaves like 18% on battery.
+        if let raw = ProcessInfo.processInfo.environment["LIVELY_SIMULATE_BATTERY"], let level = Double(raw) {
+            return Snapshot(isOnBattery: true, levelPercent: level)
+        }
         guard
             let blob = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
             let list = IOPSCopyPowerSourcesList(blob)?.takeRetainedValue() as? [CFTypeRef]

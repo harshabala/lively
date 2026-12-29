@@ -45,6 +45,11 @@ public final class WallpaperLibraryManager: ObservableObject {
 
     // MARK: - Paths
 
+    /// The library entry behind a file, so screens can show its name instead of the stored file name.
+    public func item(matching url: URL) -> LibraryWallpaper? {
+        items.first { fileURL(for: $0).standardizedFileURL.path == url.standardizedFileURL.path }
+    }
+
     public func fileURL(for item: LibraryWallpaper) -> URL {
         libraryDir.appendingPathComponent(item.fileName)
     }

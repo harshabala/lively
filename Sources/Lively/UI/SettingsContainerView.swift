@@ -307,10 +307,7 @@ public struct SettingsContainerView: View {
 
     private var energyBanner: some View {
         HStack(alignment: .center, spacing: LivelyBrand.Spacing.md) {
-            PhIcon(systemName: wallpaperController.isForcedBatteryPause ? "battery.0percent" : "battery.25percent", size: 16)
-                .foregroundStyle(LivelyBrand.tertiary)
-                .opacity(batteryPulse ? 0.22 : 1)
-                .accessibilityHidden(true)
+            DrainingBattery(percent: wallpaperController.batteryLevelPercent ?? 0, width: 30)
             VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
                 Text("Paused to save battery")
                     .font(LivelyBrand.Typography.title)

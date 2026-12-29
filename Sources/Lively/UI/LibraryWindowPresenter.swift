@@ -136,6 +136,7 @@ public final class LibraryWindowController: NSObject, NSWindowDelegate {
             workspace: model
         )
         .environmentObject(wallpaperController)
+        .focusEffectDisabled()
         window.contentViewController = NSHostingController(rootView: root)
         self.window = window
         return window

@@ -103,6 +103,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         let view = MenuBarPopoverView(spaceMonitor: spaceMonitor, configStore: configStore)
             .environmentObject(wallpaperController)
+            .focusEffectDisabled()
         let hosting = NSHostingController(rootView: view)
         hosting.sizingOptions = [.preferredContentSize]
 

@@ -90,6 +90,10 @@ if [ -f "AppIcon.icns" ]; then
     cp "AppIcon.icns" "${APP_BUNDLE}/Contents/Resources/AppIcon.icns"
 fi
 
+# SwiftPM resources (fonts, brand marks). Without them the app cannot start.
+RESOURCE_BUNDLE="$(dirname "${EXECUTABLE_PATH}")/Lively_LivelyCore.bundle"
+cp -R "${RESOURCE_BUNDLE}" "${APP_BUNDLE}/Contents/Resources/"
+
 # Create Info.plist
 echo "📝 Creating Info.plist..."
 cat > "${APP_BUNDLE}/Contents/Info.plist" <<EOF

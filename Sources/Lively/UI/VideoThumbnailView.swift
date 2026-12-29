@@ -17,7 +17,7 @@ import AVFoundation
     let asset = AVURLAsset(url: url)
     let generator = AVAssetImageGenerator(asset: asset)
     generator.appliesPreferredTrackTransform = true
-    generator.maximumSize = CGSize(width: 400, height: 240)
+    generator.maximumSize = CGSize(width: 1600, height: 1000)
 
     do {
         let (image, _) = try await generator.image(at: .init(seconds: 1, preferredTimescale: 600))
@@ -64,11 +64,13 @@ struct VideoThumbnailView: View {
     var body: some View {
         ZStack {
             if let thumbnail = loader.image {
-                Image(nsImage: thumbnail)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
+                // Overlaying on a clear box keeps a filled image inside its tile.
+                Color.clear
+                    .overlay {
+                        Image(nsImage: thumbnail)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    }
                     .clipShape(.rect(cornerRadius: cornerRadius))
                     .transition(.asymmetric(
                         insertion: .opacity.combined(with: .offset(y: 4)),
