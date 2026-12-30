@@ -58,16 +58,16 @@ public class SpaceMonitor: ObservableObject {
         // App becomes active (e.g. returning from System Settings after granting Screen Recording permission)
         NSWorkspace.shared.notificationCenter
             .publisher(for: NSWorkspace.didActivateApplicationNotification)
-            .sink { [weak self] _ in self?.refresh() }
+            .sink { [weak self] _ in self?.refreshIfChanged() }
             .store(in: &cancellables)
 
         // Live polling when permissions are missing / displays empty
-        Timer.publish(every: 2.0, on: .main, in: .common)
+        Timer.publish(every: 2.0, tolerance: 1.0, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
                 guard let self = self else { return }
                 if self.screenSpaces.isEmpty || self.screenSpaces.contains(where: { $0.desktopImageURL == nil }) {
-                    self.refresh()
+                    self.refreshIfChanged()
                 }
             }
             .store(in: &cancellables)
@@ -78,7 +78,20 @@ public class SpaceMonitor: ObservableObject {
     /// Force a refresh — used by WallpaperController when configs change.
     public func refresh() {
         isRefreshing = true
-        screenSpaces = NSScreen.screens.map { screen in
+        screenSpaces = currentSpaces()
+        isRefreshing = false
+    }
+
+    // MARK: - Private
+
+    /// Publishing re-syncs every wallpaper and redraws every view, so skip no-op refreshes.
+    private func refreshIfChanged() {
+        let current = currentSpaces()
+        if current != screenSpaces { screenSpaces = current }
+    }
+
+    private func currentSpaces() -> [ScreenSpace] {
+        NSScreen.screens.map { screen in
             ScreenSpace(
                 id: Self.displayID(for: screen),
                 screen: screen,
@@ -86,10 +99,7 @@ public class SpaceMonitor: ObservableObject {
                 displayName: screen.localizedName
             )
         }
-        isRefreshing = false
     }
-
-    // MARK: - Private
 
     private func handleSpaceChange() {
         spaceChangeTask?.cancel()

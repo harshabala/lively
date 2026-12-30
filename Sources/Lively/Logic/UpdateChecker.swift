@@ -22,8 +22,6 @@ public final class UpdateChecker: ObservableObject {
     @Published public private(set) var isChecking = false
     @Published public private(set) var lastError: String?
 
-    public var isUpdateAvailable: Bool { availableVersion != nil }
-
     /// Hard cap on the whole request; GitHub being unreachable must never hang the UI.
     nonisolated static let requestTimeout: TimeInterval = 12
 

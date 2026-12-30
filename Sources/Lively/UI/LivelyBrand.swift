@@ -7,21 +7,8 @@ import AppKit
 enum LivelyBrand {
     static let primary = adaptive(light: "#00685F", dark: "#1E7A70")
     static let onPrimary = adaptive(light: "#FFFFFF", dark: "#FFFFFF")
-    static let primaryContainer = adaptive(light: "#00544D", dark: "#278E82")
-    static let onPrimaryContainer = adaptive(light: "#F4FFFC", dark: "#FFFFFF")
-    /// Kept for existing call sites. Not a fill for navigation.
-    static let primarySoft = adaptive(light: "#6BD8CB", dark: "#278E82")
-
     static let secondary = adaptive(light: "#535C5B", dark: "#A6CFC8")
-    static let onSecondary = adaptive(light: "#FFFFFF", dark: "#0E3632")
-    static let secondaryContainer = adaptive(light: "#E4E9E8", dark: "#274D48")
-    static let onSecondaryContainer = adaptive(light: "#181B1B", dark: "#95BDB6")
-
     static let tertiary = adaptive(light: "#924628", dark: "#FFB59A")
-    static let onTertiary = adaptive(light: "#FFFFFF", dark: "#591C02")
-    static let tertiaryContainer = adaptive(light: "#B05E3D", dark: "#D27956")
-    static let onTertiaryContainer = adaptive(light: "#FFFBFF", dark: "#390E00")
-
     static let error = adaptive(light: "#BA1A1A", dark: "#FFB4AB")
     static let onError = adaptive(light: "#FFFFFF", dark: "#690005")
     static let errorContainer = adaptive(light: "#FFDAD6", dark: "#93000A")
@@ -30,35 +17,23 @@ enum LivelyBrand {
     static let background = adaptive(light: "#F7F8F8", dark: "#0F1413")
     static let onBackground = adaptive(light: "#181B1B", dark: "#DEE4E1")
     static let surface = background
-    static let surfaceDim = adaptive(light: "#D8DCDC", dark: "#0F1413")
-    static let surfaceBright = adaptive(light: "#FFFFFF", dark: "#353A39")
     static let surfaceContainerLowest = adaptive(light: "#FFFFFF", dark: "#0A0F0E")
     static let surfaceContainerLow = adaptive(light: "#F1F3F3", dark: "#171D1C")
     static let surfaceContainer = adaptive(light: "#EAECEC", dark: "#1B2120")
     static let surfaceContainerHigh = adaptive(light: "#E3E6E6", dark: "#262B2A")
     static let surfaceContainerHighest = adaptive(light: "#DCE0E0", dark: "#303635")
     static let onSurface = onBackground
-    static let surfaceVariant = adaptive(light: "#E4E9E8", dark: "#3D4947")
     static let onSurfaceVariant = adaptive(light: "#535C5B", dark: "#BCC9C6")
     static let outline = adaptive(light: "#727A79", dark: "#879391")
     static let outlineVariant = adaptive(light: "#D0D5D5", dark: "#3D4947")
     static let inverseSurface = adaptive(light: "#2C3130", dark: "#DEE4E1")
     static let inverseOnSurface = adaptive(light: "#F1F3F3", dark: "#2C3130")
-    static let inversePrimary = adaptive(light: "#6BD8CB", dark: "#006A61")
-
     static let destructive = error
-    static let onDestructive = onError
-    static let clearButtonBackground = errorContainer
     static let overlayBackground = Color.black.opacity(0.28)
 
     static var foreground: Color { onSurface }
     static var mutedForeground: Color { onSurfaceVariant }
-    static var border: Color { outlineVariant }
     static var card: Color { surfaceContainerLowest }
-    static var controlFill: Color { surfaceContainerLow }
-    /// Selection is a tonal step plus a hairline, not a teal wash.
-    static var selectionFill: Color { surfaceContainerHigh }
-
     enum Spacing {
         static let tiny: CGFloat = 2
         static let xs: CGFloat = 4

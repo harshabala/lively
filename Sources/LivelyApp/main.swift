@@ -105,16 +105,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             self?.closePopover(nil)
         }
 
-        let view = MenuBarPopoverView(spaceMonitor: spaceMonitor, configStore: configStore)
-            .environmentObject(wallpaperController)
-            .focusEffectDisabled()
-        let hosting = NSHostingController(rootView: view)
-        hosting.sizingOptions = [.preferredContentSize]
-
         popover = NSPopover()
         popover.behavior = .transient
         popover.delegate = self
-        popover.contentViewController = hosting
         // Width matches LivelyBrand.popoverWidth. The brand enum is internal to LivelyCore.
         popover.contentSize = NSSize(width: 400, height: 560)
 
@@ -140,6 +133,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
     }
 
+    /// The popover's views are built on open and dropped on close. Kept alive,
+    /// their looping animations go on using CPU while nothing is on screen.
+    private func makePopoverContent() -> NSViewController {
+        let view = MenuBarPopoverView(spaceMonitor: spaceMonitor, configStore: configStore)
+            .environmentObject(wallpaperController)
+            .focusEffectDisabled()
+        let hosting = NSHostingController(rootView: view)
+        hosting.sizingOptions = [.preferredContentSize]
+        return hosting
+    }
+
     @objc private func togglePopover(_ sender: AnyObject?) {
         if popover.isShown {
             closePopover(sender)
@@ -150,6 +154,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func showPopover(_ sender: AnyObject?) {
         if let button = statusItem.button {
+            popover.contentViewController = makePopoverContent()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: NSRectEdge.minY)
             
             // Close popover when clicking outside. Replace any previous monitor:
@@ -179,7 +184,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     // MARK: - NSPopoverDelegate
 
     nonisolated func popoverDidClose(_ notification: Notification) {
-        MainActor.assumeIsolated { removeEventMonitor() }
+        MainActor.assumeIsolated {
+            removeEventMonitor()
+            popover.contentViewController = nil
+        }
     }
 }
 

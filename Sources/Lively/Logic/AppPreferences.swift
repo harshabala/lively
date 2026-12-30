@@ -60,14 +60,6 @@ public final class AppPreferences: ObservableObject {
             }
         }
 
-        public var detail: String {
-            switch self {
-            case .high: return "Best image quality. Uses more CPU and battery."
-            case .balanced: return "Good quality with moderate resource use."
-            case .powerSaver: return "Lower bitrate for cooler, quieter playback."
-            }
-        }
-
         public var preferredPeakBitRate: Double {
             switch self {
             case .high: return 0

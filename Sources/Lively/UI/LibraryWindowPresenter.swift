@@ -61,13 +61,6 @@ public final class LibraryWindowController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Opens this workspace on Library. Does not create a second window.
-    public func openLibraryWindow(spaceMonitor: SpaceMonitor, configStore: ConfigStore) {
-        self.spaceMonitor = spaceMonitor
-        self.configStore = configStore
-        open(tab: .library)
-    }
-
     public func open(tab: LivelyTab) {
         onWorkspaceWillOpen?()
         model.tab = tab

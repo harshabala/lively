@@ -23,10 +23,6 @@ public struct LogEntry: Identifiable, Sendable {
         return "[\(ts)] [\(category)] \(level.rawValue.uppercased()): \(message)"
     }
 
-    public var timeString: String {
-        Self.timeFormatter.string(from: timestamp)
-    }
-
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "MMM d, yyyy h:mm:ss a"
@@ -56,10 +52,6 @@ public final class LogStore: ObservableObject {
 
     public func clear() {
         entries.removeAll()
-    }
-
-    public var allLogsFormatted: String {
-        entries.map(\.text).joined(separator: "\n")
     }
 
     /// Set at launch from `RunMarker.begin()`.

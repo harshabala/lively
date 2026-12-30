@@ -559,8 +559,6 @@ public final class WallpaperController: ObservableObject {
     @Published public private(set) var isPaused = false
     /// True when playback is paused because the Mac is hot (serious or critical thermal state), not because of battery.
     @Published public private(set) var isThrottled = false
-    /// Banner copy for a heat pause. Says heat, not battery.
-    public static let thermalPauseNotice = "Mac running hot. Lively paused until it cools down."
     /// True when wallpapers are paused due to battery policy (threshold or hard 10% floor).
     @Published public private(set) var isBatteryPaused = false
     /// Current battery charge 0–100 when available; nil on desktops without a battery.
@@ -636,7 +634,11 @@ public final class WallpaperController: ObservableObject {
         setupBatteryMonitor()
         setupSystemStateObservers()
         observePreferences()
-        startShuffleTimer()
+        // No timer at all unless Shuffle is on.
+        preferences.$shuffleEnabled
+            .removeDuplicates()
+            .sink { [weak self] enabled in self?.setShuffleTimer(enabled) }
+            .store(in: &cancellables)
     }
 
     // MARK: - Public Controls
@@ -656,12 +658,17 @@ public final class WallpaperController: ObservableObject {
         cancellables.removeAll()
     }
 
-    private func startShuffleTimer() {
+    private func setShuffleTimer(_ enabled: Bool) {
+        shuffleTimer?.invalidate()
+        shuffleTimer = nil
+        guard enabled else { return }
         let timer = Timer(timeInterval: 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.shuffleIfNeeded(woke: false)
             }
         }
+        // Lets macOS batch the wake-up with others.
+        timer.tolerance = 10
         RunLoop.main.add(timer, forMode: .common)
         shuffleTimer = timer
     }
