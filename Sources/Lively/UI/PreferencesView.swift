@@ -25,11 +25,11 @@ public enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
 
     var subtitle: String {
         switch self {
-        case .general: return "Configure how Lively behaves on your Mac."
-        case .playback: return "Balance visual quality against CPU and battery usage."
-        case .screenSetup: return "Assign and preview wallpapers across your displays."
-        case .logs: return "View and export application logs."
-        case .about: return "Version info and project links."
+        case .general: return "How Lively starts and looks."
+        case .playback: return "When it plays and when it rests."
+        case .screenSetup: return "See what's playing on each screen."
+        case .logs: return "What happened, if something went wrong."
+        case .about: return "About Lively."
         }
     }
 
@@ -138,7 +138,7 @@ public struct PreferencesView: View {
                 Text("Settings & Details")
                     .font(LivelyBrand.Typography.headlineMd)
                     .foregroundStyle(LivelyBrand.onSurface)
-                Text("Manage startup, battery-friendly playback, and app details.")
+                Text("Make it yours.")
                     .font(LivelyBrand.Typography.bodySm)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
@@ -212,25 +212,25 @@ public struct PreferencesView: View {
             tonalSection {
                 toggleRow(
                     title: "Launch at Login",
-                    subtitle: "Start Lively automatically when you sign in to macOS.",
+                    subtitle: "Your videos are waiting when you sign in.",
                     isOn: launchAtLoginBinding
                 )
                 rowDivider()
                 toggleRow(
                     title: "Start Minimized",
-                    subtitle: "Open quietly in the menu bar without showing this window on launch.",
+                    subtitle: "Open quietly in the menu bar, without this window.",
                     isOn: $preferences.startMinimized
                 )
                 rowDivider()
                 toggleRow(
                     title: "Menu Bar Only Mode",
-                    subtitle: "Keep Lively out of the Dock and Command-Tab switcher.",
+                    subtitle: "No Dock icon, nothing in Command-Tab.",
                     isOn: $preferences.menuBarOnly
                 )
                 rowDivider()
                 labeledControl(
                     title: "Appearance",
-                    subtitle: "Match macOS system appearance or force Light or Dark."
+                    subtitle: "Follow your Mac, or stay Light or Dark."
                 ) {
                     segmentedControl(
                         selection: $preferences.appearance,
@@ -241,7 +241,7 @@ public struct PreferencesView: View {
                 rowDivider()
                 toggleRow(
                     title: "Automatic Updates",
-                    subtitle: "Check GitHub releases in the background once a day.",
+                    subtitle: "Look for a new version once a day.",
                     isOn: $preferences.checkForUpdates
                 )
             }
@@ -259,7 +259,7 @@ public struct PreferencesView: View {
                         Text("Reset Application Data")
                             .font(LivelyBrand.Typography.label)
                             .foregroundStyle(LivelyBrand.onSurface)
-                        Text("Clear display assignments, Library copies, and preferences. Original video files are not deleted.")
+                        Text("Start fresh. Your original videos stay where they are.")
                             .font(LivelyBrand.Typography.bodySm)
                             .foregroundStyle(LivelyBrand.onSurfaceVariant)
                             .fixedSize(horizontal: false, vertical: true)
@@ -291,7 +291,7 @@ public struct PreferencesView: View {
                     VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
                         Text("Reset Data?")
                             .font(LivelyBrand.Typography.title)
-                        Text("This clears all display assignments, Library copies, and playback preferences. Your original video files will not be deleted.")
+                        Text("This clears your screens, Library copies and settings. Your original videos stay where they are.")
                             .font(LivelyBrand.Typography.bodySm)
                             .foregroundStyle(LivelyBrand.onSurfaceVariant)
                             .fixedSize(horizontal: false, vertical: true)
@@ -344,7 +344,7 @@ public struct PreferencesView: View {
                 rowDivider()
                 labeledControl(
                     title: "Loop",
-                    subtitle: "Repeat seamlessly or freeze on the final frame after playing once."
+                    subtitle: "Play it over and over, or once and hold the last frame."
                 ) {
                     segmentedControl(
                         selection: $preferences.loopBehavior,
@@ -355,19 +355,19 @@ public struct PreferencesView: View {
                 rowDivider()
                 toggleRow(
                     title: "Pause During Fullscreen Apps",
-                    subtitle: "Suspend desktop rendering when another app covers the screen.",
+                    subtitle: "Rest while another app fills the screen.",
                     isOn: $preferences.pauseDuringFullscreen
                 )
                 rowDivider()
                 toggleRow(
                     title: "Pause When Display Sleeps",
-                    subtitle: "Stop hardware video decoding when displays lock or sleep.",
+                    subtitle: "Rest when your screen locks or sleeps.",
                     isOn: $preferences.pauseWhenDisplaySleeps
                 )
                 rowDivider()
                 labeledControl(
                     title: "Frame Rate on Battery",
-                    subtitle: "Cap faster videos when unplugged. Slower videos don't change."
+                    subtitle: "Slow down fast videos when unplugged."
                 ) {
                     segmentedControl(
                         selection: $preferences.batteryFrameRate,
@@ -391,7 +391,7 @@ public struct PreferencesView: View {
                         .font(LivelyBrand.Typography.label)
                         .foregroundStyle(LivelyBrand.onSurface)
                         .accessibilityHidden(true)
-                    Text("Automatically pause video loops when battery drops below \(batteryPercent)%.")
+                    Text("Pause when your battery drops below \(batteryPercent)%.")
                         .font(LivelyBrand.Typography.bodySm)
                         .foregroundStyle(LivelyBrand.onSurfaceVariant)
                         .fixedSize(horizontal: false, vertical: true)

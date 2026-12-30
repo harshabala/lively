@@ -14,7 +14,7 @@ struct ScreenSetupPreviewView: View {
                     Text("Screen Setup")
                         .font(LivelyBrand.Typography.label)
                         .foregroundStyle(LivelyBrand.onSurface)
-                    Text("Connected macOS displays and active wallpaper assignments.")
+                    Text("Your screens and what's on them.")
                         .font(LivelyBrand.Typography.bodySm)
                         .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 }
@@ -55,7 +55,7 @@ struct ScreenSetupPreviewView: View {
             Text("No displays detected")
                 .font(LivelyBrand.Typography.title)
                 .foregroundStyle(LivelyBrand.onSurface)
-            Text("Connect a monitor or enable Screen Recording for Lively.")
+            Text("Connect a screen, or allow Screen Recording for Lively.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .multilineTextAlignment(.center)

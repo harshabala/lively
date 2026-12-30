@@ -12,9 +12,10 @@ Lively works entirely on your Mac.
 - An in-memory log (last 1000 lines), cleared when you quit.
 
 **What leaves your Mac**
-- Nothing by default. If you turn on "Check for updates", Lively requests the public
-  GitHub Releases page for this project; GitHub sees your IP address as for any web request.
-  No identifiers are sent.
+- Only the update check, which is on by default and can be turned off in Settings. Once a
+  day Lively asks GitHub for this project's latest release; GitHub sees your IP address as
+  for any web request. No identifiers are sent. A new version downloads only when you choose
+  to install it.
 
 **Diagnostics.** "Copy Logs" and "Download Logs" create a text report you can attach to
 an issue. It contains the app and macOS version, display count, a few settings and recent

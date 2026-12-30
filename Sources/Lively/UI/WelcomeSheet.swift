@@ -107,11 +107,11 @@ struct WelcomeSheet: View {
         HStack(alignment: .top, spacing: LivelyBrand.Spacing.md) {
             markedIcon
             VStack(alignment: .leading, spacing: LivelyBrand.Spacing.xs) {
-                Text("Living Wallpapers for macOS")
+                Text("Keep what inspires you in view")
                     .font(LivelyBrand.Typography.headlineMd)
                     .foregroundStyle(LivelyBrand.onSurface)
                     .accessibilityAddTraits(.isHeader)
-                Text("Turn any inspiring 4K video into a living desktop wallpaper across every display and Space. Lively stays quiet in your menu bar and pauses automatically on low battery.")
+                Text("A great speech. A first landing. A river somewhere far away. Lively plays it behind your desktop, so you meet it every time you open your Mac.")
                     .font(LivelyBrand.Typography.bodySm)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
@@ -141,18 +141,18 @@ struct WelcomeSheet: View {
         HStack(alignment: .top, spacing: LivelyBrand.Spacing.sm) {
             feature(
                 icon: "video-camera",
-                title: "Native Playback",
-                detail: "MP4, MOV, and M4V with hardware decode."
+                title: "Your videos",
+                detail: "MP4, MOV and M4V."
             )
             feature(
                 icon: "desktop",
-                title: "Per-Space Control",
-                detail: "Unique loops for each display and Space."
+                title: "Every screen",
+                detail: "A different one for each screen and Space."
             )
             feature(
                 icon: "battery-charging",
-                title: "Thermal Aware",
-                detail: "Pauses on low battery or in fullscreen."
+                title: "Easy on battery",
+                detail: "Rests when you can't see it."
             )
         }
     }
@@ -201,7 +201,7 @@ struct WelcomeSheet: View {
                     Text("9:41 AM")
                 }
                 .font(LivelyBrand.Typography.labelSm)
-                Text("Click the film-strip icon to pause, switch displays, or open Settings.")
+                Text("Click the film strip to pause, switch or open Settings.")
                     .font(LivelyBrand.Typography.bodySm)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
             }
@@ -214,9 +214,9 @@ struct WelcomeSheet: View {
 
     private var starterStep: some View {
         VStack(alignment: .leading, spacing: LivelyBrand.Spacing.md) {
-            stepHeading("Pick Your First Wallpaper", "Choose a starter loop, or pick your own MP4 or MOV file from Finder.")
+            stepHeading("What will you see first?", "Start with one of these, or choose a video that means something to you.")
             if starters.isEmpty {
-                Text("No starter loops on this Mac yet. Choose a video to get going.")
+                Text("Choose a video that means something to you.")
                     .font(LivelyBrand.Typography.bodySm)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .frame(maxWidth: .infinity, minHeight: 160)

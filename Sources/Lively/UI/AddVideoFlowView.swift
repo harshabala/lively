@@ -397,7 +397,7 @@ struct AddVideoFlowView: View {
                     Text("Copied to Lively Library")
                         .font(LivelyBrand.Typography.labelMd)
                         .foregroundStyle(LivelyBrand.onSurface)
-                    Text("Lively copies this video into its app library, so moving or deleting the original file on disk will not break your wallpaper.")
+                    Text("Lively keeps its own copy, so it keeps playing even if you move the original.")
                         .font(LivelyBrand.Typography.bodySm)
                         .foregroundStyle(LivelyBrand.onSurfaceVariant)
                         .fixedSize(horizontal: false, vertical: true)

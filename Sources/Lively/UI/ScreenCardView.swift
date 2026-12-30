@@ -330,7 +330,7 @@ struct ScreenCardView: View {
                 Text("File missing")
                     .font(LivelyBrand.Typography.label)
                     .foregroundStyle(LivelyBrand.onSurface)
-                Text("The video was moved or deleted. Reselect it to restore this wallpaper.")
+                Text("This video was moved or deleted. Choose it again to bring it back.")
                     .font(LivelyBrand.Typography.bodySm)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
@@ -415,7 +415,7 @@ struct ScreenCardView: View {
         HStack(spacing: LivelyBrand.Spacing.sm) {
             PhIcon(systemName: "rectangle.on.rectangle", size: 16)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
-            Text("Switch Spaces (Control + ←/→) to set a different wallpaper on another desktop.")
+            Text("Each Space can have its own video. Switch with Control + ←/→.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurface)
                 .fixedSize(horizontal: false, vertical: true)
@@ -587,7 +587,7 @@ struct ScreenCardView: View {
 
     private var footerMeta: String {
         if activeWallpaperURL == nil && !hasMissingAssignment {
-            return "Select a loop from Quick Assign"
+            return "Pick a video from Quick Assign"
         }
         return wallpaperMeta ?? ""
     }
@@ -1163,7 +1163,7 @@ private struct DropZoneView: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            Text("This file was moved, renamed, or deleted from disk.")
+            Text("It was moved, renamed or deleted.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .multilineTextAlignment(.center)
@@ -1196,7 +1196,7 @@ private struct DropZoneView: View {
                         Text("No wallpaper assigned")
                             .font(LivelyBrand.Typography.title)
                             .foregroundStyle(LivelyBrand.onSurface)
-                        Text("Pick a loop from Quick Assign on the right, or mirror Display 1.")
+                        Text("Pick a video from Quick Assign, or mirror Display 1.")
                             .font(LivelyBrand.Typography.bodySm)
                             .foregroundStyle(LivelyBrand.onSurfaceVariant)
                             .multilineTextAlignment(.center)

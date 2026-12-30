@@ -357,7 +357,7 @@ public struct MenuBarPopoverView: View {
                 }
             }
             if quickItems.isEmpty {
-                Text("No wallpapers yet. Add one from the Library.")
+                Text("Nothing here yet. Add a video from the Library.")
                     .font(LivelyBrand.Typography.bodySm)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
                     .frame(maxWidth: .infinity, alignment: .leading)

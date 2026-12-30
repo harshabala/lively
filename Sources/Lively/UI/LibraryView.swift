@@ -102,11 +102,11 @@ public struct LibraryView: View {
                 )
                 .accessibilityHidden(true)
 
-            Text("Your wallpaper library is empty")
+            Text("What do you want to see every day?")
                 .font(LivelyBrand.Typography.title)
                 .foregroundStyle(LivelyBrand.onSurface)
 
-            Text("Drop an MP4, MOV, or M4V video here, or add one from Finder to start building your collection.")
+            Text("A speech, a launch, a place you love. Drop an MP4, MOV or M4V here.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .multilineTextAlignment(.center)
@@ -637,7 +637,7 @@ public struct LibraryCard: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This removes the wallpaper from your Lively library. Displays already using it keep that assignment. Your original file is not deleted.")
+            Text("This takes it out of your Library. Screens already playing it keep playing, and your original file stays.")
         }
     }
 
@@ -853,7 +853,7 @@ private struct LibraryRemoveDialog: View {
                             .font(LivelyBrand.Typography.title)
                             .foregroundStyle(LivelyBrand.onSurface)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("This removes the wallpaper from your Lively library. Displays already using it keep that assignment. Your original file is not deleted.")
+                        Text("This takes it out of your Library. Screens already playing it keep playing, and your original file stays.")
                             .font(LivelyBrand.Typography.bodySm)
                             .foregroundStyle(LivelyBrand.onSurfaceVariant)
                             .fixedSize(horizontal: false, vertical: true)

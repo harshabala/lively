@@ -2,131 +2,93 @@
   <img src="icon.png" alt="Lively icon" width="128" height="128">
 </p>
 
-# Lively
+<h1 align="center">Lively</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
-[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue.svg)](https://www.apple.com/macos/)
-[![Release](https://img.shields.io/github/v/release/harshabala/lively)](https://github.com/harshabala/lively/releases)
+<p align="center"><strong>Keep what inspires you in view.</strong></p>
 
-**Your Mac, but it moves.**
+<p align="center">
+  <a href="https://github.com/harshabala/Lively/releases/latest">Download for Mac</a> · macOS 14 or later · Free and open source
+</p>
 
-Why I made it: every time I open my computer, I want to relive an inspiring speech, a great product presentation or a SpaceX launch. It keeps me curious.
+![Lively playing a different video on each screen](docs/screenshots/displays-light.png)
 
-Lively plays a video behind your desktop icons. Pick one for each screen and each Space. It lives in the menu bar, works offline and needs no account.
+## Why I made it
 
-![Lively showing a video on a display](docs/screenshots/displays-light.png)
+I see one window, one song, one scene, and I am gone down a rabbit hole. I wanted my Mac to do that for me on purpose.
 
-| Library | Dark mode |
+A great speech. A product reveal. A SpaceX booster coming home. Every time I open my computer I want to meet one of those again, because it keeps me curious. So Lively plays it behind my desktop icons, quietly, while I get on with the day.
+
+It isn't about having the prettiest wallpaper. It is about keeping something in view that makes you want to look up.
+
+## What it does
+
+- **A video on every screen.** Each display and each Space can have its own.
+- **Day and night.** One video in Light mode, another in Dark.
+- **A library.** Add a video once and use it anywhere.
+- **Right in the menu bar.** Pause or switch in a click.
+- **Shuffle,** if you like a surprise.
+- **Easy on your battery.** It rests when you can't see it, and pauses when your battery runs low.
+
+## A look around
+
+| Your library | At night |
 |---|---|
-| ![Library of saved videos](docs/screenshots/library-light.png) | ![Lively in dark mode](docs/screenshots/displays-dark.png) |
+| ![The library of saved videos](docs/screenshots/library-light.png) | ![Lively in Dark mode](docs/screenshots/displays-dark.png) |
 
-| Menu bar | Low battery |
+| Switch from the menu bar | Settings |
 |---|---|
-| ![Menu bar switcher](docs/screenshots/menubar-dark.png) | ![Paused to save battery](docs/screenshots/battery-light.png) |
+| ![The menu bar switcher](docs/screenshots/menubar-dark.png) | ![Settings](docs/screenshots/settings-light.png) |
 
-## What you get
+When the battery runs low, you watch it drain and turn amber, and the video rests until you plug in.
 
-- **One video per screen.** Each display and Space can have its own.
-- **Light and Dark.** Show one video by day and another at night.
-- **A library.** Add a video once, use it anywhere.
-- **Kind to your battery.** Below your chosen level it pauses, the battery drains on screen and turns amber. Plug in and it plays again.
-- **Quick switching.** Change wallpaper from the menu bar.
-- **Shuffle.** Let the library change your wallpaper on a timer.
-
-Want something to start with? Run `./scripts/get-starter-videos.sh` for six free nature clips (needs ffmpeg) ([credits](docs/VIDEO_CREDITS.md)).
+![Paused to save battery](docs/screenshots/battery-light.png)
 
 ## Install
 
-1. Download the latest **DMG** or **zip** from [Releases](https://github.com/harshabala/Lively/releases/latest).
-2. Drag **Lively.app** into **Applications**.
-3. Open Lively. Look for it in the **menu bar** (top right).
+1. Download **Lively** from the [latest release](https://github.com/harshabala/Lively/releases/latest).
+2. Drag it into **Applications**.
+3. Open it and look in your **menu bar**, top right.
 
-### If macOS blocks the app
-
-Lively is signed for local use, not notarized by Apple. After install, run once:
+Lively isn't notarized by Apple, so macOS may block it the first time. Run this once:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Lively.app
 ```
 
-Or right-click **Lively.app** → **Open** → confirm.
-
-### Homebrew
+Or with Homebrew:
 
 ```bash
 brew tap harshabala/lively https://github.com/harshabala/Lively
 brew install --cask lively
 ```
 
-## How to use
+## Get started
 
-1. Open Lively and click **Add Video**, or drop a video onto the window.
-2. Pick the screen it should play on.
-3. That's it. The menu bar icon lets you pause or switch.
+1. Click **Add Video**, or drop one onto the window.
+2. Choose the screen it should play on.
+3. That's it.
 
-MP4, MOV and M4V files with H.264 or HEVC video work.
+Use MP4, MOV or M4V files with H.264 or HEVC video. Add talks and films you have the right to use.
 
-Lively stops decoding when you can't see the video: screen locked or asleep, screen saver on, or a full-screen window on top. **Resume Anyway** on a low battery lasts until you plug in.
+Want something to begin with? The [latest release](https://github.com/harshabala/Lively/releases/latest) has six free nature clips to download ([who made them](docs/VIDEO_CREDITS.md)).
 
-If a video file goes missing, that screen shows your normal desktop picture.
+## Good to know
 
-## What it is
+- Everything stays on your Mac. No account, no analytics. Lively checks GitHub for a new version once a day, and you can turn that off ([privacy](PRIVACY.md)).
+- A 4K video asks more of your Mac than a 1080p one. If it gets warm, use the smaller one.
+- Two Spaces on the same screen with the same desktop picture share one video.
+- Lively isn't on the App Store, because drawing behind your desktop icons isn't allowed in its sandbox.
+- If a video goes missing, you see your normal desktop picture.
 
-| | |
-|---|---|
-| Platform | macOS 14+ |
-| Stack | Native Swift. No third-party libraries. |
-| Privacy | Works offline. Checks GitHub for updates once a day; you can turn that off. |
-| License | [MIT](LICENSE) |
-
-## Limits
-
-- **Codecs:** H.264 and HEVC only
-- **Files:** `.mp4`, `.mov`, `.m4v`
-- **Not App Store:** needs desktop-layer access the sandbox does not allow
-- **Not notarized:** clear quarantine once after download (see Install)
-- **Spaces** are told apart by their macOS desktop picture. Two Spaces on the same display with the same desktop picture share one clip.
-- **No playlists** yet (the library can shuffle on a timer)
-- **Updates:** Lively offers **Update & Relaunch**; nothing installs without your click
-
-## Build from source
+## Build it yourself
 
 ```bash
 ./package.sh
 open /private/tmp/LivelyOutput/Lively.app
 ```
 
-DMG with drag-to-Applications:
-
-```bash
-./scripts/make-dmg.sh
-```
-
-Needs Xcode or Command Line Tools.
-
-## Develop and test
-
-Lively is a Swift package (`LivelyCore` library, `LivelyApp` executable, `LivelyTests`).
-
-```bash
-swift build      # debug build
-swift test       # unit tests (CI runs the same on macOS 15 / Xcode 26.3)
-```
-
-With Command Line Tools only (no Xcode), use `./test.sh`. `./scripts/check_hygiene.sh` runs repo checks. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Release packaging lives in `scripts/release.sh` (`--dry-run` builds without publishing); `scripts/smoke_verify.sh` smoke-checks a built app.
-
-## Privacy
-
-Assignments stay on your Mac. Security-scoped bookmarks remember the files you chose. No analytics. The only network use is **Check for Updates** (on by default, can be turned off), which asks GitHub once a day for the latest version and downloads it only when you click Update & Relaunch. Note: Lively is not sandboxed (it has to draw below the desktop icons), so this is a promise kept by the code rather than enforced by an entitlement.
-
-Full policy: [PRIVACY.md](PRIVACY.md). Problems? Settings > Logs > Download Logs creates a redacted report (no file paths) you can attach to an issue.
-
-## More documentation
-
-[ARCHITECTURE.md](ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [docs/RELEASING.md](docs/RELEASING.md), [docs/SANDBOX_READINESS.md](docs/SANDBOX_READINESS.md), [docs/PERFORMANCE.md](docs/PERFORMANCE.md), [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md).
+Lively is native Swift with no third-party libraries. It needs Xcode or the Command Line Tools. Run `./test.sh` for the tests. More in [ARCHITECTURE.md](ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE). Made by [Harsha Balakrishnan](https://github.com/harshabala).

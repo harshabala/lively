@@ -4,6 +4,17 @@ All notable changes to Lively are documented here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-30
+
+### Highlights
+
+- A new interface, with a main window for your screens, library and settings, and a redrawn menu bar switcher.
+- A guided first run, and a clearer way to add a video.
+- Low battery now shows the battery draining and turning amber. Choose the level it pauses at, from 10% to 100%.
+- Update & Relaunch from inside the app. The update check is now on by default.
+- Much less processor use after the menu bar switcher has been opened.
+- Simpler, warmer wording throughout.
+
 ### Added
 
 - Paused, covered, asleep or locked wallpapers now release their video player after a short grace period and keep a still frame on screen; the decoder, queues and IOSurface memory are freed and rebuilt on resume.
@@ -19,7 +30,6 @@ All notable changes to Lively are documented here. The format follows [Keep a Ch
 - VoiceOver can activate settings switches and menus, dismiss the welcome card with Escape, and reach Dismiss, Reselect, and View as their own controls. Keyboard focus rings are restored. A failed playback no longer leaves "Playing on this display". Removing a library clip or applying it to all displays asks first. Heat pauses say heat, not battery. The pause banner says Resume, matching the control. Dark primary buttons no longer put white text on `#55CAD0`.
 - **Video file names no longer reach the system log or the diagnostics report.** Log lines used to name the clip that failed or was scoped, and these lines are public in the unified log; every log line is now redacted before it is written.
 - **Per-Space and per-display assignments were being deleted.** Switching Spaces, unplugging a monitor, or launching without it wiped the clips assigned to the Spaces/displays not currently visible. They now persist.
-- **Update check is opt-in, as documented.** Earlier builds turned it on at first launch. Existing installs are switched off once; turn it back on in Settings if you want it.
 - Library imports now get the same H.264/HEVC check as display cards; damaged or truncated files are rejected with a clear message everywhere.
 - A file that fails to play (corrupt, missing, ejected drive) no longer leaves a black window over the desktop; Lively falls back to your macOS wallpaper and retries when a drive mounts, after wake, or when you re-choose the file.
 - Reset Data now also restores preferences to defaults (as its alert promised), refreshes the Library, and new assignments/imports save correctly afterwards.

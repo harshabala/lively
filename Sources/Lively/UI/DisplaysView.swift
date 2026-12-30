@@ -44,7 +44,7 @@ public struct DisplaysView: View {
             PhIcon(systemName: "lightbulb", size: 16)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
 
-            Text("**Tip:** Drop a video on a display card to assign it right away.")
+            Text("**Tip:** Drop a video on a screen to play it there.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurface)
 
@@ -334,7 +334,7 @@ public struct DisplaysView: View {
             Text("No displays detected")
                 .font(LivelyBrand.Typography.body.weight(.semibold))
                 .foregroundStyle(LivelyBrand.foreground)
-            Text("Connect a monitor or enable Screen Recording for Lively so Spaces and displays can be detected.")
+            Text("Connect a screen, or allow Screen Recording so Lively can find your Spaces.")
                 .font(LivelyBrand.Typography.caption)
                 .foregroundStyle(LivelyBrand.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)
@@ -362,7 +362,7 @@ public struct DisplaysView: View {
                     .font(LivelyBrand.Typography.body)
                     .foregroundStyle(LivelyBrand.onSurfaceVariant)
             }
-            Text("If this takes more than a few seconds, grant Screen Recording to Lively in System Settings.")
+            Text("Taking a while? Allow Screen Recording for Lively in System Settings.")
                 .font(LivelyBrand.Typography.bodySm)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .fixedSize(horizontal: false, vertical: true)
@@ -401,13 +401,13 @@ public struct DisplaysView: View {
     private var metricsFooter: some View {
         let target = AppMetrics.shared.daysWithWallpaperActive
         if target > 0 {
-            Text("Active \(displayedDays) days")
+            Text("Active \(displayedDays) \(displayedDays == 1 ? "day" : "days")")
                 .font(LivelyBrand.Typography.mono)
                 .foregroundStyle(LivelyBrand.onSurfaceVariant)
                 .monospacedDigit()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .help("Days Lively was actively rendering. Stored only on this device.")
-                .accessibilityLabel("Active \(target) days. Stored only on this device.")
+                .accessibilityLabel("Active \(target) \(target == 1 ? "day" : "days"). Stored only on this device.")
             .task {
                 guard !reduceMotion else {
                     displayedDays = target
