@@ -375,10 +375,7 @@ public struct LoggerView: View {
             preferences: [
                 "pauseOnBattery": String(prefs.pauseOnBattery),
                 "batteryPauseThreshold": String(Int(prefs.batteryPauseThreshold)),
-                "playbackQuality": prefs.playbackQuality.rawValue,
                 "loopBehavior": prefs.loopBehavior.rawValue,
-                "hardwareDecoding": String(prefs.hardwareDecoding),
-                "maxResolution": prefs.maxResolution.rawValue,
                 "checkForUpdates": String(prefs.checkForUpdates),
             ]
         )

@@ -30,27 +30,16 @@ struct AppPreferencesTests {
         let (defaults, suite) = makeDefaults()
         defer { defaults.removePersistentDomain(forName: suite) }
 
-        defaults.set("ultra", forKey: "prefs.playbackQuality")
         defaults.set("bounce", forKey: "prefs.loopBehavior")
-        defaults.set("8k", forKey: "prefs.maxResolution")
         defaults.set("neon", forKey: "prefs.appearance")
         defaults.set(3.0, forKey: "prefs.batteryPauseThreshold")
 
         let prefs = AppPreferences(defaults: defaults)
-        #expect(prefs.playbackQuality == .high)
         #expect(prefs.loopBehavior == .loop)
-        #expect(prefs.maxResolution == .matchSource)
         #expect(prefs.appearance == .system)
         #expect(prefs.batteryPauseThreshold == AppPreferences.batteryThresholdRange.lowerBound)
     }
 
-    @Test func legacyFrameRateCapMigratesToMaxResolution() {
-        let (defaults, suite) = makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suite) }
-
-        defaults.set("fps30", forKey: "prefs.frameRateCap")
-        #expect(AppPreferences(defaults: defaults).maxResolution == .p1080)
-    }
 }
 
 @MainActor
@@ -65,10 +54,7 @@ struct ResetDataTests {
         prefs.pauseOnBattery = false
         prefs.batteryPauseThreshold = 80
         prefs.checkForUpdates = true
-        prefs.playbackQuality = .powerSaver
         prefs.loopBehavior = .playOnceFreeze
-        prefs.hardwareDecoding = false
-        prefs.maxResolution = .p1080
         prefs.startMinimized = false
         prefs.hasCompletedWelcome = true
 
@@ -80,16 +66,12 @@ struct ResetDataTests {
         #expect(prefs.pauseOnBattery == fresh.pauseOnBattery)
         #expect(prefs.batteryPauseThreshold == fresh.batteryPauseThreshold)
         #expect(prefs.checkForUpdates == true)
-        #expect(prefs.playbackQuality == fresh.playbackQuality)
         #expect(prefs.loopBehavior == fresh.loopBehavior)
-        #expect(prefs.hardwareDecoding == fresh.hardwareDecoding)
-        #expect(prefs.maxResolution == fresh.maxResolution)
         #expect(prefs.startMinimized == fresh.startMinimized)
         #expect(prefs.hasCompletedWelcome)
 
         // Persisted, not just in memory.
         let relaunched = AppPreferences(defaults: defaults)
-        #expect(relaunched.playbackQuality == .high)
         #expect(relaunched.pauseOnBattery)
     }
 
@@ -124,8 +106,8 @@ struct PreferencesSchemaTests {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         defaults.set("fps60", forKey: "prefs.frameRateCap")   // pre-versioning store
-        let prefs = AppPreferences(defaults: defaults)
-        #expect(prefs.maxResolution == .p4k)
+        _ = AppPreferences(defaults: defaults)
+        #expect(defaults.object(forKey: "prefs.frameRateCap") == nil)
         #expect(defaults.integer(forKey: "prefs.schemaVersion") == AppPreferences.currentSchemaVersion)
     }
 

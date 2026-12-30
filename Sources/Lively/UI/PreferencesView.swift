@@ -343,17 +343,6 @@ public struct PreferencesView: View {
                 batterySaverBlock
                 rowDivider()
                 labeledControl(
-                    title: "Playback Quality",
-                    subtitle: "Balance visual sharpness against GPU and battery efficiency."
-                ) {
-                    segmentedControl(
-                        selection: $preferences.playbackQuality,
-                        options: AppPreferences.PlaybackQuality.allCases.map { ($0, $0.displayName) },
-                        label: "Playback Quality"
-                    )
-                }
-                rowDivider()
-                labeledControl(
                     title: "Loop",
                     subtitle: "Repeat seamlessly or freeze on the final frame after playing once."
                 ) {
@@ -361,23 +350,6 @@ public struct PreferencesView: View {
                         selection: $preferences.loopBehavior,
                         options: AppPreferences.LoopBehavior.allCases.map { ($0, $0.displayName) },
                         label: "Loop"
-                    )
-                }
-                rowDivider()
-                toggleRow(
-                    title: "Hardware Decoding",
-                    subtitle: "Use the Apple Silicon Media Engine for low-power HEVC and ProRes playback.",
-                    isOn: $preferences.hardwareDecoding
-                )
-                rowDivider()
-                labeledControl(
-                    title: "Max Resolution",
-                    subtitle: "Cap decoded video resolution across external and Retina displays."
-                ) {
-                    segmentedControl(
-                        selection: $preferences.maxResolution,
-                        options: AppPreferences.MaxResolution.allCases.map { ($0, $0.displayName) },
-                        label: "Max Resolution"
                     )
                 }
                 rowDivider()

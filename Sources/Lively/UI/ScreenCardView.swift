@@ -383,12 +383,6 @@ struct ScreenCardView: View {
                 Text("Playing on this display")
                     .font(LivelyBrand.Typography.label)
                     .foregroundStyle(LivelyBrand.onSurface)
-                if preferences.playbackQuality == .high {
-                    Text("If your Mac gets warm, try Power Saver under Settings → Playback.")
-                        .font(LivelyBrand.Typography.bodySm)
-                        .foregroundStyle(LivelyBrand.onSurfaceVariant)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
             Spacer(minLength: 0)
             Button {

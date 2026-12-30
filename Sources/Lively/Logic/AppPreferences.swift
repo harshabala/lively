@@ -43,32 +43,6 @@ public final class AppPreferences: ObservableObject {
         }
     }
 
-    // MARK: - Playback quality
-
-    public enum PlaybackQuality: String, CaseIterable, Identifiable, Sendable {
-        case high
-        case balanced
-        case powerSaver
-
-        public var id: String { rawValue }
-
-        public var displayName: String {
-            switch self {
-            case .high: return "High Quality"
-            case .balanced: return "Balanced"
-            case .powerSaver: return "Power Saver"
-            }
-        }
-
-        public var preferredPeakBitRate: Double {
-            switch self {
-            case .high: return 0
-            case .balanced: return 8_000_000
-            case .powerSaver: return 2_500_000
-            }
-        }
-    }
-
     // MARK: - Loop behavior
 
     public enum LoopBehavior: String, CaseIterable, Identifiable, Sendable {
@@ -111,32 +85,6 @@ public final class AppPreferences: ObservableObject {
         }
     }
 
-    // MARK: - Max decode resolution
-
-    public enum MaxResolution: String, CaseIterable, Identifiable, Sendable {
-        case matchSource
-        case p1080
-        case p4k
-
-        public var id: String { rawValue }
-
-        public var displayName: String {
-            switch self {
-            case .matchSource: return "Match Source"
-            case .p1080: return "1080p"
-            case .p4k: return "4K"
-            }
-        }
-
-        public var preferredMaxHeight: CGFloat {
-            switch self {
-            case .matchSource: return 0
-            case .p4k: return 2160
-            case .p1080: return 1080
-            }
-        }
-    }
-
     private enum Keys {
         static let schemaVersion = "prefs.schemaVersion"
         static let startMinimized = "prefs.startMinimized"
@@ -144,16 +92,12 @@ public final class AppPreferences: ObservableObject {
         static let batteryPauseThreshold = "prefs.batteryPauseThreshold"
         static let checkForUpdates = "prefs.checkForUpdates"
         static let updateCheckOptInMigrated = "prefs.updateCheckOptInMigrated"
-        static let playbackQuality = "prefs.playbackQuality"
         static let loopBehavior = "prefs.loopBehavior"
-        static let hardwareDecoding = "prefs.hardwareDecoding"
         static let pauseDuringFullscreen = "prefs.pauseDuringFullscreen"
         static let pauseWhenDisplaySleeps = "prefs.pauseWhenDisplaySleeps"
         static let menuBarOnly = "prefs.menuBarOnly"
         static let batteryFrameRate = "prefs.batteryFrameRate"
         static let updateCheckDefaultOn = "prefs.updateCheckDefaultOn"
-        static let maxResolution = "prefs.maxResolution"
-        static let frameRateCapLegacy = "prefs.frameRateCap"
         static let appearance = "prefs.appearance"
         // First-run product coaching (product-review roadmap)
         static let hasCompletedWelcome = "prefs.hasCompletedWelcome"
@@ -166,7 +110,7 @@ public final class AppPreferences: ObservableObject {
 
     /// Bump when a stored preference changes meaning; add a step to `migrate`.
     /// 0 = stores written before versioning existed.
-    nonisolated public static let currentSchemaVersion = 1
+    nonisolated public static let currentSchemaVersion = 2
 
     private let defaults: UserDefaults
 
@@ -196,16 +140,8 @@ public final class AppPreferences: ObservableObject {
         didSet { defaults.set(checkForUpdates, forKey: Keys.checkForUpdates) }
     }
 
-    @Published public var playbackQuality: PlaybackQuality {
-        didSet { defaults.set(playbackQuality.rawValue, forKey: Keys.playbackQuality) }
-    }
-
     @Published public var loopBehavior: LoopBehavior {
         didSet { defaults.set(loopBehavior.rawValue, forKey: Keys.loopBehavior) }
-    }
-
-    @Published public var hardwareDecoding: Bool {
-        didSet { defaults.set(hardwareDecoding, forKey: Keys.hardwareDecoding) }
     }
 
     /// Stop decoding while a full-screen or covering window hides the wallpaper.
@@ -224,10 +160,6 @@ public final class AppPreferences: ObservableObject {
 
     @Published public var batteryFrameRate: BatteryFrameRate {
         didSet { defaults.set(batteryFrameRate.rawValue, forKey: Keys.batteryFrameRate) }
-    }
-
-    @Published public var maxResolution: MaxResolution {
-        didSet { defaults.set(maxResolution.rawValue, forKey: Keys.maxResolution) }
     }
 
     @Published public var appearance: AppAppearance {
@@ -281,7 +213,6 @@ public final class AppPreferences: ObservableObject {
         }
         seedDefault(Keys.startMinimized, true)
         seedDefault(Keys.pauseOnBattery, true)
-        seedDefault(Keys.hardwareDecoding, true)
         seedDefault(Keys.pauseDuringFullscreen, true)
         seedDefault(Keys.pauseWhenDisplaySleeps, true)
         seedDefault(Keys.menuBarOnly, true)
@@ -307,7 +238,6 @@ public final class AppPreferences: ObservableObject {
         self.startMinimized = defaults.bool(forKey: Keys.startMinimized)
         self.pauseOnBattery = defaults.bool(forKey: Keys.pauseOnBattery)
         self.checkForUpdates = defaults.bool(forKey: Keys.checkForUpdates)
-        self.hardwareDecoding = defaults.bool(forKey: Keys.hardwareDecoding)
         self.pauseDuringFullscreen = defaults.bool(forKey: Keys.pauseDuringFullscreen)
         self.pauseWhenDisplaySleeps = defaults.bool(forKey: Keys.pauseWhenDisplaySleeps)
         self.menuBarOnly = defaults.bool(forKey: Keys.menuBarOnly)
@@ -317,23 +247,8 @@ public final class AppPreferences: ObservableObject {
         self.hasDismissedDisplaysTip = defaults.bool(forKey: Keys.hasDismissedDisplaysTip)
         self.hasSeenSpacesCoach = defaults.bool(forKey: Keys.hasSeenSpacesCoach)
 
-        let qualityRaw = defaults.string(forKey: Keys.playbackQuality) ?? PlaybackQuality.high.rawValue
-        self.playbackQuality = PlaybackQuality(rawValue: qualityRaw) ?? .high
-
         let loopRaw = defaults.string(forKey: Keys.loopBehavior) ?? LoopBehavior.loop.rawValue
         self.loopBehavior = LoopBehavior(rawValue: loopRaw) ?? .loop
-
-        let resRaw = defaults.string(forKey: Keys.maxResolution)
-            ?? defaults.string(forKey: Keys.frameRateCapLegacy)
-            ?? MaxResolution.matchSource.rawValue
-        let normalized: String = {
-            switch resRaw {
-            case "fps30": return MaxResolution.p1080.rawValue
-            case "fps60": return MaxResolution.p4k.rawValue
-            default: return resRaw
-            }
-        }()
-        self.maxResolution = MaxResolution(rawValue: normalized) ?? .matchSource
 
         let cadenceRaw = defaults.string(forKey: Keys.shuffleCadence) ?? ShuffleCadence.thirtyMinutes.rawValue
         self.shuffleCadence = ShuffleCadence(rawValue: cadenceRaw) ?? .thirtyMinutes
@@ -354,19 +269,15 @@ public final class AppPreferences: ObservableObject {
         pauseOnBattery = true
         batteryPauseThreshold = 35
         checkForUpdates = true
-        playbackQuality = .high
         loopBehavior = .loop
-        hardwareDecoding = true
         pauseDuringFullscreen = true
         pauseWhenDisplaySleeps = true
         menuBarOnly = true
         batteryFrameRate = .native
-        maxResolution = .matchSource
         appearance = .system
         shuffleEnabled = false
         shuffleCadence = .thirtyMinutes
         lastShuffleAt = nil
-        defaults.removeObject(forKey: Keys.frameRateCapLegacy)
     }
 
     /// Runs once-per-version upgrades. Existing steps are idempotent so a store
@@ -374,8 +285,11 @@ public final class AppPreferences: ObservableObject {
     nonisolated static func migrate(_ defaults: UserDefaults) {
         let stored = defaults.integer(forKey: Keys.schemaVersion)
         guard stored < currentSchemaVersion else { return }
-        // v0 -> v1: the legacy frame-rate cap became "max resolution".
-        // The value mapping lives in init; only record the version here.
+        // v1 -> v2: playback quality, hardware decoding and max resolution were
+        // removed. AVFoundation only applies those limits to streaming video.
+        for key in ["prefs.playbackQuality", "prefs.hardwareDecoding", "prefs.maxResolution", "prefs.frameRateCap"] {
+            defaults.removeObject(forKey: key)
+        }
         defaults.set(currentSchemaVersion, forKey: Keys.schemaVersion)
     }
 

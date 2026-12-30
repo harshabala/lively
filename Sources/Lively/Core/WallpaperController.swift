@@ -240,19 +240,6 @@ private final class WallpaperSession {
 
     private func applyPreferences(to player: AVPlayer, prefs: AppPreferences) {
         applyFrameRateLimit(to: player.currentItem, prefs: prefs)
-        player.currentItem?.preferredPeakBitRate = max(0, prefs.playbackQuality.preferredPeakBitRate)
-
-        // When hardware decoding is off, cap resolution as a software-friendly budget.
-        if !prefs.hardwareDecoding {
-            player.currentItem?.preferredMaximumResolution = CGSize(width: 1920, height: 1080)
-        } else {
-            let maxH = prefs.maxResolution.preferredMaxHeight
-            if maxH > 0 {
-                player.currentItem?.preferredMaximumResolution = CGSize(width: maxH * 16 / 9, height: maxH)
-            } else {
-                player.currentItem?.preferredMaximumResolution = .zero
-            }
-        }
     }
 
     func applyPlaybackPreferences(_ prefs: AppPreferences = .shared) {
@@ -783,9 +770,8 @@ public final class WallpaperController: ObservableObject {
             }
             .store(in: &cancellables)
 
-        // Quality / decode budget can soft-apply without tearing down AVPlayers.
-        preferences.$playbackQuality
-            .combineLatest(preferences.$hardwareDecoding, preferences.$maxResolution, preferences.$pauseDuringFullscreen)
+        // These soft-apply without tearing down AVPlayers.
+        preferences.$pauseDuringFullscreen
             .combineLatest(preferences.$batteryFrameRate)
             .dropFirst()
             // @Published fires before the value is stored; hop so sessions read the new one.
