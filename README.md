@@ -7,7 +7,7 @@
 <p align="center"><strong>Keep what inspires you in view.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/harshabala/Lively/releases/latest">Download for Mac</a> · macOS 14 or later · Free and open source
+  <a href="https://github.com/harshabala/Lively/releases/latest">Download for Mac</a> · macOS 14 or later on Apple Silicon · Free and open source
 </p>
 
 ![Lively playing a different video on each screen](docs/screenshots/displays-light.png)
